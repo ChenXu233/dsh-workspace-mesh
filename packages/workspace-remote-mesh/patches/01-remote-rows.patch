@@ -1,5 +1,5 @@
 diff --git a/packages/workspace-remote-mesh/vendor/ui-workspace/src/client/rows/Rows.module.css b/packages/workspace-remote-mesh/vendor/ui-workspace/src/client/rows/Rows.module.css
-index 7f567fc..f30be48 100644
+index 337de85..64de461 100644
 --- a/packages/workspace-remote-mesh/vendor/ui-workspace/src/client/rows/Rows.module.css
 +++ b/packages/workspace-remote-mesh/vendor/ui-workspace/src/client/rows/Rows.module.css
 @@ -187,6 +187,20 @@
@@ -23,42 +23,42 @@ index 7f567fc..f30be48 100644
  .renameInput {
    min-width: 0;
    font-size: 14px;
-@@ -428,6 +442,12 @@
+@@ -421,6 +435,12 @@
    word-break: break-all;
  }
  
 +.hoverSource {
 +  font-size: 12px;
 +  line-height: 16px;
-+  color: #CFD3D6;
++  color: var(--dsw-alias-hovercard-label-secondary);
 +}
 +
  .hoverTime {
    font-size: 12px;
    line-height: 16px;
 diff --git a/packages/workspace-remote-mesh/vendor/ui-workspace/src/client/rows/Rows.tsx b/packages/workspace-remote-mesh/vendor/ui-workspace/src/client/rows/Rows.tsx
-index 04b56cb..ea039b0 100644
+index a040d1b..924938c 100644
 --- a/packages/workspace-remote-mesh/vendor/ui-workspace/src/client/rows/Rows.tsx
 +++ b/packages/workspace-remote-mesh/vendor/ui-workspace/src/client/rows/Rows.tsx
-@@ -15,7 +15,7 @@ import clsx from 'clsx'
- import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots'
+@@ -14,7 +14,7 @@ import clsx from 'clsx'
+ import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
  import {
-   HoverCard, IconArchiveOutlineRegular,
+   HoverCard, IconArchiveOutlineRegular, MarqueeText,
 -  IconFolderCloseRegular, IconFolderOpenRegular,
 +  IconFolderCloseRegular, IconFolderOpenRegular, IconGlobeOutlineRegular,
    IconNewChatOutlineRegular, IconPinFillRegular,
-   IconTriangleRightFillRegular, IconUnarchiveOutlineRegular, relativeTime, StateDot, Tooltip, useRowDragPreview,
- } from '@deepseek-ai/dsh-client-ui-primitives'
-@@ -24,7 +24,7 @@ import type { StateDotState } from '@deepseek-ai/dsh-client-ui-primitives'
+   IconTriangleRightFillRegular, IconUnarchiveOutlineRegular, relativeTime, StateDot, Tooltip, useHoverMarquee, useRowDragPreview,
+ } from '@deepseek-ai/dsh-client-ui-primitives/client'
+@@ -23,7 +23,7 @@ import type { StateDotState } from '@deepseek-ai/dsh-client-ui-primitives/client
  import { abbreviateHomePath } from '@deepseek-ai/dsh-util-workspace-path'
  import type { WorkspaceId } from '@deepseek-ai/dsh-api-workspace-controller/client'
- import type { WorkspaceBrowserProps } from '../contract/slots.ts'
+ import type { SessionDragType, WorkspaceBrowserProps } from '../contract/slots.ts'
 -import type { GroupNode, SearchResultNode, SessionNode } from '../tree.ts'
 +import type { GroupNode, RemoteGroupMark, SearchResultNode, SessionNode } from '../tree.ts'
  import css from './Rows.module.css'
  
  /** Sidebar-owned layout values needed by row copies mounted outside the sidebar. */
-@@ -172,18 +172,25 @@ function createdLabel(createdAt: number, t: RowTranslate): string {
+@@ -82,18 +82,25 @@ function createdLabel(createdAt: number, t: RowTranslate): string {
    return t('hover.created', { time: `${date} ${pad2(d.getHours())}:${pad2(d.getMinutes())}` })
  }
  
@@ -89,7 +89,7 @@ index 04b56cb..ea039b0 100644
      </div>
    )
  }
-@@ -365,6 +372,70 @@ function ProjectRow({
+@@ -285,6 +292,70 @@ function ProjectRow({
    )
  }
  
@@ -161,10 +161,10 @@ index 04b56cb..ea039b0 100644
  function assertNever(value: never): never {
    throw new Error(`unknown pending interaction: ${String(value)}`)
 diff --git a/packages/workspace-remote-mesh/vendor/ui-workspace/src/client/tree.ts b/packages/workspace-remote-mesh/vendor/ui-workspace/src/client/tree.ts
-index 054c584..f97d36b 100644
+index 6c97fc4..738a915 100644
 --- a/packages/workspace-remote-mesh/vendor/ui-workspace/src/client/tree.ts
 +++ b/packages/workspace-remote-mesh/vendor/ui-workspace/src/client/tree.ts
-@@ -66,6 +66,24 @@ export interface SessionNode {
+@@ -83,6 +83,24 @@ export interface SessionNode {
  /** Session order selected by the Workspace browser. */
  export type SessionOrderBy = 'manual' | 'updated'
  
@@ -189,7 +189,7 @@ index 054c584..f97d36b 100644
  /** One workspace group section: header row facts + visible top-level session rows. */
  export interface GroupNode {
    /** Group key: the workspace id or {@link UNGROUPED_KEY}. */
-@@ -83,6 +101,8 @@ export interface GroupNode {
+@@ -100,6 +118,8 @@ export interface GroupNode {
    containsCurrent: boolean
    /** Visible session rows (empty while the group is folded). */
    sessions: readonly SessionNode[]

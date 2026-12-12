@@ -37,7 +37,8 @@ const argv = process.argv.slice(2)
 const has = (name) => argv.includes(name)
 const value = (name) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : undefined }
 const checkOnly = has('--check')
-const only = argv.find(arg => !arg.startsWith('--'))
+// The value after --tag is a release tag, not a package id.
+const only = argv.find((arg, index) => !arg.startsWith('--') && argv[index - 1] !== '--tag')
 const selected = only === undefined ? PACKAGES : PACKAGES.filter(pkg => pkg.id === only)
 if (selected.length === 0) {
   console.error('未知的 vendor 包: ' + only)

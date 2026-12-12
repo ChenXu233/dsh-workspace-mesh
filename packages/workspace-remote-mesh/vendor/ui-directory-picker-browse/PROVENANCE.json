@@ -1,7 +1,7 @@
 {
   "source": "https://github.com/deepseek-ai/deepseek-harness",
-  "tag": "dsh-v0.2.2-rc.3",
-  "commit": "38a6a5c965aa99ab525161efb7cc5cf1fe62fced",
+  "tag": "dsh-v0.3.0-rc.1",
+  "commit": "bb6cdc38265d7e445b9ae6e18ff025cc918a9b87",
   "path": "packages/client/ui-directory-picker-browse",
   "license": "MIT",
   "copied": [
@@ -9,5 +9,5 @@
     "src/client/DirectoryBrowser.module.css"
   ],
   "patches": [],
-  "note": "原样存放，不手工编辑。远程工作区的目录选择直接渲染这个组件，只换数据来源。"
+  "note": "原样存放，不手工编辑。改动放 packages/workspace-remote-mesh/patches/。"
 }
