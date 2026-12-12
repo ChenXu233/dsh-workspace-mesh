@@ -17,7 +17,7 @@
  * the runtime and the working directory stay on that machine, so a row never
  * pretends it could open a local Session. Its hover card names the machine.
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type JSX } from 'react'
 import {
   IconProjectAddOutlineRegular, StateDot, Tooltip, relativeTime,
 } from '@deepseek-ai/dsh-client-ui-primitives'

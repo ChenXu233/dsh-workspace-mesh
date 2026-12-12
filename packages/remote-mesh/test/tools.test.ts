@@ -303,6 +303,9 @@ test('four mesh tools are registered with raw JSON Schema', () => {
     assert.equal(definition.output.schema.additionalProperties, false)
     assert.equal(typeof definition.output.render, 'function')
     assert.equal(typeof definition.execute, 'function')
+    // DSH 0.3.0 refuses a host-less tool while a turn targets another execution
+    // host (HOST_UNSUPPORTED); the mesh picks its own target machine.
+    assert.equal(definition.host, 'independent')
   }
 
   const dispatch = tool(definitions, 'mesh_dispatch')
@@ -1081,4 +1084,58 @@ test('apply registers the tools, loads a valid assignment file and fails loudly 
       (err) => err instanceof AssignmentFileError && err.message.includes(missing) && err.code === 'missing-file',
     )
   })
+})
+
+/**
+ * DSH 0.3.0 marks our schema volatile and hands apply() a live reference for
+ * every field — including the ones nobody configured. Reading them as plain
+ * values made "no peers" arrive as an object, and the entry died with
+ * "options.peers is not iterable" before registering a single tool.
+ */
+test('apply survives every field arriving as a live reference', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'mesh-live-'))
+  const previousHome = process.env.DSH_HOME
+  process.env.DSH_HOME = dir
+  try {
+    const registered: MeshToolDefinition[] = []
+    const ctx = {
+      tools: {
+        register(definition: MeshToolDefinition) {
+          registered.push(definition)
+          return () => {}
+        },
+      },
+      effect(callback: () => unknown) {
+        return callback()
+      },
+    }
+    const live = <T>(value: T): { get(): T } => ({ get: () => value })
+    plugin.apply(ctx as never, {
+      transport: live('auto'),
+      peers: live({}),
+      meshSecret: live(undefined),
+      publicUrl: live(null),
+      hub: live({}),
+      assignmentFile: live(undefined),
+      leaseMs: live(undefined),
+      dispatchTimeoutMs: live(undefined),
+      leaseOwner: live(undefined),
+    } as never)
+
+    assert.deepEqual(
+      registered.map((definition) => definition.name),
+      ['mesh_list_nodes', 'mesh_status', 'mesh_dispatch', 'mesh_task_status'],
+    )
+    const status = (await tool(registered, 'mesh_status').execute({}, {})) as {
+      transport: { configured: boolean; reason: string }
+      assignment: { configured: boolean }
+    }
+    assert.equal(status.transport.configured, false)
+    assert.match(status.transport.reason, /no peers/)
+    assert.equal(status.assignment.configured, false)
+  } finally {
+    if (previousHome === undefined) delete process.env.DSH_HOME
+    else process.env.DSH_HOME = previousHome
+    rmSync(dir, { recursive: true, force: true })
+  }
 })

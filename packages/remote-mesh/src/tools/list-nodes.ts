@@ -66,6 +66,7 @@ const OUTPUT_SCHEMA: Record<string, unknown> = {
 export function createMeshListNodesTool(runtime: MeshToolRuntime): MeshToolDefinition {
   return {
     name: 'mesh_list_nodes',
+    host: 'independent',
     description:
       '列出 mesh 已知节点：assignment.yml 声明的节点/工作区与传输回执合并。可用 nodeId 或 workspaceId 过滤；没有配置传输时节点状态为 unknown，绝不伪造 online。不会调用 DSH 核心 roster API（DSH 没有这个概念）。',
     parameters: {

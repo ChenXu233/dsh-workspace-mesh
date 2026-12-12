@@ -12,7 +12,8 @@ import { test } from 'node:test'
 const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
   name: string
   files?: string[]
-  dsh?: { bundle?: { patch?: string } }
+  engines?: { dsh?: string; node?: string }
+  dsh?: { bundle?: { patch?: string }; engines?: unknown }
 }
 const patch = readFileSync(new URL('../../cordis.patch.yml', import.meta.url), 'utf8')
 
@@ -32,4 +33,16 @@ test('the mount row carries no per-machine config', () => {
   for (const key of ['peers', 'assignmentFile', 'meshSecret', 'hub']) {
     assert.doesNotMatch(patch, new RegExp('^\\s*' + key + ':', 'mu'))
   }
+})
+
+/**
+ * DSH reads `package.json.engines.dsh` and nothing else (app-boot
+ * plugin-compatibility). A range nested under `dsh` is ignored, and without a
+ * peerDependency on `@deepseek-ai/dsh*` the plugin then loads on every future
+ * release: the refusal that should protect the next breaking change never fires.
+ */
+test('the DSH requirement lives in the top-level engines field', () => {
+  assert.equal(pkg.dsh?.engines, undefined, 'a dsh.engines block is not read by DSH')
+  assert.equal(pkg.engines?.dsh, '>=0.3.0-rc.1 <0.4.0')
+  assert.equal(pkg.engines?.node, '>=24.22.3')
 })

@@ -49,8 +49,8 @@ flowchart LR
 
 | | |
 | --- | --- |
-| dsh | `>=0.2.2-rc.3`——写在 `dsh.engines` 里，bundle 加载时校验 |
-| Node.js | `>=20` |
+| dsh | `>=0.3.0-rc.1 <0.4.0`——写在 `engines.dsh` 里，bundle 加载时校验 |
+| Node.js | `>=24.22.3` |
 | 运行时依赖 | 无 |
 | 对端 | 一台对外提供 web UI 的 DSH 实例（传输调它的 `/connect` 与 `/api/...`） |
 | 网络 | 调用方要能拨到每个对端的 `publicUrl`。没有公网地址的对端也能用：同局域网、走 Tailscale/WireGuard 这类 overlay、或挂在反向隧道后面——把那个地址填进 `publicUrl` |

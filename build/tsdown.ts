@@ -11,12 +11,12 @@ export interface ClientBundleOptions {
    * also loads must be shared with it, or both copies get their own React
    * context and module state.
    */
-  externals?: string[]
+  externals?: (string | RegExp)[]
   /** Extra rolldown plugins, applied to the browser half only. */
   plugins?: TsdownPlugin[]
 }
 
-const DEFAULT_CLIENT_EXTERNALS = ['react', 'react/jsx-runtime', '@deepseek-ai/cordis']
+const DEFAULT_CLIENT_EXTERNALS: (string | RegExp)[] = ['react', 'react/jsx-runtime', '@deepseek-ai/cordis']
 
 /**
  * Build config for one DSH bundle package: a node-side entry plus a browser

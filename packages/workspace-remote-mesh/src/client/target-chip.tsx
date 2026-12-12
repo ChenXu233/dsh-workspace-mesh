@@ -7,6 +7,7 @@
  * goes to, and one click to forget it.
  */
 import { IconGlobeOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives'
+import type { JSX } from 'react'
 import { clearDispatchTarget, useDispatchTarget } from './dispatch-target'
 import type { RemoteTranslate } from './locales'
 

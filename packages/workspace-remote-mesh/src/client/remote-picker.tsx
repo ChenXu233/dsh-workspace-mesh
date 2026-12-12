@@ -9,7 +9,7 @@
  * confirmed directory into `workspace-create` there. Nothing is copied,
  * mounted, or recorded locally.
  */
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type JSX } from 'react'
 import { Button, Modal } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { DirectoryListing } from '@deepseek-ai/dsh-api-remotes/client'
 import { DirectoryBrowser } from '../../vendor/ui-directory-picker-browse/src/client/DirectoryBrowser'
@@ -147,10 +147,28 @@ export function RemoteWorkspaceDialog({ open, onClose, t }: RemoteWorkspaceDialo
         open={open && nodeId !== ''}
         busy={busy}
         listDirectory={calls.listDirectory}
-        createDirectory={calls.createDirectory}
+        create={{
+          directory: calls.createDirectory,
+          labels: {
+            newFolder: t('browser.newFolder'),
+            folderName: t('browser.folderName'),
+            untitledFolder: t('browser.untitledFolder'),
+            createIn: (name) => t('browser.createIn', { name }),
+            create: t('browser.create'),
+          },
+        }}
         onOpen={commit}
         onClose={onClose}
-        t={t as unknown as (key: string, params?: Record<string, unknown>) => string}
+        labels={{
+          title: t('browser.title'),
+          home: t('browser.home'),
+          cancel: t('browser.cancel'),
+          open: t('browser.open'),
+          editPath: t('browser.editPath'),
+          loading: t('browser.loading'),
+          truncated: t('browser.truncated'),
+          showHidden: t('browser.showHidden'),
+        }}
       />
       {error === null ? null : (
         <Modal open onClose={() => { setError(null) }} closeLabel={t('dialog.close')}

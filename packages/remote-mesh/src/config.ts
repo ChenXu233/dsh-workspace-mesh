@@ -71,11 +71,35 @@ export interface Volatile<T> {
 
 /** Read a config field that may be a volatile reference or a plain value. */
 export function readLive<T>(value: Volatile<T> | T | undefined, fallback: T): T {
-  if (value === undefined) return fallback
-  if (typeof value === 'object' && value !== null && 'get' in (value as Record<string, unknown>)) {
-    return (value as Volatile<T>).get()
+  const live = readLiveUnknown(value)
+  return live === undefined ? fallback : live as T
+}
+
+/**
+ * Read a config field whose runtime shape is not trusted.
+ *
+ * DSH 0.3.0 hands every volatile field to apply() as a live reference, the
+ * unset ones included, so "not configured" arrives as a reference that yields
+ * undefined rather than as undefined itself.
+ * @param value - live reference, plain value, or undefined.
+ * @returns the plain value, or undefined when the reference cannot be read.
+ */
+export function readLiveUnknown(value: unknown): unknown {
+  if (value === undefined) return undefined
+  if (typeof value === 'object' && value !== null && 'get' in value) {
+    try {
+      return (value as Volatile<unknown>).get()
+    } catch {
+      return undefined
+    }
   }
-  return value as T
+  return value
+}
+
+/** A string config field: any shape other than a plain string reads as unset. */
+export function readLiveString(value: unknown, fallback = ''): string {
+  const live = readLiveUnknown(value)
+  return typeof live === 'string' ? live : fallback
 }
 
 const TRANSPORT_VALUES = new Set(['auto'])

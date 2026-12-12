@@ -54,8 +54,8 @@ flowchart LR
 
 | | |
 | --- | --- |
-| dsh | `>=0.2.2-rc.3` — declared in `dsh.engines`, checked when the bundle loads |
-| Node.js | `>=20` |
+| dsh | `>=0.3.0-rc.1 <0.4.0` — declared as `engines.dsh`, checked when the bundle loads |
+| Node.js | `>=24.22.3` |
 | Runtime dependencies | none |
 | Peers | a DSH instance serving its web UI (the transport calls `/connect` and `/api/...` there) |
 | Network | the caller dials every peer's `publicUrl`. A peer without a public address still works on the same LAN, behind an overlay network (Tailscale/WireGuard), or behind a reverse tunnel — put that address in `publicUrl` |

@@ -247,6 +247,7 @@ function buildTask(taskId: string, target: DispatchTarget, args: DispatchArgs, c
 export function createMeshDispatchTool(runtime: MeshToolRuntime): MeshToolDefinition {
   return {
     name: 'mesh_dispatch',
+    host: 'independent',
     description:
       '把任务投递到工作区所在节点并阻塞等待最终回复：写入任务板、取得租约、createSession → follow → prompt，收到 turn/end（或 final:true / session/idle）后返回 TaskResult（summary + sessionId）。nodeId 省略时查 assignment.yml。失败以 MeshErrorCode/扩展码（unavailable、unknown-node、invalid-target）返回；没有配置传输时返回 "no transport configured"。注意：与 SPEC §18 的异步 {taskId}+mesh_task_wait 不同（持久化任务板属后续增量），本工具直接返回结果。',
     parameters: {

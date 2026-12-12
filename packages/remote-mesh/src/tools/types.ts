@@ -34,6 +34,13 @@ export interface MeshToolDefinition {
   }
   execute: (args: unknown, exec: MeshToolExec) => unknown | Promise<unknown>
   timeoutMs?: number
+  /**
+   * The tool picks the machine it acts on from the mesh config, not from the
+   * turn's execution host. DSH 0.3.0 refuses a host-less tool when a turn
+   * targets another execution host (HOST_UNSUPPORTED), so mesh tools declare
+   * themselves independent of that target.
+   */
+  host?: 'independent'
 }
 
 export interface MeshToolRegistry {

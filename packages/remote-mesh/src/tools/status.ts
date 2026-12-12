@@ -112,6 +112,7 @@ function countTasks(runtime: MeshToolRuntime): BoardCounts {
 export function createMeshStatusTool(runtime: MeshToolRuntime): MeshToolDefinition {
   return {
     name: 'mesh_status',
+    host: 'independent',
     description:
       '报告 workspace mesh 的本地状态：传输是否就绪、assignment.yml 摘要、任务板各状态计数、进程生命周期。这是 SPEC §18 之外的补充总览工具（不替代 mesh_task_status）；不发起跨机调用，没有传输时也能安全调用。',
     parameters: {

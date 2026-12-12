@@ -221,7 +221,7 @@ dsh --dump-default-config                        # 打印不含用户层与 --pa
 - **没有 `dsh.bundle` 的包只会被当成普通依赖**，只打印一条警告：
   `dsh: warning: <name> declares no dsh.bundle — installed as a plain dependency, not a profile layer`
   → **本仓库 `package.json` 已声明 `dsh.bundle.patch: "./cordis.patch.yml"` ✔**
-- 另有一条版本兼容审批命令：`dsh plugin --profile <p> allow-version <pkg>@<ver> --dsh-version <exact> --accept-risk`（本插件 `engines.dsh: ">=0.2.1-rc.2"`，本机运行时是 `0.2.1-rc.3`，兼容）
+- 另有一条版本兼容审批命令：`dsh plugin --profile <p> allow-version <pkg>@<ver> --dsh-version <exact> --accept-risk`
 
 **本机 profile 现状**（实测）：`%USERPROFILE%\.dsh\profiles\` 下只有 `desktop`（桌面 App 用的那个）与 `node_modules`；`desktop/package.json` 的 `dsh.profile.bundles` 有 40+ 条，**含 `@deepseek-ai/dsh-base` 与 `@deepseek-ai/dsh-web-app`**——也就是说 `ctx.tools` 服务在 web 组合里**默认已挂载**（`dsh-base/cordis.patch.yml:499-500` 有 `- id: tools / name: '@deepseek-ai/dsh-tools'`）。
 

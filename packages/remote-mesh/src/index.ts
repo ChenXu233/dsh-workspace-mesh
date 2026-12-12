@@ -6,7 +6,7 @@ import type { TaskBoard } from './board/index.js'
 import { createSelfRestartController } from './lifecycle/index.js'
 import type { LifecycleController } from './lifecycle/index.js'
 import { createTypertTransport } from './transport/typert.js'
-import type { MeshPeerConfig } from './config.js'
+import type { MeshHubConfig, MeshPeerConfig } from './config.js'
 import type { MeshTransport } from './transport/types.js'
 import { registerMeshStateRoute } from './api/index.js'
 import { registerMeshConfigRoute } from './api/config.js'
@@ -34,7 +34,7 @@ import { buildWorkspacesPayload, readWorkspaceRegistry } from './api/workspaces.
 import { meshConfigPath, readConfigOverride, writeConfigOverride } from './config/store.js'
 import { PLUGIN_NAME, registerMeshTools } from './tools/index.js'
 import type { MeshToolConfig, MeshToolRegistry, MeshToolRuntime } from './tools/index.js'
-import { readLive } from './config.js'
+import { readLive, readLiveString, readLiveUnknown } from './config.js'
 
 /** Cordis registration name; mesh_status reports the same string (F-10). */
 export const name = PLUGIN_NAME
@@ -86,13 +86,27 @@ export interface MeshRuntime {
 }
 
 export function apply(ctx: Context, rawConfig: MeshConfig = {}): void {
-  // Fields are schema-volatile: the loader hands them over as live references.
+  // Fields are schema-volatile: the loader hands every one of them over as a
+  // live reference, the unset ones included, so each field is unwrapped and its
+  // runtime shape checked before it reaches the transport.
+  const livePeers = readLiveUnknown(rawConfig.peers)
+  const entryPeers = (Array.isArray(livePeers) ? livePeers : []).filter(
+    (peer): peer is MeshPeerConfig => peer !== null && typeof peer === 'object' && typeof (peer as MeshPeerConfig).nodeId === 'string',
+  )
+  const liveHubConfig = readLiveUnknown(rawConfig.hub)
+  const entryHub = liveHubConfig !== null && typeof liveHubConfig === 'object' && !Array.isArray(liveHubConfig)
+    && typeof (liveHubConfig as MeshHubConfig).url === 'string'
+    ? liveHubConfig as MeshHubConfig
+    : undefined
   const entryConfig: ResolvedMeshConfig = {
-    ...rawConfig,
     transport: readLive(rawConfig.transport, 'auto'),
     leaseMs: readLive(rawConfig.leaseMs, 15 * 60_000),
     dispatchTimeoutMs: readLive(rawConfig.dispatchTimeoutMs, 120_000),
     leaseOwner: readLive(rawConfig.leaseOwner, 'mesh-lead'),
+    meshSecret: readLiveString(rawConfig.meshSecret),
+    publicUrl: readLiveString(rawConfig.publicUrl),
+    ...(entryPeers.length === 0 ? {} : { peers: entryPeers }),
+    ...(entryHub === undefined ? {} : { hub: entryHub }),
   }
   // Browser-saved overrides win over the cordis entry config. The native
   // settings document cannot edit a profile-patch mounted entry, so the
@@ -123,13 +137,7 @@ export function apply(ctx: Context, rawConfig: MeshConfig = {}): void {
   // The loader may hand the raw entry config through as live references; only
   // a plain string is a real path here — anything else is treated as unset
   // rather than killing the whole entry (a dead fiber hides the settings form).
-  const rawAssignment: unknown = rawConfig.assignmentFile
-  const entryAssignmentFile =
-    typeof rawAssignment === 'string'
-      ? rawAssignment
-      : rawAssignment !== null && typeof rawAssignment === 'object' && 'get' in (rawAssignment as Record<string, unknown>)
-        ? String((rawAssignment as { get(): unknown }).get() ?? '')
-        : ''
+  const entryAssignmentFile = readLiveString(rawConfig.assignmentFile)
   const assignmentFile = override.assignmentFile !== undefined ? override.assignmentFile : entryAssignmentFile
   let assignment: AssignmentTable | undefined
   if (assignmentFile !== '') {

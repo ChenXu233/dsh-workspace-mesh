@@ -76,6 +76,7 @@ const TASK_SCHEMA: Record<string, unknown> = {
 export function createMeshTaskStatusTool(runtime: MeshToolRuntime): MeshToolDefinition {
   return {
     name: 'mesh_task_status',
+    host: 'independent',
     description:
       '读取任务板上某个 taskId 的当前状态（SPEC §18 的 mesh_task_status）：返回 Task（目标、状态、租约、结果或错误）。P2 的任务板在进程内存中；异步等待（mesh_task_wait）尚未实现。',
     parameters: {
