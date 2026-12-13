@@ -29,7 +29,17 @@ interface NodeResponse {
 }
 
 export interface MeshWebServerLike {
-  register(route: { kind: 'exact' | 'prefix'; path: string; handler: (req: NodeRequest, res: NodeResponse) => Promise<void> | void }): unknown
+  register(route: {
+    kind: 'exact' | 'prefix'
+    path: string
+    /**
+     * DSH 0.3.0 defaults every web route to `required`: a peer presents a mesh
+     * token, not a browser credential, so these routes must opt out of the
+     * browser fence — their handlers verify the token themselves.
+     */
+    auth?: 'anonymous'
+    handler: (req: NodeRequest, res: NodeResponse) => Promise<void> | void
+  }): unknown
 }
 
 export function readWebServer(ctx: unknown): MeshWebServerLike | undefined {
@@ -129,6 +139,9 @@ export function registerMeshPublicRoute(
   const route = {
     kind: 'exact' as const,
     path,
+    // Below the browser fence by design: every handler authenticates its own
+    // mesh token/HMAC, and the caller is another DSH node with no login cookie.
+    auth: 'anonymous' as const,
     handler: async (req: NodeRequest, res: NodeResponse): Promise<void> => {
       try {
         await writeResponse(res, await handler(await toRequest(req)))

@@ -16,6 +16,7 @@ import type { MockTransport } from '../src/transport/mock.js'
 import { PLUGIN_NAME, registerMeshTools } from '../src/tools/index.js'
 import type { MeshToolConfig, MeshToolDefinition, MeshToolRuntime } from '../src/tools/index.js'
 import type { Task } from '../src/types.js'
+import { registerMeshPublicRoute } from '../src/api/mesh-http.js'
 
 const ASSIGNMENT_YAML = `nodes:
   node-a: { label: Node A, endpoint: mock://a }
@@ -1138,4 +1139,29 @@ test('apply survives every field arriving as a live reference', async () => {
     else process.env.DSH_HOME = previousHome
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+/**
+ * DSH 0.3.0 defaults every web-server route to `required`: the browser fence
+ * answers 401 before the handler runs. Peer calls carry a mesh token, not a
+ * login cookie, so the below-fence routes must mount `anonymous` — without
+ * this the peer list reports every remote node as offline on 0.3.0.
+ */
+test('below-fence mesh routes are mounted anonymous', () => {
+  const routes: Array<{ path: string; auth?: string }> = []
+  const ctx = {
+    webServer: {
+      register(route: { path: string; auth?: string }) {
+        routes.push(route)
+        return () => {}
+      },
+    },
+    effect(callback: () => unknown) {
+      return callback()
+    },
+  }
+  registerMeshPublicRoute(ctx as never, '/api/mesh/handshake', async () => new Response('ok'))
+  assert.equal(routes.length, 1)
+  assert.equal(routes[0]?.path, '/api/mesh/handshake')
+  assert.equal(routes[0]?.auth, 'anonymous')
 })
