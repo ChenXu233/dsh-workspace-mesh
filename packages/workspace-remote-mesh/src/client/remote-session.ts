@@ -1,17 +1,18 @@
 /**
- * The remote conversation page's data: one peer Session's event log, pulled
- * live and assembled by the shipped Chat renderer.
+ * Remote conversation page state.
  *
- * A page is a *view* of a Session that lives on the other machine: the peer's
- * own agent loop runs there, its own log records the events, and this module
- * only moves those events across and hands them to the official assembler. No
- * lifecycle of our own — the transcript is whatever the log currently says.
+ * Two independent lifecycles are kept separate:
+ * - Sync health (`phase`, `error`, `lastSyncedAt`): how the last history read went.
+ * - Delivery (`sending`, `sendFailure`): whether the latest prompt reached the peer.
+ * `poll()` updates only sync health and events, so a background poll can never
+ * erase a failed send or its retained message. Drafts are cleared only from
+ * `onAccepted` after `/api/mesh/session/prompt` answers `ok: true`.
  *
- * Opening a Session is deferred to the first message: browsing remote
- * workspaces must not create Sessions on the peer.
+ * Opening a peer Session is deferred to the first message on a draft page.
  */
 import { useSyncExternalStore } from 'react'
-import { currentDispatchTarget, setDispatchTarget } from './dispatch-target'
+import { currentDispatchTarget, currentShellSessionId, nextViewNonce, setDispatchTarget } from './dispatch-target'
+import { dispatchTargetKey, isRemoteViewActive } from './remote-rules'
 import { refreshRemoteWorkspaces } from './remote-workspaces'
 import type { DispatchTarget } from './dispatch-target'
 import { dropEntries, EMPTY_LIVE, foldFrames } from './remote-live'
@@ -28,8 +29,19 @@ export interface RemoteEvent {
   readonly [key: string]: unknown
 }
 
-/** Where the page currently is. */
+/** Connection/history sync phase (never send status). */
 export type RemotePhase = 'idle' | 'opening' | 'live' | 'error'
+
+/** One failed prompt, kept until retried, dismissed or returned to the draft. */
+export interface SendFailure {
+  readonly text: string
+  readonly message: string
+  readonly nodeId: string
+  readonly workspaceId: string
+  readonly sessionId?: string | undefined
+  readonly retrying: boolean
+  readonly at: number
+}
 
 /** What the page renders from. */
 export interface RemotePageState {
@@ -37,19 +49,18 @@ export interface RemotePageState {
   readonly sessionId: string | undefined
   readonly phase: RemotePhase
   readonly error: string | undefined
-  /** Durable events, ascending by seq. */
+  /** Epoch ms of the last successful events sync, when any. */
+  readonly lastSyncedAt: number | undefined
+  /** Whether a prompt is currently in flight to the peer. */
+  readonly sending: boolean
+  readonly sendFailure: SendFailure | undefined
+  /** Composer guidance (e.g. attachments awaiting removal), persistent across polls. */
+  readonly composerNotice: string | undefined
   readonly events: readonly RemoteEvent[]
-  /** Whether older events exist before the loaded window. */
   readonly hasMore: boolean
-  /** Whether the peer's Session is running right now. */
   readonly running: boolean
-  /**
-   * Rows folded from the peer's live frames: the answer being written. They are
-   * client-only, exactly like the owning browser's, and disappear when the
-   * durable message settles the turn.
-   */
   readonly live: readonly LiveEntry[]
-  /** Bumped whenever the event window actually changed. */
+  /** Bumped whenever the event window or live rows changed. */
   readonly revision: number
 }
 
@@ -58,6 +69,10 @@ const IDLE: RemotePageState = {
   sessionId: undefined,
   phase: 'idle',
   error: undefined,
+  lastSyncedAt: undefined,
+  sending: false,
+  sendFailure: undefined,
+  composerNotice: undefined,
   events: [],
   hasMore: false,
   running: false,
@@ -69,12 +84,16 @@ let state: RemotePageState = IDLE
 const listeners = new Set<() => void>()
 let timer: ReturnType<typeof setInterval> | undefined
 let inflight = false
-/** Live frames arrive far more often than durable events, so they get their own clock. */
+/** Bumped on session switches so in-flight event responses are dropped. */
+let pollGeneration = 0
 let liveTimer: ReturnType<typeof setInterval> | undefined
 let liveInflight = false
-/** Consecutive polls with nothing new; a quiet turn stops the timer. */
 let liveIdle = 0
 let liveState: LiveState = EMPTY_LIVE
+let appliedTargetKey = ''
+/** Generation of the current view selection, guarding session-open calls. */
+let openGeneration = 0
+let openPromise: Promise<string | undefined> | undefined
 
 function publish(next: RemotePageState): void {
   state = next
@@ -87,27 +106,19 @@ function publish(next: RemotePageState): void {
   }
 }
 
-function sameTarget(left: DispatchTarget | undefined, right: DispatchTarget | undefined): boolean {
-  if (left === undefined || right === undefined) return left === right
-  return left.nodeId === right.nodeId && left.workspaceId === right.workspaceId
+function patchState(update: (current: RemotePageState) => RemotePageState): void {
+  publish(update(state))
 }
 
-/** Read the page state; stable identity until something changed. */
 export function remotePageState(): RemotePageState {
   return state
 }
 
-/**
- * Subscribe to page changes.
- * @param listener - change callback.
- * @returns unsubscribe.
- */
 export function subscribeRemotePage(listener: () => void): () => void {
   listeners.add(listener)
   return () => { listeners.delete(listener) }
 }
 
-/** JSON POST helper that never throws on a business refusal. */
 async function post(path: string, body: unknown): Promise<Record<string, unknown>> {
   const response = await fetch(path, {
     method: 'POST',
@@ -119,23 +130,24 @@ async function post(path: string, body: unknown): Promise<Record<string, unknown
   return payload ?? { ok: false, error: `HTTP ${String(response.status)}` }
 }
 
+function errorText(value: unknown, fallback: string): string {
+  return typeof value === 'string' && value !== '' ? value : fallback
+}
+
 function stopTimer(): void {
   if (timer !== undefined) clearInterval(timer)
   timer = undefined
+  pollGeneration += 1
 }
 
-/** The push stream, when the peer and this Host can hold one open. */
+// --- Live frames (unchanged transport, guarded per session) ---
+
 let liveStream: LiveStreamHandle | undefined
-/** Bumped on every open so late callbacks from a closed stream are ignored. */
 let liveGeneration = 0
-/** True while the page wants live rows at all. */
 let liveWanted = false
-/** Delay before the page stops watching, so the last frames of a turn land. */
 let liveStopTimer: ReturnType<typeof setTimeout> | undefined
-/** Failed stream opens before falling back to polling. */
 let liveRetries = 0
 
-/** Fast clock while the peer is writing: the answer is painted from these frames. */
 function startLivePolling(): void {
   if (liveTimer !== undefined || state.sessionId === undefined) return
   liveIdle = 0
@@ -149,7 +161,6 @@ function stopLivePolling(): void {
   liveIdle = 0
 }
 
-/** Start watching: push first, polling only if the stream cannot be opened. */
 function startLive(): void {
   if (state.sessionId === undefined) return
   liveWanted = true
@@ -161,7 +172,6 @@ function startLive(): void {
   openLiveStreamNow()
 }
 
-/** Stop watching and forget the stream (polling included). */
 function stopLive(): void {
   liveWanted = false
   liveGeneration += 1
@@ -175,12 +185,6 @@ function stopLive(): void {
   stopLivePolling()
 }
 
-/**
- * Stop watching once the peer has clearly finished.
- *
- * The events poll says "not running" a moment before the last frames land, so a
- * settled turn waits a beat; a new prompt cancels the wait.
- */
 function settleLive(): void {
   if (!liveWanted || liveStopTimer !== undefined) return
   liveStopTimer = setTimeout(() => {
@@ -190,7 +194,6 @@ function settleLive(): void {
   }, 1500)
 }
 
-/** Open one stream from where the fold already is. */
 function openLiveStreamNow(): void {
   const { target, sessionId } = state
   if (target === undefined || sessionId === undefined) return
@@ -200,21 +203,19 @@ function openLiveStreamNow(): void {
     sessionId,
     since: liveState.revision,
     onPage(page) {
-      if (generation === liveGeneration) applyLivePage(page)
+      if (generation === liveGeneration && state.sessionId === sessionId) applyLivePage(page)
     },
     onEnd() {
       if (generation !== liveGeneration) return
       liveStream = undefined
       if (!liveWanted) return
       liveRetries += 1
-      // A peer that cannot serve the stream (older build, proxy in the middle)
-      // degrades to the poll clock instead of leaving the page silent.
       if (liveRetries > 3) {
         startLivePolling()
         return
       }
       setTimeout(() => {
-        if (!liveWanted || liveStream !== undefined || liveTimer !== undefined) return
+        if (!liveWanted || liveStream !== undefined || liveTimer !== undefined || state.sessionId !== sessionId) return
         openLiveStreamNow()
       }, Math.min(400 * liveRetries, 2000))
     },
@@ -222,13 +223,10 @@ function openLiveStreamNow(): void {
   if (liveStream !== undefined) liveRetries = 0
 }
 
-/** Fold one pushed batch into rows. */
 function applyLivePage(page: LivePage): void {
   const cursor = state.events.length === 0 ? 0 : state.events[state.events.length - 1]!.seq
   const folded = foldFrames(liveState, page.frames, cursor)
   if (folded.resync) {
-    // A chunk went missing: rebuild the attempt from its start rather than
-    // showing a paragraph with a hole in it.
     liveState = EMPTY_LIVE
     liveGeneration += 1
     liveStream?.close()
@@ -238,27 +236,15 @@ function applyLivePage(page: LivePage): void {
   }
   if (folded === liveState) return
   liveState = folded
-  publish({ ...state, live: folded.entries, revision: state.revision + 1 })
+  patchState(current => ({ ...current, live: folded.entries, revision: current.revision + 1 }))
 }
 
-/** Forget every folded row (session switch, settlement, leaving the page). */
-function resetLive(): void {
-  liveState = EMPTY_LIVE
-  if (state.live.length !== 0) publish({ ...state, live: [], revision: state.revision + 1 })
-}
-
-/**
- * Read the peer's live frames and fold them into rows.
- *
- * The peer keeps a rolling copy per Session; `since` is the last revision this
- * page folded, so a poll returns only what is new. Nothing here waits for the
- * durable log: the rows are what the answer looks like while it is written.
- */
 async function pollLive(): Promise<void> {
   if (liveInflight) return
   if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return
   const { target, sessionId } = state
   if (target === undefined || sessionId === undefined) { stopLivePolling(); return }
+  const gen = pollGeneration
   liveInflight = true
   try {
     const url = new URL('/api/mesh/session/live', globalThis.location.origin)
@@ -266,10 +252,10 @@ async function pollLive(): Promise<void> {
     url.searchParams.set('sessionId', sessionId)
     url.searchParams.set('since', String(liveState.revision))
     const response = await fetch(url, { credentials: 'same-origin', headers: { accept: 'application/json' }, cache: 'no-store' })
+    if (gen !== pollGeneration || state.sessionId !== sessionId) return
     const payload = (await response.json().catch(() => undefined)) as Record<string, unknown> | undefined
+    if (gen !== pollGeneration || state.sessionId !== sessionId) return
     if (payload === undefined || payload.ok !== true) {
-      // A peer that cannot serve live frames (older build, relay without the
-      // route) just means the page settles per message; no error surface for it.
       stopLivePolling()
       return
     }
@@ -277,7 +263,6 @@ async function pollLive(): Promise<void> {
     const cursor = state.events.length === 0 ? 0 : state.events[state.events.length - 1]!.seq
     let folded = foldFrames(liveState, frames, cursor)
     if (folded.resync) {
-      // Lost frames on the poll clock too: ask for the attempt again from 0.
       liveState = EMPTY_LIVE
       folded = foldFrames(EMPTY_LIVE, frames, cursor)
     }
@@ -288,7 +273,7 @@ async function pollLive(): Promise<void> {
     }
     liveIdle = 0
     liveState = folded
-    publish({ ...state, live: folded.entries, revision: state.revision + 1 })
+    patchState(current => ({ ...current, live: folded.entries, revision: current.revision + 1 }))
   } catch {
     liveIdle += 1
     if (liveIdle >= 8) stopLivePolling()
@@ -297,37 +282,83 @@ async function pollLive(): Promise<void> {
   }
 }
 
-/** Open the peer Session for the current target (idempotent). */
-async function ensureSession(target: DispatchTarget): Promise<string | undefined> {
-  if (state.sessionId !== undefined) return state.sessionId
-  publish({ ...state, phase: 'opening', error: undefined })
-  try {
-    const payload = await post('/api/mesh/session/open', {
-      nodeId: target.nodeId,
-      workspaceId: target.workspaceId,
-    })
-    const sessionId = typeof payload.sessionId === 'string' ? payload.sessionId : ''
-    if (payload.ok !== true || sessionId === '') {
-      publish({ ...state, phase: 'error', error: String(payload.error ?? 'open failed') })
-      return undefined
-    }
-    publish({ ...state, sessionId, phase: 'live', error: undefined })
-    // The peer's Workspace row now owns one more Session: re-read the snapshot
-    // so the list can show it instead of waiting for the next wake-up.
-    refreshRemoteWorkspaces()
-    return sessionId
-  } catch (error) {
-    publish({ ...state, phase: 'error', error: error instanceof Error ? error.message : String(error) })
-    return undefined
-  }
+// --- Session open, history poll, send ---
+
+function formatReason(prefixZh: string, payload: Record<string, unknown>): string {
+  const code = typeof payload.code === 'string' && payload.code !== '' ? payload.code + ': ' : ''
+  const msg = errorText(payload.error, 'unknown error')
+  return code + msg
 }
 
-/** Pull the current tail of the peer's log into the page. */
+/** Open the peer Session lazily (shared in-flight promise, never duplicates). */
+function ensureSession(target: DispatchTarget): Promise<string | undefined> {
+  if (state.sessionId !== undefined) return Promise.resolve(state.sessionId)
+  if (openPromise !== undefined) return openPromise
+  const gen = openGeneration
+  patchState(current => ({ ...current, phase: 'opening', error: undefined }))
+  openPromise = (async () => {
+    try {
+      const payload = await post('/api/mesh/session/open', {
+        nodeId: target.nodeId,
+        workspaceId: target.workspaceId,
+      })
+      if (gen !== openGeneration) return undefined
+      const sessionId = typeof payload.sessionId === 'string' ? payload.sessionId : ''
+      if (payload.ok !== true || sessionId === '') {
+        const reason = formatReason('open failed', payload)
+        patchState(current => ({
+          ...current,
+          phase: 'idle',
+          error: undefined,
+          sending: false,
+          sendFailure: {
+            text: pendingDraftText,
+            message: reason,
+            nodeId: target.nodeId,
+            workspaceId: target.workspaceId,
+            retrying: false,
+            at: Date.now(),
+          },
+        }))
+        return undefined
+      }
+      patchState(current => ({ ...current, sessionId, phase: 'live', error: undefined }))
+      refreshRemoteWorkspaces()
+      startPolling()
+      return sessionId
+    } catch (error) {
+      if (gen === openGeneration) {
+        patchState(current => ({
+          ...current,
+          phase: 'idle',
+          sending: false,
+          sendFailure: {
+            text: pendingDraftText,
+            message: error instanceof Error ? error.message : String(error),
+            nodeId: target.nodeId,
+            workspaceId: target.workspaceId,
+            retrying: false,
+            at: Date.now(),
+          },
+        }))
+      }
+      return undefined
+    } finally {
+      openPromise = undefined
+    }
+  })()
+  return openPromise
+}
+
+// Message text carried alongside an in-flight open failure so the failure card names the body.
+let pendingDraftText = ''
+
 async function poll(): Promise<void> {
   if (inflight) return
   if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return
   const { target, sessionId } = state
   if (target === undefined || sessionId === undefined) return
+  const gen = pollGeneration
   inflight = true
   try {
     const url = new URL('/api/mesh/session/events', globalThis.location.origin)
@@ -339,56 +370,52 @@ async function poll(): Promise<void> {
       headers: { accept: 'application/json' },
       cache: 'no-store',
     })
+    if (gen !== pollGeneration || state.sessionId !== sessionId || state.target !== target) return
     const payload = (await response.json().catch(() => undefined)) as Record<string, unknown> | undefined
-    if (payload === undefined) return
-    if (payload.ok !== true) {
-      const message = typeof payload.error === 'string' ? payload.error : 'session read failed'
-      // A peer that is down reports here; the page keeps its last window.
-      if (state.phase !== 'error') publish({ ...state, phase: 'error', error: message })
+    if (gen !== pollGeneration || state.sessionId !== sessionId || state.target !== target) return
+    if (payload === undefined) {
+      patchState(current => ({ ...current, phase: 'error', error: `HTTP ${String(response.status)}` }))
       return
     }
-    const incoming = Array.isArray(payload.events) ? payload.events as RemoteEvent[] : []
-    const events = mergeEvents(state.events, incoming)
-    const running = payload.running === true
-    // The durable message replaces the rows that painted it — but only the one
-    // for this attempt: a multi-step turn commits earlier messages while the
-    // next step is already streaming, and dropping there would blink.
-    if (incoming.some(event => settlesLive(event))) liveState = dropEntries(liveState)
-    const hasMore = payload.hasMore === true
-    const changed = events !== state.events || running !== state.running || hasMore !== state.hasMore
-    const liveChanged = liveState.entries !== state.live
-    publish({
-      ...state,
-      phase: 'live',
-      error: undefined,
-      events,
-      hasMore,
-      running,
-      live: liveState.entries,
-      revision: changed || liveChanged ? state.revision + 1 : state.revision,
+    if (payload.ok !== true) {
+      patchState(current => ({ ...current, phase: 'error', error: errorText(payload.error, 'session read failed') }))
+      return
+    }
+    patchState(current => {
+      if (current.sessionId !== sessionId || current.target !== target) return current
+      const incoming = Array.isArray(payload.events) ? payload.events as RemoteEvent[] : []
+      const events = mergeEvents(current.events, incoming)
+      const running = payload.running === true
+      if (incoming.some(event => settlesLive(event))) liveState = dropEntries(liveState)
+      const hasMore = payload.hasMore === true
+      const changed = events !== current.events || running !== current.running || hasMore !== current.hasMore
+      const liveChanged = liveState.entries !== current.live
+      return {
+        ...current,
+        phase: 'live',
+        error: undefined,
+        lastSyncedAt: Date.now(),
+        events,
+        hasMore,
+        running,
+        live: liveState.entries,
+        revision: changed || liveChanged ? current.revision + 1 : current.revision,
+      }
     })
-    if (running) startLive()
+    if (state.running) startLive()
     else settleLive()
   } catch (error) {
-    if (state.phase !== 'error') {
-      publish({ ...state, phase: 'error', error: error instanceof Error ? error.message : String(error) })
-    }
+    if (gen !== pollGeneration || state.sessionId !== sessionId) return
+    patchState(current => ({
+      ...current,
+      phase: 'error',
+      error: error instanceof Error ? error.message : String(error),
+    }))
   } finally {
     inflight = false
   }
 }
 
-/**
- * Merge one freshly read window into the loaded one.
- *
- * The peer pages backwards from its own head, so a poll can return a window
- * that moved: the union keyed by seq keeps earlier events and appends while the
- * log grows. Identical windows keep their array identity, which is what stops
- * the assembler from rebuilding on every tick.
- * @param previous - events already on the page.
- * @param incoming - events just read.
- * @returns the merged list, or the previous identity when nothing changed.
- */
 function mergeEvents(previous: readonly RemoteEvent[], incoming: readonly RemoteEvent[]): readonly RemoteEvent[] {
   if (incoming.length === 0) return previous
   const bySeq = new Map<number, RemoteEvent>()
@@ -402,23 +429,11 @@ function mergeEvents(previous: readonly RemoteEvent[], incoming: readonly Remote
   return [...bySeq.values()].sort((left, right) => left.seq - right.seq)
 }
 
-/**
- * The local Session the page borrows as its composer shell.
- *
- * The page runs in a local (blank) Session's scope — the shipped composer and
- * the chat renderer both need one — but that Session is not a conversation on
- * this machine. The workspace list hides it while the page owns the screen, so
- * the page never shows up under a local Workspace directory.
- */
 let shellSession: string | undefined
 const EMPTY_HIDDEN: readonly string[] = []
 let shellSnapshot: readonly string[] = EMPTY_HIDDEN
 const shellListeners = new Set<() => void>()
 
-/**
- * Publish (or clears) the borrowed shell Session.
- * @param sessionId - the local Session, or undefined when the page is gone.
- */
 export function setShellSession(sessionId: string | undefined): void {
   if (shellSession === sessionId) return
   shellSession = sessionId
@@ -432,7 +447,6 @@ export function setShellSession(sessionId: string | undefined): void {
   }
 }
 
-/** The borrowed shell Session as an observable, for the workspace list. */
 export const shellSessionSource = {
   getSnapshot: (): readonly string[] => shellSnapshot,
   subscribe: (listener: () => void): (() => void) => {
@@ -441,20 +455,31 @@ export const shellSessionSource = {
   },
 }
 
-/** Start (or keep) the page for one target. */
 function begin(target: DispatchTarget): void {
-  if (sameTarget(state.target, target)) {
-    if (timer === undefined && state.phase !== 'error') startPolling()
+  const key = dispatchTargetKey(target)
+  if (key === appliedTargetKey && state.target !== undefined) {
+    if (state.sessionId !== undefined) startPolling()
     return
   }
-  const adoption = adoptFor !== undefined && sameTarget(adoptFor.target, target) ? adoptFor.sessionId : undefined
-  adoptFor = undefined
+  appliedTargetKey = key
+  openGeneration += 1
+  openPromise = undefined
   stopTimer()
   stopLive()
   liveState = EMPTY_LIVE
-  publish({ ...IDLE, target, sessionId: adoption, phase: adoption === undefined ? 'idle' : 'live', revision: state.revision + 1 })
-  startPolling()
-  if (adoption !== undefined) void poll()
+  inflight = false
+  pendingDraftText = ''
+  publish({
+    ...IDLE,
+    target,
+    sessionId: target.sessionId,
+    phase: target.sessionId !== undefined ? 'live' : 'idle',
+    revision: state.revision + 1,
+  })
+  if (target.sessionId !== undefined) {
+    startPolling()
+    void poll()
+  }
 }
 
 function startPolling(): void {
@@ -462,102 +487,169 @@ function startPolling(): void {
   timer = setInterval(() => { void poll() }, 900)
 }
 
-/** Leave the page and forget the peer Session. */
 function end(): void {
+  appliedTargetKey = ''
+  openGeneration += 1
+  openPromise = undefined
   stopTimer()
   stopLive()
   liveState = EMPTY_LIVE
+  inflight = false
+  pendingDraftText = ''
   setShellSession(undefined)
-  if (state === IDLE) return
+  if (state.target === undefined && state.sessionId === undefined) return
   publish({ ...IDLE, revision: state.revision + 1 })
 }
 
-/**
- * Follow the dispatch target: the page exists exactly while one is set.
- * @param target - the current target, or undefined for this machine.
- */
+/** Follow the dispatch target (also reacts to sessionId changes on one target). */
 export function syncRemoteSession(target: DispatchTarget | undefined): void {
   if (target === undefined) end()
   else begin(target)
 }
 
-/**
- * Open one existing peer Session in the page.
- *
- * Clicking a Session in the sidebar is a read: it must not create anything on
- * the peer, and it must not append to whatever the page was showing before.
- * @param target - the Workspace the Session lives in.
- * @param sessionId - the Session to show.
- */
+/** Open one existing peer Session in the remote page. */
 export function openRemoteSession(target: DispatchTarget, sessionId: string): void {
-  if (sameTarget(state.target, target)) {
-    adopt(target, sessionId)
-    return
-  }
-  // The target store is the page's switch; the subscription that follows it
-  // resets the page, so the Session to adopt travels with the switch.
-  adoptFor = { target, sessionId }
-  setDispatchTarget(target)
+  const shell = currentShellSessionId() ?? target.shellSessionId
+  setDispatchTarget({
+    ...target,
+    sessionId,
+    ...(shell !== undefined ? { shellSessionId: shell } : {}),
+    viewNonce: nextViewNonce(),
+  })
 }
 
-/** One Session to adopt as soon as the page for this target exists. */
-let adoptFor: { target: DispatchTarget, sessionId: string } | undefined
-
-/** Show one Session now: new window, new fold, polling restarted. */
-function adopt(target: DispatchTarget, sessionId: string): void {
-  stopTimer()
-  stopLive()
-  liveState = EMPTY_LIVE
-  publish({ ...IDLE, target, sessionId, phase: 'live', revision: state.revision + 1 })
-  void poll()
-  startPolling()
+/** Open a fresh draft conversation in a remote Workspace (first send opens the Session). */
+export function openNewRemoteSession(target: DispatchTarget): void {
+  const shell = currentShellSessionId() ?? target.shellSessionId
+  setDispatchTarget({
+    ...target,
+    sessionId: undefined,
+    ...(shell !== undefined ? { shellSessionId: shell } : {}),
+    viewNonce: nextViewNonce(),
+  })
 }
 
-/**
- * Send one message into the page's peer Session.
- *
- * The Session is opened on the first message, then reused: the page is one
- * conversation, not one task per keystroke.
- * @param text - the message body.
- * @returns completion of the prompt (the peer's reply arrives through polling).
- */
-export async function sendRemoteMessage(text: string): Promise<void> {
+interface SendOptions {
+  readonly clearDraftOnSuccess: boolean
+  readonly onAccepted?: () => void
+  readonly submittedDraft?: string
+}
+
+async function performSend(body: string, options: SendOptions): Promise<boolean> {
   const target = currentDispatchTarget()
-  if (target === undefined) return
-  const body = text.trim()
-  if (body === '') return
-  if (!sameTarget(state.target, target)) begin(target)
+  if (target === undefined) return false
+  if (!isRemoteViewActive(target, undefined, currentShellSessionId())) return false
+  const capturedTarget = target
+  pendingDraftText = body
+  patchState(current => ({
+    ...current,
+    sending: true,
+    composerNotice: undefined,
+    ...(options.clearDraftOnSuccess
+      ? { sendFailure: undefined }
+      : { sendFailure: current.sendFailure === undefined ? undefined : { ...current.sendFailure, retrying: true } }),
+  }))
+
   const sessionId = await ensureSession(target)
-  if (sessionId === undefined) return
+  if (sessionId === undefined) {
+    if (state.target === capturedTarget) patchState(current => ({ ...current, sending: false }))
+    return false
+  }
   try {
     const payload = await post('/api/mesh/session/prompt', {
-      nodeId: target.nodeId,
+      nodeId: capturedTarget.nodeId,
       sessionId,
       text: body,
     })
-    if (payload.ok !== true) {
-      publish({
-        ...state,
-        phase: 'error',
-        error: typeof payload.error === 'string' ? payload.error : 'prompt failed',
-      })
-      return
+    if (payload.ok === true) {
+      // Peer accepted the prompt: clear the originating draft now (never earlier).
+      if (options.clearDraftOnSuccess && typeof options.onAccepted === 'function') options.onAccepted()
+      if (state.target === capturedTarget) {
+        patchState(current => ({ ...current, sending: false, sendFailure: undefined, composerNotice: undefined }))
+        void poll()
+        startPolling()
+        startLive()
+      }
+      refreshRemoteWorkspaces()
+      return true
     }
-    // Show the user's own row without waiting a full poll interval, and start
-    // folding the answer as soon as the peer begins writing it.
-    void poll()
-    startPolling()
-    startLive()
+    const reason = formatReason('prompt failed', payload)
+    if (state.target === capturedTarget) {
+      patchState(current => ({
+        ...current,
+        sending: false,
+        sendFailure: {
+          text: body,
+          message: reason,
+          nodeId: capturedTarget.nodeId,
+          workspaceId: capturedTarget.workspaceId,
+          sessionId,
+          retrying: false,
+          at: Date.now(),
+        },
+      }))
+    }
+    return false
   } catch (error) {
-    publish({ ...state, phase: 'error', error: error instanceof Error ? error.message : String(error) })
+    if (state.target === capturedTarget) {
+      patchState(current => ({
+        ...current,
+        sending: false,
+        sendFailure: {
+          text: body,
+          message: error instanceof Error ? error.message : String(error),
+          nodeId: capturedTarget.nodeId,
+          workspaceId: capturedTarget.workspaceId,
+          sessionId,
+          retrying: false,
+          at: Date.now(),
+        },
+      }))
+    }
+    return false
   }
 }
 
 /**
- * Whether one durable event ends the attempt the live rows belong to.
- * @param event - a freshly read durable event.
- * @returns true when the rows painted by that attempt must go.
+ * Send one message from the composer into the bound remote target.
+ * `onAccepted` runs only after the peer answers `ok: true`.
  */
+export async function sendRemoteMessage(text: string, options?: { onAccepted?: () => void }): Promise<boolean> {
+  const body = text.trim()
+  if (body === '') return false
+  return performSend(body, {
+    clearDraftOnSuccess: true,
+    ...(options?.onAccepted !== undefined ? { onAccepted: options.onAccepted } : {}),
+  })
+}
+
+/** Re-deliver the persisted failed message without touching composer text. */
+export async function retryRemoteMessage(): Promise<boolean> {
+  const failure = state.sendFailure
+  if (failure === undefined || failure.retrying || state.sending) return false
+  return performSend(failure.text, { clearDraftOnSuccess: false })
+}
+
+export function dismissSendFailure(): void {
+  if (state.sendFailure === undefined) return
+  patchState(current => ({ ...current, sendFailure: undefined }))
+}
+
+/** Publish (or clear) a composer-level guidance notice, e.g. attachment guard. */
+export function setComposerNotice(message: string | undefined): void {
+  if (state.composerNotice === message) return
+  patchState(current => ({ ...current, composerNotice: message }))
+}
+
+export function dismissComposerNotice(): void {
+  setComposerNotice(undefined)
+}
+
+/** Trigger an immediate sync read (the「立即同步」button). */
+export function refreshRemotePage(): void {
+  void poll()
+}
+
 function settlesLive(event: RemoteEvent): boolean {
   if (liveState.entries.length === 0 && liveState.attemptId === undefined) return false
   if (event.type === 'turn/end') return true
@@ -569,7 +661,6 @@ function settlesLive(event: RemoteEvent): boolean {
   return typeof data.step !== 'number' || data.step >= liveState.step
 }
 
-/** Read the page state as React state. */
 export function useRemotePageState(): RemotePageState {
   return useSyncExternalStore(subscribeRemotePage, remotePageState, remotePageState)
 }

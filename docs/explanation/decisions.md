@@ -44,13 +44,13 @@
 | D13 | 跨机调用复用对端的 owner 登录 token（`/connect` 换 cookie），不实现 mesh-peer 凭据 | accepted | 已实施 | 见 §3 D13 |
 | D14 | 浏览器半区改为 esbuild 打包产物，拓扑画布用 `@xyflow/react`（构建期内联，不进 `dependencies`） | accepted | 已实施 | 见 §3 D14 |
 | D15 | 远程工作区是远端快照的投影：不建本地目录、不写原生 registry 记录，行由浏览器从 `/api/mesh/state` 的 `peers[].workspaces` 派生 | accepted | 已实施 | 见 §3 D15；会话子行由 D19 取代 |
-| D16 | 侧栏座位由质子影子托管：官方 entry 经 entry face 原样渲染，远程段是 region contribution，分栏比例存 client store | accepted | 已实施 | 见 §3 D16 |
+| D16 | 侧栏座位由质子适配包托管：本仓库只贡献区段不争座；布局经 `protonWorkspaceLayout` 申请，支持连续堆叠与默认分栏回退 | accepted | 已实施 | 见 §3 D16 |
 | D17 | 机器名是行上的后缀与悬浮卡，不写进标题 | accepted | 已实施 | 见 §3 D17 |
 | D18 | 对端管理（列目录 / 建目录 / 建 Workspace）走 `MeshTransport.control` + relay 三个 op，不进五方法数据面；加目录的对话框直接渲染官方 `DirectoryBrowser` | accepted | 已实施 | 见 §3 D18 |
-| D19 | 远程 Workspace 展开后的会话行是只读投影：摘要来自对端 `sessionList`，行只画标题/运行点/相对时间，点击不在本机打开会话 | accepted | 已实施 | 见 §3 D19 |
+| D19 | 远程会话子行投影对端 `sessionList` 摘要，点击在远程会话页打开（本机 `openSession` 不动） | accepted | 已实施 | 见 §3 D19；跨机会话视图见 D21 |
 | D20 | hero 的 workspace picker 由质子接管座位、只换 kit：远程行并进官方菜单；选中记为派遣目标，不建本机会话 | superseded | 已回退 | 见 §3 D20；由 D24 取代，派遣面见 D21 |
 | D21 | 目标存在时主区域变成对端会话页：座位由质子接管，消息与工具卡用官方装配、官方渲染；事件按需从对端拉取，没有生命周期，也没有回执条 | accepted | 已实施 | 见 §3 D21 |
-| D22 | 一键配对链接：把本机地址与「这一对端专用」的密钥编码进 `#mesh-pair=`，对方打开即导入；导入热生效 | accepted | 已实施 | 见 §3 D22 |
+| D22 | 一键配对名片：把本机地址与「这一对端专用」的密钥编码进 `#mesh-pair=`，导入热生效 | accepted | 已实施（导入需确认，见 D26） | 见 §3 D22；打开链接的导入收敛见 D26 |
 | D23 | 汇点（hub）：一台公网机器做节点目录与中继兜底，从机只拿一张 join 链接；目录自动分发、NAT 后的从机经 hub 转发 | accepted | 已实施（直连优先；SSE 不走 hub） | 见 §3 D23 |
 | D24 | 添加远程工作区只走侧栏区域：远程段自带标题与添加按钮，不再往 hero picker 里塞行 | accepted | 已实施 | 见 §3 D24 |
 | D25 | 安装即挂载：条目由 bundle 层 insert，配置由覆盖文件或覆盖行提供 | accepted | 已实施 | 见 §3 D25 |
@@ -136,8 +136,8 @@ mesh 只有在多台 DSH 实例说同一种语言时才有用，采用率优先�
 三条决定：
 
 - 远程工作区没有本地目录、也没有原生 registry 记录。显示的唯一来源是 `/api/mesh/state` 的 `peers[].workspaces`，浏览器把它投影成列表里的行。
-- 行是派生的：分组键 `remote:<nodeId>:<workspaceId>`，路径取远端真实目录，`workspaceId` 为 `undefined`，所以本机动作（拖动排序、重命名、删除、新建会话）在派生这一刻就挂不上去。
-- 远端会话列表不在这一层：会话计数来自对端注册表回执，但本机没有这些会话的摘要，展开后是空的。
+- 行是派生的：分组键 `remote:<nodeId>:<workspaceId>`，路径取远端真实目录，`workspaceId` 为 `undefined`，所以本机 registry 动作（拖动排序、重命名、删除）在派生这一刻就挂不上去；新建会话走远程草稿页直达对端接口（见 D21）。
+- 远端会话摘要随同一快照投影成会话子行（见 D19）。
 
 理由：
 
@@ -146,47 +146,51 @@ mesh 只有在多台 DSH 实例说同一种语言时才有用，采用率优先�
 
 代价：
 
-- 远程行只有展开/收起与悬浮卡，没有本地动作；要新建远端会话得走 `mesh_dispatch`，不是点行上的按钮。
-- 投影只在挂载、窗口重新获得焦点、页面重新可见时读 `/api/mesh/state`，30 秒内合并成一次，不按定时器轮询——这条路由会扇出到每个对端。对端离线时行还在，只是地球图标变淡。
+- 远程行挂不上本机 registry 动作；行上的 `+` 按钮打开该工作区的远端新会话草稿页，首发消息经 `/api/mesh/session/open` 与 `/session/prompt` 发到对端（见 D21）。
+- 投影只在挂载、窗口重新获得焦点、页面重新可见时读 `/api/mesh/state`，30 秒内合并成一次，不按定时器轮询——这条路由会扇出到每个对端。非在线状态的机器仍显示机器分组行，地球图标变淡；机器行右侧文案区分离线（`offline`）、未知（`unknown`）与在线（`online`）。
 
-添加远程工作区是另一条路：侧栏「远程工作区」段的加号走 `/api/mesh/remote` 的 `workspace-create`，把那台机器上的目录登记成**它的** Workspace（见 D18）。本机仍然不落目录、不落记录。
+添加远程工作区是另一条路：侧栏「远程工作区」根行与机器分组行的加号走同一个 `RemoteWorkspaceDialog`（经 `/api/mesh/remote` 的 `workspace-create` 登记），把那台机器上的目录登记成**它的** Workspace（见 D18）。本机仍然不落目录、不落记录。
 
-推翻它的条件：relay 能给出远端会话摘要，届时远程行可以长出会话子行；或者 DSH 的 Workspace 记录接受远端身份。
+推翻它的条件：DSH 的 Workspace 记录与官方会话宿主原生支持远端归属时，侧栏可退回本机 registry 投影。
 
-### D16：侧栏座位由质子托管，官方浏览器原样请回
+### D16：侧栏座位由质子适配包托管，本仓库只贡献区段与布局申请
 
 三条决定：
 
-- `sidebar.workspaces` 由 `dsh-proton-adapter-dsh` 影子（outlet 的 priority 默认 -100，官方注册默认 0，低者占格）。官方 entry 仍在槽里，质子用 entry face 合成它需要的 kit 后渲染**官方原组件**；官方 bundle 不禁用、不替换，其他插件往官方声明的子槽（`directoryFlow`、`session.menu.item`、`session.row.action`、`sidebar.session.row.*`）注册的条目照常渲染。
-- 质子在这个座位里分栏：主栏是官方浏览器（`flex:1`，内部滚动），下栏是该 region 的 contributions（本仓库的「远程工作区」就是一条），中间是可拖拽分隔条；比例持久化在 `dsh.proton.split.v1`，与官方视图状态 `dsh.workspace.view` 用同一个 client store 引擎。
-- vendor 源码只服务**我们这一段的行**：`RemoteProjectRowItem`（`Rows.tsx` 里的远程变体）直接从 `vendor/ui-workspace` import，官方段与官方 `ProjectRowItem` 不经过我们的任何代码。
+- `sidebar.workspaces` 由 `dsh-proton-adapter-dsh` 影子托管（outlet 的 priority 默认 -100，官方注册默认 0，低者占格）。官方 entry 仍在槽里，质子用 entry face 合成 kit 后渲染**官方原组件**；官方 bundle 不禁用、不替换。本仓库 `dsh-proton-workspace-remote-mesh` 只用 `protonWorkspace.addSection` 往 `workspace.list` 贡献「远程工作区」区段，**不调用 `proton.connect` 接管 `sidebar.workspaces`**——同一个 single 槽里两个同优先级 outlet 会注册冲突，两个互把对方当原 entry 包装时还会嵌套或触发席位 abdicate。
+- 列表布局由适配器侧的 `protonWorkspaceLayout` 服务按申请栈仲裁：默认是 `'split'`（主栏官方列表 + 可拖拽下栏 contributions，比例持久化在 `dsh.proton.split.v1`）。`wrm` 用 `ctx.get('protonWorkspaceLayout')` 运行期探测到该服务后调用 `requestLayout('stacked')` 申请连续堆叠，并把返回的释放闭包挂进 `ctx.effect` 清理：卸载本区段包或撤销申请即回落 `'split'`。`'stacked'` 下适配器连接 outlet 时不传 `split`，质子走非分栏 `RegionHost`：官方列表与各 contribution 依次排在宿主侧栏自带的滚动视口（`data-sidebar-scrollport`）内，**共用一根滚动条，没有分隔条**。适配器未提供 `protonWorkspaceLayout`（例如尚未升级的旧版本）时跳过申请，区段自动落在默认分栏下栏并完整可用。
+- `wrm` 导出的 `inject` 只声明官方服务 `['slots', 'locale', 'uiConversation']`；`proton`、`protonWorkspace`、`protonComposer` 在 `ctx.inject([...], cb)` 里可选接入：三个服务齐备时才挂区段、隐藏壳会话、`proton/connect` 远程页座位与 `proton/composer-submit` 拦截。不装质子或质子中途卸载时回调内注册的 effect 由 cordis 自动清理，侧栏与输入框回到官方行为。vendor 源码只服务远程段的行变体 `RemoteProjectRowItem`，官方段与官方 `ProjectRowItem` 不经过它。
 
 理由：
 
-- 兼容性：官方仍是被渲染的组件，它的子槽与 store 都还在，别的插件不需要知道座位被影子过。
-- 远程行借用同一份 `Rows.tsx` 的排版与悬浮卡，才有同一套行高、图标槽与机器后缀；这份改动只落在我们段里，改坏了也碰不到官方列表。
+- 一个单槽只能有一个稳定的座位主人。让适配包独占 `sidebar.workspaces`、所有插件统一走 `addSection`，就能兼容其他插件的区段贡献，也根除 `abdicated` 与互相嵌套。
+- 连续堆叠放进宿主已有的 `data-sidebar-scrollport` 后，本机列表和远程树在用户的感知里是一棵列表：想看下面的远程机器直接往下滚，不必把鼠标移进底部小窗格再滚一次；释放申请即可恢复原分栏，不需要用户改 profile 配置。
+- 质子可选接入让同一个插件包在没有质子的环境里也不会拖垮激活或拦截本机发送。
 
 代价：
 
-- 质子要维护 kit（locale 绑定、store 实例、selector hook）——这是质子的本职，不是额外的域逻辑。
-- vendor 目录留着一份上游源码（pin 在 `dsh-v0.2.2-rc.3`），补丁只动 `Rows.tsx` / `tree.ts` / `Rows.module.css`，构建期打上、跑完还原。
-- 分栏比例按槽名存一份；官方浏览器自己不知道下面还有一段。
+- 体验完整的连续堆叠依赖适配器提供 `protonWorkspaceLayout` 服务（该服务接口在适配包 `workspace-layout` 子路径导出纯类型契约）；旧适配器虽然功能可用，但仍是分栏下栏。
+- 质子维护被影子官方 entry 的 kit（locale 绑定、store 实例、selector hook）；vendor 目录留着一份上游源码（pin 在 `dsh-v0.2.2-rc.3`），行补丁 `01` 只动 `Rows.tsx` / `tree.ts` / `Rows.module.css` 里的远程行变体，构建期打上、跑完还原；添加弹窗的上下文带由补丁 `02` 加到 `DirectoryBrowser`。
 
-推翻它的条件：官方给侧栏开出「多区段」的正式机制，那时分栏与 contribution 可以退回普通槽。
+推翻它的条件：官方给侧栏开出正式的多区段 / 外部来源分组接口，届时 `addSection` 与布局申请可以整体退回官方插槽。
 
-### D17：机器名是行上的后缀，不写进标题
+### D17：侧栏远程树按「远程工作区 → 机器 → 工作区 → 会话」四级组织
 
-- 标题只有仓库名；`@机器名` 是标题后独立的小字（`.machine`），悬浮卡写「在 <机器> 上」并给远端真实路径。
-- 归属不新增字段、不新增槽：来源就是 `/api/mesh/state` 的 `nodeLabel`，行不知道自己被谁显示。
-- 理由：标题参与搜索与重命名唯一性，把来源塞进标题会把「搜机器名」和「重命名工作区」两件事绑死。远程行不属于本机 registry，没有唯一性约束，不需要这个折中。
+- 一级是「远程工作区」根行：点击行（或聚焦后按 Enter/Space）展开/收起整个远程树，行尾常驻筛选按钮与添加按钮（添加弹窗与机器行加号共用同一个 `DirectoryBrowser` 对话框），展开根行时根行下方可打开内嵌筛选框按机器名、工作区名或会话标题过滤，不改动官方 `WorkspaceBrowser` 的本地搜索框。
+- 二级是机器分组行：按 `nodeId` 对 `peers[].workspaces` 分组，行名取 `nodeLabel`，右侧显示三态状态文字（`在线` / `未知` / `离线`），行尾 `+` 打开同一个添加对话框并预选该机器（`initialNodeId`）；点击行中部的空白与标题区域只切换展开状态。默认展开当前派遣目标所在机器（无目标时第一台有工作区的机器），其余机器由用户点击展开，多台可同时展开。
+- 三级是该机器自动同步的工作区行：直接复用 vendor `RemoteProjectRowItem`，传 `showMachineSuffix={false}` 使标题只保留工作区名（机器名已在父级机器行上），传 `indentPx` 缩进，行尾 `+` 新建该工作区的远端会话草稿。
+- 四级是工作区下的会话行：紧凑缩进，显示标题、运行点（busy）与相对时间，`role="treeitem"`、Tab 可达、Enter/Space 可打开，点击走 `openRemoteSession`，当前会话行标 `aria-current`。根行与机器、工作区、会话展开状态存 `localStorage`，搜索过滤只临时展开命中分支、不改写用户的展开偏好。
+- 机器与工作区的归属不写入本机 registry，也不新增槽：来源仍是 `/api/mesh/state` 的 `nodeLabel` 与 `peers[].workspaces`。picker 菜单项没有机器分组行，菜单里继续保留 `<名字> @<节点>` 后缀（D20）。
 
-推翻它的条件：与 D16 相同——远程行有了自己的 slot，机器名可以做成行的独立 entry。
+理由：机器行已经承担「哪台机器」与「机器在线吗」两个信息，工作区标题再拼一遍 `@机器` 只是重复噪声，还压缩了窄侧栏里标题的可读宽度；四级层级让「哪台机器上有哪些工作区」和「工作区里有哪些会话」都有明确位置。
+
+推翻它的条件：用户强烈偏好扁平列表时，在区段内提供分组开关；或官方 `WorkspaceBrowser` 原生支持外部来源分组。
 
 ### D18：对端管理不进五方法数据面
 
 - 侧栏添加远程工作区需要三件工具面没有的能力：列对端目录、在对端建一个文件夹、在对端登记 Workspace。它们落在 `MeshTransport.control`（可缺省）与 relay 的 `browse` / `mkdir` / `workspace-create` 三个 op 上，用 `meshSecret` 换来的 mesh token 鉴权。
 - 目录列表按官方对话框要的形状回答：`path`、`home`、`crumbs`（根到当前目录每一跳）、`entries`（只列目录，带 `hidden`）、`truncated`。少一个字段，对话框就会给出错误的路径栏或把隐藏目录当普通目录画出来。
-- 对话框本身是官方 `ui-directory-picker-browse` 的 `DirectoryBrowser`（vendor 原样）：Miller 双栏、面包屑、路径编辑、新建文件夹、隐藏文件开关都由它负责；我们只提供那两个线调用与「确认即建 Workspace」的语义。
+- 对话框本身是 vendor `ui-directory-picker-browse` 的 `DirectoryBrowser`：Miller 双栏、面包屑、路径编辑、新建文件夹、隐藏文件开关都由它负责；补丁 `02` 提供顶部目标机器栏（可随时切换机器）、底部目标目录与显示名称输入栏及 `confirmDisabled` 门控，提交失败显示在同一对话框内。确认即建 Workspace 成功后直接打开新会话草稿页。
 - 五方法数据面（`workspace/list`、`session/create`、`session/prompt`、`session/follow`、`session/read`）一字不改：那是任务怎么到对端的路，这两条是人在编辑工作区列表时的管理动作。
 - 能力缺省时回答 503 并保留对端原文（例如旧对端的 `op must be one of …`），不伪造列表，也不降级成本地路径。
 
@@ -201,7 +205,7 @@ mesh 只有在多台 DSH 实例说同一种语言时才有用，采用率优先�
 三条决定：
 
 - 会话摘要来自对端快照：transport 用对端 registry 的 `sessionIds` 加 `session/list` 拼出 `{sessionId, title, updatedAt, busy}`，`wirePeer` 原样下发，浏览器的 `projectRemoteWorkspaces` 只做投影。这条路径不新增 relay op。
-- 展开后每行只画标题、运行点（busy）与相对时间，`aria-disabled`，悬浮提示写明「会话在 <机器> 上运行」；不挂本机动作，也不发 `openSession`。
+- 展开后每行画标题、运行点（busy）与相对时间，`role="treeitem"`、Tab 可达、Enter/Space 可打开；点击调 `openRemoteSession` 在远程会话页展示该对端会话，不调本机 `openSession`。当前页面对应的会话行标 `aria-current` 高亮；新会话草稿显示为「新会话」当前行。
 - 行的文案读官方 `workspace` 命名空间：行组件是官方源码的 vendor 副本，字典也归官方；区段只拥有自己的文案（`workspaceRemote`）。
 
 理由：
@@ -211,10 +215,10 @@ mesh 只有在多台 DSH 实例说同一种语言时才有用，采用率优先�
 
 代价：
 
-- 行是死的：要读历史或继续对话，得先有跨机会话视图（`/api/mesh/session` 已能读对端日志尾部），那是另一条路。
+- 跨机会话视图已落地（D21）：行点击进入对端既有会话并可继续发送消息。
 - 摘要随 `/api/mesh/state` 的读取节奏刷新（挂载、聚焦、重新可见，30 秒内合并），不是实时。
 
-推翻它的条件：跨机会话视图落地（本地能流式读对端日志），行可以变成入口。
+推翻它的条件：DSH 允许对端会话直接注册成本机会话来源，行可改走宿主原生打开。
 
 ### D20：远程工作区进 hero picker，选中是派遣目标
 
@@ -237,13 +241,13 @@ mesh 只有在多台 DSH 实例说同一种语言时才有用，采用率优先�
 
 **目标存在时**，主区域不是本机会话，而是对端那台机器的那个会话：
 
-- 质子接管三个座位：`conversation.session.header`（换成「机器 · 工作区 · 会话 + 回到本机」）、`conversation.session`（正文换成对端会话）、`main.conversation`（只把会话姿态从「空白首屏」改成「已开始」，让 composer 落到页面底部而不是首屏居中）。没有目标时三个座位都原样画回官方条目，本机页面一个像素都不变。
+- 质子接管三个座位：`conversation.session.header`（换成「工作区标题、机器与远端路径、连接状态标签 + 返回本机会话」）、`conversation.session`（正文换成对端会话）、`main.conversation`（只把会话姿态从「空白首屏」改成「已开始」，让 composer 落到页面底部而不是首屏居中）。没有目标时三个座位都原样画回官方条目，本机页面一个像素都不变。
 - 正文不是自己画的聊天气泡：用官方装配器（`ConversationNodeAssembler`）配**同一份**官方节点/视图定义，把对端的事件流装配成 Chat 快照，再交给官方 `conversation.chat.flow` 条目渲染。消息、推理、工具卡、用时、用量都来自官方渲染器，质子只负责把数据接上。
 - 会话在对端：第一次发消息时调 `/api/mesh/session/open` 在对端工作区里开会话，之后 `/api/mesh/session/prompt` 发字，页面按 `/api/mesh/session/events` 拉事件（约 0.9s 一轮）。本机不建目录、不写日志、不持有运行时。
 - 没有「派遣任务」这个概念了：页面就是一个会话，你发它回，不做任务板、不做回执条、不展示任务状态。任务板仍归模型工具 `mesh_dispatch` 使用。
 - 写的过程也照官方走：对端把 agent 的过程帧（`agent/assistant-stream`）按会话滚动保留，页面用 `/api/mesh/session/live` 按 revision 取增量（busy 时约 150ms 一轮），折成 `assistant/live-chunk` 行塞进同一个装配器——于是「深度求索中」和逐字长出来的正文都是官方渲染，耐久消息落地后这些临时行被替换掉。
-- 页面借本机一个**空白会话**当 composer 外壳（会话作用域、草稿机、图片规则都跟着它）。它不是本机的对话：只要页面在，它就从工作区列表里隐藏；页面显示的那个对端会话，作为「当前会话」显示在远程工作区那一组的第一个，侧栏因此不会再把这个对话挂到本机目录下。清掉目标，外壳会话回到本机列表。
-- composer 仍是官方那一个：适配器包住提交动词先 `ctx.bail`，有目标时改道到对端会话，没目标时原样走官方发送。草稿、附件、模型选择都还是本机 composer 的。
+- 页面借本机一个**空白会话**当 composer 外壳（会话作用域、草稿机、图片规则都跟着它）。它不是本机的对话：只要页面在，它就从工作区列表里隐藏；页面显示的那个对端会话，作为「当前会话」显示在远程工作区那一组的第一个，侧栏因此不会再把这个对话挂到本机目录下。清掉目标，外壳会话回到本机列表。目标记录绑定的外壳会话 id：本机会话切换后远端座位与芯片失效并清除目标，提交仍属于绑定外壳会话才改道对端。
+- composer 仍是官方那一个：适配器包住提交动词先 `ctx.bail`，仅在当前远端视图激活且提交归属绑定外壳会话时改道对端，否则原样走官方发送。草稿在拿到 `/api/mesh/session/prompt` 的 `ok: true` 回执后才清除（等待回执期间新输入的文字保留）；发送失败持久显示错误卡，支持重试、放回输入框与关闭，历史轮询只更新同步状态与事件。附件非空时拦截远端投递并给出文本投递说明。工具行的模型、权限、Plan 槽位在远端模式下渲染只读对端配置提示，回到本机会话恢复原条目。
 
 理由：
 
@@ -255,7 +259,7 @@ mesh 只有在多台 DSH 实例说同一种语言时才有用，采用率优先�
 - 两跳都是 HTTP 推流（浏览器 ↔ 本机、本机 ↔ 对端），中间任何一跳不支持常开响应就退回 150ms 轮询：表现是「一小段一小段」而不是逐字。
 - 过程帧只保留最近 4000 条且不落盘：读者落后到被截断时从头重取当前这一段；对端进程重启则这一段回答本身就不存在了（耐久日志里有多少就是多少）。
 - 对端附件（图片）拿不到字节：本机网关不认识对端 attachmentId，图片位是空的。
-- 远程消息里的文件链接指向对端的绝对路径，本机不打开它（`openFile` 是空实现）。
+- 远程消息里的文件链接指向对端的绝对路径：点击 `openFile` 在页面提示条显示来源机器与完整路径供查看与复制。
 - 折叠、Turn 过程折叠用的是「直接改 hidden」，没有官方的折叠动画；Turn 导航条与分组头不渲染（按扁平顺序画）。
 - 只拉尾部一页（`maxMessages=200`）：更早的历史目前不往回翻。
 - 远程会话行点开是对端的既有会话，**不新建**；点开后再发消息就落到那个会话里。
@@ -311,5 +315,5 @@ mesh 只有在多台 DSH 实例说同一种语言时才有用，采用率优先�
 
 - 名片是 `<生成方地址>/#mesh-pair=<payload>`。链接的 origin 是生成方，打开它只会加载生成方的页面，导入也发生在生成方——那台机器给自己加一个对端，等于没配。跨机导入必须发生在收到名片的那台机器上，所以路径是**粘贴**：面板的导入框把整条链接（或 token）POST 给自己的 `/api/mesh/pair`。D22 说的「打开」，实际路径是这一条。
 - 这不退回手改 JSON：一次粘贴，登录 token 与共享密钥都不用抄，写的是自己的覆盖文件，导入即生效。
-- 页面里的 `#mesh-pair=` 自动导入只在该页面属于导入方时才有意义（同源打开），不能当作跨机流程。
+- 页面里的 `#mesh-pair=` / `#mesh-hub=` 片段加载时进入根级确认弹窗并立即用 `history.replaceState` 清除片段，POST 只在用户点击确认后发出；若解析出的地址与当前页面同源（名片指向本机），弹窗提供「复制连接名片」按钮供发给另一台机器，禁止在本机自配对。
 - 推翻它的条件：出现一个双方都能拨到的汇点，把名片换成一次性会话码，并且导入方能自己完成认领。

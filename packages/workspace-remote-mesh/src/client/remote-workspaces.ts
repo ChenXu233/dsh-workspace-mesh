@@ -13,6 +13,8 @@
  * unbounded render loop.
  */
 import { useSyncExternalStore } from 'react'
+import { peerStatusOf } from './remote-rules'
+import type { PeerStatus } from './remote-rules'
 
 /** One Workspace owned by a peer node. */
 export interface RemoteWorkspaceRow {
@@ -27,8 +29,10 @@ export interface RemoteWorkspaceRow {
   readonly sessions: number
   /** Those Sessions as the owning machine summarizes them; read-only on this Host. */
   readonly sessionRows: readonly RemoteSessionRow[]
-  /** Whether the last transport receipt called the owner online. */
+  /** Whether the last transport receipt called the owner online (`status === 'online'`). */
   readonly online: boolean
+  /** Tri-state status from the snapshot; unknown is not folded into offline. */
+  readonly status: PeerStatus
 }
 
 /** One Session the owning machine reports inside a remote Workspace. */
@@ -46,6 +50,7 @@ export interface RemoteNodeRow {
   readonly nodeId: string
   readonly label: string
   readonly online: boolean
+  readonly status: PeerStatus
   /** How many Workspaces the node already published. */
   readonly workspaces: number
 }
@@ -74,7 +79,7 @@ let rows: readonly RemoteWorkspaceRow[] = EMPTY_ROWS
 let nodes: readonly RemoteNodeRow[] = EMPTY_NODES
 let signature = ''
 let lastFetch = 0
-let fetching = false
+let inflightPromise: Promise<void> | undefined
 let listening = false
 const listeners = new Set<() => void>()
 
@@ -105,6 +110,7 @@ interface PeerWire {
   nodeId?: unknown
   label?: unknown
   online?: unknown
+  status?: unknown
   workspaces?: unknown
 }
 
@@ -152,7 +158,8 @@ export function projectRemoteWorkspaces(payload: unknown): RemoteWorkspaceRow[] 
     const nodeId = text(raw.nodeId)
     if (nodeId === '') continue
     const label = text(raw.label) || nodeId
-    const online = raw.online === true
+    const status = peerStatusOf(raw.status, raw.online)
+    const online = status === 'online'
     if (!Array.isArray(raw.workspaces)) continue
     for (const item of raw.workspaces as PeerWorkspaceWire[]) {
       if (item === null || typeof item !== 'object') continue
@@ -169,6 +176,7 @@ export function projectRemoteWorkspaces(payload: unknown): RemoteWorkspaceRow[] 
         sessions: typeof item.sessions === 'number' ? item.sessions : sessionRows.length,
         sessionRows,
         online,
+        status,
       })
     }
   }
@@ -191,10 +199,12 @@ export function projectRemoteNodes(payload: unknown): RemoteNodeRow[] {
   for (const raw of peersOf(payload)) {
     const nodeId = text(raw.nodeId)
     if (nodeId === '') continue
+    const status = peerStatusOf(raw.status, raw.online)
     projected.push({
       nodeId,
       label: text(raw.label) || nodeId,
-      online: raw.online === true,
+      online: status === 'online',
+      status,
       workspaces: Array.isArray(raw.workspaces) ? raw.workspaces.length : 0,
     })
   }
@@ -235,22 +245,23 @@ const controller = typeof AbortController === 'function' ? new AbortController()
  * Read the snapshot, at most once per {@link MIN_GAP_MS}. A fetch already in
  * flight owns the turn: overlapping reads would only repeat the fan-out.
  */
-function request(): void {
-  if (fetching) return
+function request(): Promise<void> {
+  if (inflightPromise !== undefined) return inflightPromise
   const now = Date.now()
-  if (now - lastFetch < MIN_GAP_MS) return
+  if (now - lastFetch < MIN_GAP_MS) return Promise.resolve()
   lastFetch = now
-  fetching = true
-  void refresh(controller?.signal ?? new AbortController().signal).finally(() => { fetching = false })
+  inflightPromise = refresh(controller?.signal ?? new AbortController().signal)
+    .finally(() => { inflightPromise = undefined })
+  return inflightPromise
 }
 
 /**
  * Read the snapshot now, ignoring the gap. Called after this Host changed
  * something on a peer, where waiting for the next wake-up would look broken.
  */
-export function refreshRemoteWorkspaces(): void {
+export function refreshRemoteWorkspaces(): Promise<void> {
   lastFetch = 0
-  request()
+  return request()
 }
 
 /** The page came back into view or the window regained focus. */
@@ -382,8 +393,22 @@ export async function mkdirRemote(nodeId: string, path: string, name: string): P
  * @param title - display name; the peer falls back to the directory name.
  * @returns whatever the peer registry returned.
  */
-export async function createRemoteWorkspace(nodeId: string, path: string, title: string): Promise<unknown> {
+export interface CreatedRemoteWorkspace {
+  readonly path: string
+  readonly title: string
+  readonly workspaceId?: string
+}
+
+export async function createRemoteWorkspace(nodeId: string, path: string, title: string): Promise<CreatedRemoteWorkspace> {
   const value = await callRemote('workspace-create', { nodeId, path, title })
-  refreshRemoteWorkspaces()
-  return value
+  await refreshRemoteWorkspaces()
+  const record = (value !== null && typeof value === 'object' ? value : {}) as { workspaceId?: unknown, title?: unknown, path?: unknown }
+  const workspaceId = typeof record.workspaceId === 'string' && record.workspaceId !== '' ? record.workspaceId : undefined
+  const resolvedTitle = typeof record.title === 'string' && record.title !== '' ? record.title : title
+  const resolvedPath = typeof record.path === 'string' && record.path !== '' ? record.path : path
+  return {
+    path: resolvedPath,
+    title: resolvedTitle,
+    ...(workspaceId !== undefined ? { workspaceId } : {}),
+  }
 }

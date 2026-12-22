@@ -1,77 +1,57 @@
 /**
  * Remote workspace section and remote conversation page, browser half.
  *
- * Two contributions, both proton seats:
- *
- * 1. The sidebar section that lists the peer's Workspaces and lets one be added
- *    there. Choosing one from the hero picker becomes a dispatch target rather
- *    than a local Session, because there is no local directory and no local log.
- * 2. The conversation page for that target. While one is set, the shipped
- *    session header and transcript area are shadowed by this package; the
- *    header names the peer and the transcript is the peer Session's own event
- *    log assembled by the shipped Chat definitions. With no target both seats
- *    draw the shipped entries again, so this machine's conversation is exactly
- *    the official one.
- *
- * The composer is never replaced: the shipped bar keeps its machine and draft,
- * and the adapter's submit tap hands the message to this package while a target
- * is set — one input, one composer, exactly as on this machine.
+ * Proton services are optional at runtime (`ctx.inject`): with proton installed
+ * this package contributes its section through `protonWorkspace.addSection`,
+ * shadows the remote page seats, and taps composer submission. When proton is
+ * absent the local sidebar and composer stay 100% official.
  */
 import type { Context } from '@deepseek-ai/cordis'
-// Contract types come from proton; never re-declare them here: a local copy
-// would cut the compile-time check that catches drift.
 import type {} from 'dsh-proton-adapter-dsh/composer'
 import type {} from 'dsh-proton-workspace/services'
 import { en, NS, zh } from './locales'
 import type { RemoteTranslate } from './locales'
-import { currentDispatchTarget, subscribeDispatchTarget } from './dispatch-target'
-import type { DispatchTarget } from './dispatch-target'
-import { protonOf, RemoteSessionHeader, RemoteTranscript, ShippedConversation } from './remote-page'
-import { sendRemoteMessage, shellSessionSource, syncRemoteSession } from './remote-session'
+import {
+  attachShellSelectionStore, clearDispatchTarget, currentDispatchTarget, currentShellSessionId,
+  subscribeDispatchTarget,
+} from './dispatch-target'
+import { clearAcceptedDraft, dispatchTargetKey, shouldClearTargetForShell, shouldInterceptSubmit } from './remote-rules'
+import { composerBridge } from './composer-bridge'
+import { protonOf, RemoteInputControl, RemoteSessionHeader, RemoteTranscript, ShippedConversation } from './remote-page'
+import { sendRemoteMessage, setComposerNotice, shellSessionSource, syncRemoteSession } from './remote-session'
 import { RemoteSection } from './remote-section'
 import { DispatchTargetChip } from './target-chip'
 
-/** The conversation frame; the page keeps it and only changes its posture. */
 export const MAIN_CONVERSATION_SLOT = 'main.conversation' as const
-/** Seats the remote page shadows (both draw the shipped entry when idle). */
 export const SESSION_HEADER_SLOT = 'conversation.session.header' as const
-/** Transcript area of the conversation; the composer below it is untouched. */
 export const TRANSCRIPT_SLOT = 'conversation.session' as const
-/** Region name this package uses for the two shadowed seats. */
 export const REMOTE_PAGE_REGION = 'remote.page' as const
 
-/** The slice of the slot registry this package registers into. */
 interface SlotSeat {
   inject(name: string, callback: () => () => void): () => void
   register(options: { name: string; id: string; order?: number }, component: unknown): () => void
 }
 
-// The section needs the locale service (own namespace), the workspace domain's
-// section seat, and proton itself. Declared at plugin level on purpose: the
-// loader starts this plugin once they exist, whereas a runtime `ctx.inject`
-// created while one is still missing is never woken by a sibling providing it.
-export const inject = ['slots', 'locale', 'proton', 'protonWorkspace', 'protonComposer', 'uiConversation'] as const
-
-/** Whether two targets point at the same peer Workspace. */
-function sameTarget(left: DispatchTarget | undefined, right: DispatchTarget | undefined): boolean {
-  if (left === undefined || right === undefined) return left === right
-  return left.nodeId === right.nodeId && left.workspaceId === right.workspaceId
+interface WorkspaceLayoutControlLike {
+  requestLayout(layout: 'split' | 'stacked'): () => void
 }
 
-/**
- * Register the remote section, the page seats and the composer tap.
- * @param ctx - client root context.
- */
+type ComposerProps = {
+  useInput?: ((selector: (snapshot: { draft?: unknown, attachmentIds?: readonly unknown[] }) => unknown) => unknown) | undefined
+  inputActions?: { setDraft(text: string): void } | undefined
+}
+
+export const inject = ['slots', 'locale', 'uiConversation'] as const
+
 export function apply(ctx: Context): void {
-  // The page exists exactly while a target is set: no target means no peer
-  // Session to open and no polling to run.
   ctx.effect(() => {
-    let previous = currentDispatchTarget()
-    syncRemoteSession(previous)
+    let previousKey = dispatchTargetKey(currentDispatchTarget())
+    syncRemoteSession(currentDispatchTarget())
     const stop = subscribeDispatchTarget(() => {
       const next = currentDispatchTarget()
-      if (sameTarget(previous, next)) return
-      previous = next
+      const key = dispatchTargetKey(next)
+      if (key === previousKey) return
+      previousKey = key
       syncRemoteSession(next)
     })
     return () => {
@@ -81,73 +61,100 @@ export function apply(ctx: Context): void {
   }, 'remote-mesh: page follows target')
 
   const scoped = ctx
-    scoped.effect(() => scoped.locale.register(NS, { zh, en }), 'remote-mesh: dictionaries')
-    const t = scoped.locale.bind(NS) as unknown as RemoteTranslate
-    // Rows are drawn by the shipped browser's own component (vendor copy), so
-    // their copy belongs to the shipped `workspace` namespace: read that seat
-    // rather than duplicating the strings, and never trust the region owner to
-    // hand one over (its `t` is not the browser's).
-    const rowT = scoped.locale.bind('workspace') as never
+  scoped.effect(() => scoped.locale.register(NS, { zh, en }), 'remote-mesh: dictionaries')
+  const t = scoped.locale.bind(NS) as unknown as RemoteTranslate
+  const rowT = scoped.locale.bind('workspace') as never
+
+  scoped.effect(() => {
+    const uiWorkspace = (scoped as unknown as { get?: (name: string) => unknown }).get?.('uiWorkspace') as { selection?: unknown } | undefined
+    const detachSelection = attachShellSelectionStore(uiWorkspace?.selection)
+    const guard = setInterval(() => {
+      const target = currentDispatchTarget()
+      if (shouldClearTargetForShell(target, currentShellSessionId())) clearDispatchTarget()
+    }, 250)
+    return () => {
+      detachSelection()
+      clearInterval(guard)
+    }
+  }, 'remote-mesh: shell session binding')
+
+  const slots = (scoped as unknown as { slots?: SlotSeat }).slots
+  if (slots !== undefined) {
     scoped.effect(
-      () => scoped.protonWorkspace.addSection({
+      () => slots.inject('conversation.input.left', () => slots.register(
+        { name: 'conversation.input.left', id: 'remote-mesh.dispatch-target' },
+        (props: ComposerProps) => <DispatchTargetChip t={t} useInput={props?.useInput} inputActions={props?.inputActions} />,
+      )),
+      'remote-mesh: dispatch target chip',
+    )
+  }
+
+  // Proton seats and services activate only when all three are present; cordis
+  // disposes everything inside this callback if any of them goes away.
+  scoped.inject(['proton', 'protonWorkspace', 'protonComposer'], (protonCtx: Context) => {
+    const layoutControl = (protonCtx as unknown as { get?: (name: string) => unknown }).get?.('protonWorkspaceLayout') as Partial<WorkspaceLayoutControlLike> | undefined
+    if (layoutControl !== undefined && typeof layoutControl.requestLayout === 'function') {
+      const requestLayout = layoutControl.requestLayout.bind(layoutControl)
+      protonCtx.effect(() => requestLayout('stacked'), 'remote-mesh: stacked workspace list layout')
+    }
+
+    protonCtx.effect(
+      () => protonCtx.protonWorkspace.addSection({
         id: 'remote',
         order: 10,
         render: () => <RemoteSection t={t} rowT={rowT} />,
       }),
       'remote-mesh: remote section',
     )
-    // The page borrows a local blank Session as its composer shell. While it
-    // owns the screen that Session must not appear under a local Workspace, so
-    // the workspace list is told which ids to leave out.
-    const hideSessions = scoped.protonWorkspace.hideSessions
+
+    const hideSessions = protonCtx.protonWorkspace.hideSessions
     if (hideSessions !== undefined) {
-      scoped.effect(
-        () => hideSessions.call(scoped.protonWorkspace, shellSessionSource),
+      protonCtx.effect(
+        () => hideSessions.call(protonCtx.protonWorkspace, shellSessionSource),
         'remote-mesh: hidden shell session',
       )
     }
-    // The adapter does not take the composer seat on its own; this package is
-    // the asker. The seat leaves with this effect, restoring the shipped path.
-    scoped.effect(() => scoped.protonComposer.addSubmitTap(), 'remote-mesh: composer seat')
-    // The shipped composer asks plugins before it sends (the adapter taps its
-    // submit verb). While a target is set this claims the submit: the text goes
-    // to that machine's Session and the reply arrives in the page above it.
-    scoped.effect(() => scoped.on('proton/composer-submit', (request) => {
+
+    protonCtx.effect(() => protonCtx.protonComposer.addSubmitTap(), 'remote-mesh: composer seat')
+    protonCtx.effect(() => protonCtx.on('proton/composer-submit', (request) => {
       const target = currentDispatchTarget()
-      if (target === undefined) return undefined
-      const objective = typeof request?.text === 'string' ? request.text.trim() : ''
+      const shellId = currentShellSessionId()
+      if (!shouldInterceptSubmit(target, request?.sessionId, shellId)) return undefined
+
+      const bridge = composerBridge()
+      const matchesBridge = bridge !== undefined && (target?.shellSessionId === undefined || bridge.sessionId === target.shellSessionId)
+      if (matchesBridge && bridge.attachmentCount > 0) {
+        setComposerNotice(t('composer.attachmentsUnsupported'))
+        return true
+      }
+
+      const rawDraft = typeof request?.text === 'string' ? request.text : ''
+      const objective = rawDraft.trim()
       if (objective === '') return undefined
-      request.clear?.()
-      void sendRemoteMessage(objective)
+      void sendRemoteMessage(objective, {
+        onAccepted: () => {
+          const currentBridge = composerBridge()
+          if (currentBridge !== undefined) {
+            const decision = clearAcceptedDraft(currentBridge.draft, rawDraft, objective)
+            if (decision.clear) request.clear()
+            else if (decision.nextText !== currentBridge.draft) currentBridge.inputActions.setDraft(decision.nextText)
+          } else {
+            request.clear()
+          }
+        },
+      })
       return true
     }), 'remote-mesh: composer submit')
 
-    const slots = (scoped as unknown as { slots?: SlotSeat }).slots
-    if (slots !== undefined) {
-      scoped.effect(
-        () => slots.inject('conversation.input.left', () => slots.register(
-          { name: 'conversation.input.left', id: 'remote-mesh.dispatch-target' },
-          () => <DispatchTargetChip t={t} />,
-        )),
-        'remote-mesh: dispatch target chip',
-      )
-    }
-
-    // The page itself: the shipped session header and the transcript area are
-    // shadowed while a target is set. Both outlets always take their seat so
-    // they can draw the shipped entry again the moment the target is cleared.
-    const proton = protonOf(scoped as unknown as Context)
-    if (proton === undefined) {
-      console.warn('[remote-mesh] proton service is absent; the remote page stays closed')
-      return
-    }
-    scoped.effect(() => proton.connect([
+    const proton = protonOf(protonCtx)
+    if (proton === undefined) return
+    protonCtx.effect(() => proton.connect([
       {
         slot: MAIN_CONVERSATION_SLOT,
         region: REMOTE_PAGE_REGION,
         alwaysShadow: true,
         render: (entry, owner) => (
-          <ShippedConversation ctx={scoped as unknown as Context} entry={entry} owner={owner} />
+          <ShippedConversation ctx={protonCtx} entry={entry} owner={owner} />
         ),
       },
       {
@@ -155,7 +162,7 @@ export function apply(ctx: Context): void {
         region: REMOTE_PAGE_REGION,
         alwaysShadow: true,
         render: (entry, owner) => (
-          <RemoteSessionHeader ctx={scoped as unknown as Context} owner={owner} t={t} shipped={entry} />
+          <RemoteSessionHeader ctx={protonCtx} owner={owner} t={t} shipped={entry} />
         ),
       },
       {
@@ -163,8 +170,33 @@ export function apply(ctx: Context): void {
         region: REMOTE_PAGE_REGION,
         alwaysShadow: true,
         render: (entry, owner) => (
-          <RemoteTranscript ctx={scoped as unknown as Context} owner={owner} t={t} shipped={entry} />
+          <RemoteTranscript ctx={protonCtx} owner={owner} t={t} shipped={entry} />
+        ),
+      },
+      {
+        slot: 'conversation.input.model',
+        region: REMOTE_PAGE_REGION,
+        alwaysShadow: true,
+        render: (entry, owner) => (
+          <RemoteInputControl ctx={protonCtx} entry={entry} owner={owner} kind="model" t={t} />
+        ),
+      },
+      {
+        slot: 'conversation.input.permission',
+        region: REMOTE_PAGE_REGION,
+        alwaysShadow: true,
+        render: (entry, owner) => (
+          <RemoteInputControl ctx={protonCtx} entry={entry} owner={owner} kind="permission" t={t} />
+        ),
+      },
+      {
+        slot: 'conversation.input.plan',
+        region: REMOTE_PAGE_REGION,
+        alwaysShadow: true,
+        render: (entry, owner) => (
+          <RemoteInputControl ctx={protonCtx} entry={entry} owner={owner} kind="plan" t={t} />
         ),
       },
     ]), 'remote-mesh: remote page seats')
+  })
 }

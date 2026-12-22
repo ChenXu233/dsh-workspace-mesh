@@ -1,5 +1,5 @@
 diff --git a/packages/workspace-remote-mesh/vendor/ui-workspace/src/client/rows/Rows.module.css b/packages/workspace-remote-mesh/vendor/ui-workspace/src/client/rows/Rows.module.css
-index 337de85..64de461 100644
+index 337de85..e437bac 100644
 --- a/packages/workspace-remote-mesh/vendor/ui-workspace/src/client/rows/Rows.module.css
 +++ b/packages/workspace-remote-mesh/vendor/ui-workspace/src/client/rows/Rows.module.css
 @@ -187,6 +187,20 @@
@@ -36,8 +36,47 @@ index 337de85..64de461 100644
  .hoverTime {
    font-size: 12px;
    line-height: 16px;
+@@ -487,3 +507,38 @@
+     transition: none;
+   }
+ }
++/* Remote section rows: keyboard reachability, visible actions on focus/touch. */
++.remoteRow .machine {
++  flex: none;
++  white-space: nowrap;
++}
++
++.remoteRow:focus-visible,
++.remoteSessionItem:focus-visible {
++  outline: 2px solid var(--dsw-alias-state-business-primary);
++  outline-offset: -2px;
++}
++
++.remoteRow .rowActions {
++  display: inline-flex;
++  opacity: 0;
++  pointer-events: none;
++  transition: opacity 120ms ease;
++}
++
++.remoteRow:hover .rowActions,
++.remoteRow:focus-within .rowActions {
++  opacity: 1;
++  pointer-events: auto;
++}
++
++.remoteSessionItem {
++  outline: none;
++}
++
++@media (hover: none) {
++  .remoteRow .rowActions {
++    opacity: 1;
++    pointer-events: auto;
++  }
++}
 diff --git a/packages/workspace-remote-mesh/vendor/ui-workspace/src/client/rows/Rows.tsx b/packages/workspace-remote-mesh/vendor/ui-workspace/src/client/rows/Rows.tsx
-index a040d1b..924938c 100644
+index a040d1b..a1a6229 100644
 --- a/packages/workspace-remote-mesh/vendor/ui-workspace/src/client/rows/Rows.tsx
 +++ b/packages/workspace-remote-mesh/vendor/ui-workspace/src/client/rows/Rows.tsx
 @@ -14,7 +14,7 @@ import clsx from 'clsx'
@@ -89,7 +128,7 @@ index a040d1b..924938c 100644
      </div>
    )
  }
-@@ -285,6 +292,70 @@ function ProjectRow({
+@@ -285,6 +292,114 @@ function ProjectRow({
    )
  }
  
@@ -107,35 +146,79 @@ index a040d1b..924938c 100644
 + * @param props.t - the workspace locale seat.
 + * @returns the remote Workspace row.
 + */
-+export function RemoteProjectRowItem({ group, containsCurrentDescendant = false, onToggle, t }: {
++export function RemoteProjectRowItem({ group, containsCurrentDescendant = false, onToggle, onCreateSession, createLabel, createAriaLabel, indentPx, showMachineSuffix = true, copyLabel, copiedLabel, t }: {
 +  group: GroupNode
 +  containsCurrentDescendant?: boolean
 +  onToggle: () => void
++  /** Start a new peer Session draft in this remote Workspace. */
++  onCreateSession?: (() => void) | undefined
++  createLabel?: string | undefined
++  createAriaLabel?: string | undefined
++  /** Explicit left padding when the row sits under a machine group. */
++  indentPx?: number | undefined
++  /** False when a parent machine row already names the machine. */
++  showMachineSuffix?: boolean | undefined
++  /** Label for copying the remote path in the hover card. */
++  copyLabel?: string | undefined
++  copiedLabel?: string | undefined
 +  t: RowTranslate
 +}) {
 +  const remote = group.remote
-+  if (remote === undefined) throw new Error('RemoteProjectRowItem requires group.remote')
++  if (remote === undefined) throw new Error("RemoteProjectRowItem requires group.remote")
 +  const active = containsCurrentDescendant || (group.expanded && group.containsCurrent)
++  const status = remote.status ?? (remote.online ? "online" : "unknown")
 +  const ownRow = (
 +    <div
-+      className={css.projectRow}
++      className={clsx(css.projectRow, css.remoteRow)}
++      style={indentPx === undefined ? undefined : { paddingLeft: indentPx }}
 +      data-row-key={`workspace:${group.key}`}
++      data-remote-node={remote.nodeId}
++      data-remote-workspace={remote.workspaceId}
 +      role="treeitem"
++      tabIndex={0}
 +      aria-expanded={group.expanded}
 +      onClick={onToggle}
++      onKeyDown={(event) => {
++        if (event.target !== event.currentTarget) return
++        if (event.key === "Enter" || event.key === " ") {
++          event.preventDefault()
++          onToggle()
++        } else if (event.key === "ArrowRight" && !group.expanded) {
++          event.preventDefault()
++          onToggle()
++        } else if (event.key === "ArrowLeft" && group.expanded) {
++          event.preventDefault()
++          onToggle()
++        }
++      }}
 +    >
-+      <span className={clsx(css.slot, css.folder, active && css.folderActive)}>
-+        <IconGlobeOutlineRegular className={clsx(!remote.online && css.offline)} />
++      <span className={css.slot}>
++        <IconTriangleRightFillRegular size={10} className={clsx(css.arrow, group.expanded && css.arrowOpen)} />
 +      </span>
-+      <span className={clsx(css.slot, css.chevron)}>
-+        <IconTriangleRightFillRegular className={clsx(css.arrow, group.expanded && css.arrowOpen)} />
++      <span className={clsx(css.slot, css.folder, active && css.folderActive)}>
++        <IconGlobeOutlineRegular className={clsx(status !== "online" && css.offline)} />
 +      </span>
 +      <span className={css.projectText}>
 +        <span className={css.title}>
 +          {group.label}
-+          <span className={css.machine}>{'@' + remote.nodeLabel}</span>
++          {showMachineSuffix && <span className={css.machine}>{"@" + remote.nodeLabel}</span>}
 +        </span>
 +      </span>
++      {onCreateSession !== undefined && (
++        <span className={css.rowActions}>
++          <Tooltip label={createLabel ?? t("actions.newSession")} side="bottom" delayMs={400} portal>
++            <button
++              type="button"
++              className={css.iconButton}
++              aria-label={createAriaLabel ?? createLabel ?? t("actions.newSession.aria", { name: group.label })}
++              data-remote-new-session=""
++              onClick={(event) => { event.stopPropagation(); onCreateSession() }}
++            >
++              <IconNewChatOutlineRegular size={14} />
++            </button>
++          </Tooltip>
++        </span>
++      )}
 +    </div>
 +  )
 +  return (
@@ -151,8 +234,8 @@ index a040d1b..924938c 100644
 +      openDelayMs={800}
 +      grouped
 +      copyText={remote.remotePath}
-+      copyLabel={t('copy')}
-+      copiedLabel={t('hover.copied')}
++      copyLabel={copyLabel ?? t("hover.copied")}
++      copiedLabel={copiedLabel ?? t("hover.copied")}
 +    />
 +  )
 +}
@@ -161,10 +244,10 @@ index a040d1b..924938c 100644
  function assertNever(value: never): never {
    throw new Error(`unknown pending interaction: ${String(value)}`)
 diff --git a/packages/workspace-remote-mesh/vendor/ui-workspace/src/client/tree.ts b/packages/workspace-remote-mesh/vendor/ui-workspace/src/client/tree.ts
-index 6c97fc4..738a915 100644
+index 6c97fc4..03a0874 100644
 --- a/packages/workspace-remote-mesh/vendor/ui-workspace/src/client/tree.ts
 +++ b/packages/workspace-remote-mesh/vendor/ui-workspace/src/client/tree.ts
-@@ -83,6 +83,24 @@ export interface SessionNode {
+@@ -83,6 +83,26 @@ export interface SessionNode {
  /** Session order selected by the Workspace browser. */
  export type SessionOrderBy = 'manual' | 'updated'
  
@@ -184,12 +267,14 @@ index 6c97fc4..738a915 100644
 +  remotePath: string
 +  /** Whether the owning node answered the last transport probe. */
 +  online: boolean
++  /** Tri-state owner status. */
++  status?: 'online' | 'offline' | 'unknown'
 +}
 +
  /** One workspace group section: header row facts + visible top-level session rows. */
  export interface GroupNode {
    /** Group key: the workspace id or {@link UNGROUPED_KEY}. */
-@@ -100,6 +118,8 @@ export interface GroupNode {
+@@ -100,6 +120,8 @@ export interface GroupNode {
    containsCurrent: boolean
    /** Visible session rows (empty while the group is folded). */
    sessions: readonly SessionNode[]

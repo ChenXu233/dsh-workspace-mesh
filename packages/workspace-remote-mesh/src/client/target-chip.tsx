@@ -1,43 +1,86 @@
 /**
- * The dispatch target, shown where the composer can see it.
+ * The dispatch target chip in the composer tool row.
  *
- * The hero chip belongs to the conversation shell and always names the local
- * Workspace; a picker row that lives on another machine cannot change it. This
- * chip is the visible half of that state: which machine the next dispatched task
- * goes to, and one click to forget it.
+ * Rendered only while the remote page owns this conversation. It also hosts
+ * the bridge to `inputActions` so failed messages can be restored to the
+ * input box and attachment counts can guard remote text sends.
  */
-import { IconGlobeOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives'
+import { useEffect, useRef } from 'react'
 import type { JSX } from 'react'
-import { clearDispatchTarget, useDispatchTarget } from './dispatch-target'
+import { IconCloseOutlineRegular, IconGlobeOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives'
+import { clearDispatchTarget, useActiveRemoteTarget } from './dispatch-target'
+import { publishComposerBridge, releaseComposerBridge } from './composer-bridge'
+import type { InputActionsLike } from './composer-bridge'
 import type { RemoteTranslate } from './locales'
 
-/**
- * Render the chip while a remote target is set.
- * @param props.t - this package's translate seat.
- * @returns the chip, or null when this machine is the target.
- */
-export function DispatchTargetChip({ t }: { t: RemoteTranslate }): JSX.Element | null {
-  const target = useDispatchTarget()
+type UseInputSelector = (selector: (snapshot: { draft?: unknown, attachmentIds?: readonly unknown[] }) => unknown) => unknown
+
+function BridgeTracker(props: {
+  useInput: UseInputSelector
+  inputActions: InputActionsLike
+  sessionId: string | undefined
+  token: object
+}): JSX.Element | null {
+  const { useInput, inputActions, sessionId, token } = props
+  const rawDraft = useInput(snapshot => (typeof snapshot.draft === 'string' ? snapshot.draft : ''))
+  const rawCount = useInput(snapshot => (Array.isArray(snapshot.attachmentIds) ? snapshot.attachmentIds.length : 0))
+  const draft = typeof rawDraft === 'string' ? rawDraft : ''
+  const attachmentCount = typeof rawCount === 'number' ? rawCount : 0
+  useEffect(() => {
+    publishComposerBridge({ sessionId, draft, attachmentCount, inputActions }, token)
+  }, [sessionId, draft, attachmentCount, inputActions, token])
+  return null
+}
+
+export function DispatchTargetChip(props: {
+  t: RemoteTranslate
+  sessionId?: string | undefined
+  useInput?: UseInputSelector | undefined
+  inputActions?: InputActionsLike | undefined
+}): JSX.Element | null {
+  const { t, useInput, inputActions } = props
+  const target = useActiveRemoteTarget(props.sessionId)
+  const tokenRef = useRef<object>({})
+  useEffect(() => () => { releaseComposerBridge(tokenRef.current) }, [])
   if (target === undefined) return null
-  return (
-    <Tooltip label={t('target.clear', { node: target.nodeLabel })} side="top" delayMs={400}>
-      <button
-        type="button"
-        style={CHIP}
-        aria-label={t('target.aria', { node: target.nodeLabel, name: target.title })}
-        onClick={() => { clearDispatchTarget() }}
-        data-dispatch-target={target.nodeId}
-      >
-        <IconGlobeOutlineRegular size={14} />
-        <span style={LABEL}>{target.nodeLabel} · {target.title}</span>
-      </button>
-    </Tooltip>
+
+  const chip = (
+    <span style={CHIP} title={t('target.hint', { node: target.nodeLabel, name: target.title })} data-dispatch-target={target.nodeId}>
+      <span style={{ display: 'inline-flex', flex: 'none' }}><IconGlobeOutlineRegular size={13} /></span>
+      <span style={LABEL}>{target.nodeLabel} · {target.title}</span>
+      <Tooltip label={t('target.clear')} side="top" delayMs={300}>
+        <button
+          type="button"
+          style={CLOSE}
+          aria-label={t('target.clearAria')}
+          onClick={() => { clearDispatchTarget() }}
+          data-dispatch-target-clear=""
+        >
+          <IconCloseOutlineRegular size={12} />
+        </button>
+      </Tooltip>
+    </span>
   )
+
+  if (typeof useInput === 'function' && inputActions !== undefined) {
+    return (
+      <>
+        <BridgeTracker useInput={useInput} inputActions={inputActions} sessionId={target.shellSessionId} token={tokenRef.current} />
+        {chip}
+      </>
+    )
+  }
+  return chip
 }
 
 const CHIP: React.CSSProperties = {
-  display: 'inline-flex', alignItems: 'center', gap: 4, maxWidth: 220, height: 24, padding: '0 8px',
-  border: 'none', borderRadius: 6, background: 'transparent', cursor: 'pointer',
-  color: 'var(--dsw-alias-label-secondary)',
+  display: 'inline-flex', alignItems: 'center', gap: 5, maxWidth: 240, height: 26, padding: '0 4px 0 8px',
+  boxSizing: 'border-box', borderRadius: 'var(--dsw-radius-md)', background: 'var(--dsw-alias-bg-module-platform)',
+  color: 'var(--dsw-alias-label-primary)', fontSize: 12, lineHeight: '18px',
 }
-const LABEL: React.CSSProperties = { overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', fontSize: 12 }
+const LABEL: React.CSSProperties = { overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', minWidth: 0 }
+const CLOSE: React.CSSProperties = {
+  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 20, height: 20, flex: 'none',
+  padding: 0, border: 'none', borderRadius: 'var(--dsw-radius-xs)', background: 'transparent',
+  color: 'var(--dsw-alias-label-tertiary)', cursor: 'pointer',
+}

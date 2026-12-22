@@ -44,6 +44,7 @@ flowchart LR
 | **不越界执行** | 跨过机器边界只有 `session/*` 与 `workspace/*` 两类调用。 |
 | **降级不崩溃** | 没配 `peers` 时插件照常加载：`mesh_dispatch` 报 `unavailable`，其余三个工具照常可用。 |
 | **零运行时依赖** | 工具定义是裸 JSON Schema；cordis 服务在运行期探测，而不是 import 宿主里的包（SPEC §9.4）。 |
+| **可选接入侧栏** | 装上 `dsh-proton-workspace-remote-mesh` 与质子 `dsh-proton-workspace`、适配包后，侧栏出现「远程工作区 → 机器 → 工作区 → 会话」四级树；适配包提供 `protonWorkspaceLayout` 时与本机列表共处同一滚动流，否则回落分栏下栏。添加远程工作区走区段内 `DirectoryBrowser`，远程会话在绑定所属会话壳的远程页打开；不装质子时本机侧栏与会话保持官方原样。 |
 
 ## 环境要求
 
@@ -62,8 +63,8 @@ dsh plugin --profile web add dsh-workspace-mesh
 ```
 
 装完即挂载：包的 bundle 层自带 `insert`（`id: mesh` / `name: dsh-workspace-mesh`，见
-[cordis.patch.yml](./packages/remote-mesh/cordis.patch.yml)），重启后四个工具、设置页「工作区网格」和配对
-链接处理器都会出现。
+[cordis.patch.yml](./packages/remote-mesh/cordis.patch.yml)），重启后四个工具、设置页「跨机互联」和配对
+链接确认弹窗都会出现。
 
 配置不烤进包：设置页与配对/加入链接写 `$DSH_HOME/mesh-config.json`。部署脚本要预置条目级默认值时，在
 profile patch 里写**覆盖行**——不是 `insert`：
@@ -85,8 +86,8 @@ profile patch 里写**覆盖行**——不是 `insert`：
 
 ### 2. 配对：交换一张链接
 
-在**对端**（要被投递的那台机器）打开 设置 → 工作区网格 → 「一键配对」，生成链接；在**调用方**的同一页把它
-粘进导入框。导入只写这一对端的 `peers[]` 并重建传输，热生效，不重启。
+在**对端**（要被投递的那台机器）打开 设置 → 跨机互联 → 「添加机器」→「生成连接名片」，复制链接；在**调用方**的同一页打开「添加机器」→「导入连接名片」把它
+粘贴进去并点击「测试并连接」。导入只写这一对端的 `peers[]` 并重建传输，热生效，不重启。
 
 链接里带的是对端地址与这一对端专用的密钥，不是会轮换的登录 token，所以对端重启也不失效。要由部署脚本预置时，
 在调用方的 profile patch 里写覆盖行：
@@ -117,7 +118,7 @@ assignments:
 
 ### 4. 重启，看一眼，投一次
 
-重启宿主让条目生效，然后打开 设置 → **工作区网格**（或读 `GET /api/mesh/state`）：`transport.kind` 应该
+重启宿主让条目生效，然后打开 设置 → **跨机互联**（或读 `GET /api/mesh/state`）：`transport.kind` 应该
 是 `typert`。
 
 让模型投递，或者自己调工具：
@@ -162,8 +163,7 @@ relay 模式下，调用方用共享密钥签 `mesh-handshake:<nodeId>:<ts>:<non
 
 ## 设置页
 
-浏览器半区只注册一个界面：设置 → **工作区网格**。传输与对端状态、工作区归属、拓扑画布、一键配对、域（hub）
-和实时配置表单都在这一页。远端工作区在这里是虚拟的：什么都不复制，loop 仍然跑在归属机上。
+浏览器半区的主界面是设置 → **跨机互联**，另外在打开配对或加入链接时会弹出 `shell.overlay` 确认框。机器卡片与「添加机器」配对向导位于首屏，高级配置、工作区归属与任务记录、拓扑画布、域（Hub）收纳在可展开的分区里。远端工作区在这里是虚拟的：什么都不复制，loop 仍然跑在归属机上。
 
 ```text
 浏览器路由    在宿主的签名 cookie 栅栏内
@@ -171,7 +171,7 @@ relay 模式下，调用方用共享密钥签 `mesh-handshake:<nodeId>:<ts>:<non
   POST /api/mesh/config      校验并落盘配置补丁，应用热字段
   GET  /api/mesh/workspaces  本机的原生工作区，供对端读取
   GET  /api/mesh/session     远端会话的尾部
-  POST /api/mesh/dispatch    从页面直接投递——和工具走同一份代码
+  POST /api/mesh/dispatch    HTTP 投递接口——和工具走同一份代码
 
 对端路由      在栅栏之下，凭 mesh token 认证
   POST /api/mesh/handshake   HMAC 换短期 mesh token

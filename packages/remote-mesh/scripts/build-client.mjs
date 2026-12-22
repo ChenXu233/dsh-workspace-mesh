@@ -62,7 +62,7 @@ await build({
     // the very atoms the official pages render (buttons, inputs, tags).
     '@deepseek-ai/dsh-client-ui-primitives',
   ],
-  loader: { '.css': 'text' },
+  loader: { '.css': 'text', '.js': 'jsx' },
   legalComments: 'eof',
   logLevel: 'warning',
   banner: { js: banner },

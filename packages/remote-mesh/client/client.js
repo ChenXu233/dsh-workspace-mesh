@@ -50,7 +50,7 @@ var require_use_sync_external_store_shim_development = __commonJS({
         return x === y && (0 !== x || 1 / x === 1 / y) || x !== x && y !== y;
       }
       function useSyncExternalStore$2(subscribe, getSnapshot) {
-        didWarnOld18Alpha || void 0 === React3.startTransition || (didWarnOld18Alpha = true, console.error(
+        didWarnOld18Alpha || void 0 === React5.startTransition || (didWarnOld18Alpha = true, console.error(
           "You are using an outdated, pre-release alpha of React 18 that does not support useSyncExternalStore. The use-sync-external-store shim will not work correctly. Upgrade to a newer pre-release."
         ));
         var value2 = getSnapshot();
@@ -60,7 +60,7 @@ var require_use_sync_external_store_shim_development = __commonJS({
             "The result of getSnapshot should be cached to avoid an infinite loop"
           ), didWarnUncachedGetSnapshot = true);
         }
-        cachedValue = useState4({
+        cachedValue = useState6({
           inst: { value: value2, getSnapshot }
         });
         var inst = cachedValue[0].inst, forceUpdate = cachedValue[1];
@@ -72,7 +72,7 @@ var require_use_sync_external_store_shim_development = __commonJS({
           },
           [subscribe, value2, getSnapshot]
         );
-        useEffect4(
+        useEffect5(
           function() {
             checkIfSnapshotChanged(inst) && forceUpdate({ inst });
             return subscribe(function() {
@@ -98,8 +98,8 @@ var require_use_sync_external_store_shim_development = __commonJS({
         return getSnapshot();
       }
       "undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart(Error());
-      var React3 = require("react"), objectIs = "function" === typeof Object.is ? Object.is : is, useState4 = React3.useState, useEffect4 = React3.useEffect, useLayoutEffect2 = React3.useLayoutEffect, useDebugValue2 = React3.useDebugValue, didWarnOld18Alpha = false, didWarnUncachedGetSnapshot = false, shim = "undefined" === typeof window || "undefined" === typeof window.document || "undefined" === typeof window.document.createElement ? useSyncExternalStore$1 : useSyncExternalStore$2;
-      exports.useSyncExternalStore = void 0 !== React3.useSyncExternalStore ? React3.useSyncExternalStore : shim;
+      var React5 = require("react"), objectIs = "function" === typeof Object.is ? Object.is : is, useState6 = React5.useState, useEffect5 = React5.useEffect, useLayoutEffect2 = React5.useLayoutEffect, useDebugValue2 = React5.useDebugValue, didWarnOld18Alpha = false, didWarnUncachedGetSnapshot = false, shim = "undefined" === typeof window || "undefined" === typeof window.document || "undefined" === typeof window.document.createElement ? useSyncExternalStore$1 : useSyncExternalStore$2;
+      exports.useSyncExternalStore = void 0 !== React5.useSyncExternalStore ? React5.useSyncExternalStore : shim;
       "undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop(Error());
     })();
   }
@@ -126,14 +126,14 @@ var require_with_selector_development = __commonJS({
         return x === y && (0 !== x || 1 / x === 1 / y) || x !== x && y !== y;
       }
       "undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart(Error());
-      var React3 = require("react"), shim = require_shim(), objectIs = "function" === typeof Object.is ? Object.is : is, useSyncExternalStore = shim.useSyncExternalStore, useRef3 = React3.useRef, useEffect4 = React3.useEffect, useMemo3 = React3.useMemo, useDebugValue2 = React3.useDebugValue;
+      var React5 = require("react"), shim = require_shim(), objectIs = "function" === typeof Object.is ? Object.is : is, useSyncExternalStore3 = shim.useSyncExternalStore, useRef4 = React5.useRef, useEffect5 = React5.useEffect, useMemo5 = React5.useMemo, useDebugValue2 = React5.useDebugValue;
       exports.useSyncExternalStoreWithSelector = function(subscribe, getSnapshot, getServerSnapshot, selector2, isEqual) {
-        var instRef = useRef3(null);
+        var instRef = useRef4(null);
         if (null === instRef.current) {
           var inst = { hasValue: false, value: null };
           instRef.current = inst;
         } else inst = instRef.current;
-        instRef = useMemo3(
+        instRef = useMemo5(
           function() {
             function memoizedSelector(nextSnapshot) {
               if (!hasMemo) {
@@ -168,8 +168,8 @@ var require_with_selector_development = __commonJS({
           },
           [getSnapshot, getServerSnapshot, selector2, isEqual]
         );
-        var value2 = useSyncExternalStore(subscribe, instRef[0], instRef[1]);
-        useEffect4(
+        var value2 = useSyncExternalStore3(subscribe, instRef[0], instRef[1]);
+        useEffect5(
           function() {
             inst.hasValue = true;
             inst.value = value2;
@@ -203,9 +203,8 @@ __export(app_exports, {
   inject: () => inject
 });
 module.exports = __toCommonJS(app_exports);
-var React2 = __toESM(require("react"), 1);
-var jsx4 = __toESM(require("react/jsx-runtime"), 1);
-var import_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-primitives");
+var React4 = __toESM(require("react"), 1);
+var import_dsh_client_ui_primitives3 = require("@deepseek-ai/dsh-client-ui-primitives");
 
 // client/src/topology.jsx
 var React = __toESM(require("react"), 1);
@@ -237,9 +236,9 @@ function cc(names) {
 var noop = { value: () => {
 } };
 function dispatch() {
-  for (var i = 0, n = arguments.length, _ = {}, t4; i < n; ++i) {
-    if (!(t4 = arguments[i] + "") || t4 in _ || /[\s.]/.test(t4)) throw new Error("illegal type: " + t4);
-    _[t4] = [];
+  for (var i = 0, n = arguments.length, _ = {}, t; i < n; ++i) {
+    if (!(t = arguments[i] + "") || t in _ || /[\s.]/.test(t)) throw new Error("illegal type: " + t);
+    _[t] = [];
   }
   return new Dispatch(_);
 }
@@ -247,41 +246,41 @@ function Dispatch(_) {
   this._ = _;
 }
 function parseTypenames(typenames, types) {
-  return typenames.trim().split(/^|\s+/).map(function(t4) {
-    var name = "", i = t4.indexOf(".");
-    if (i >= 0) name = t4.slice(i + 1), t4 = t4.slice(0, i);
-    if (t4 && !types.hasOwnProperty(t4)) throw new Error("unknown type: " + t4);
-    return { type: t4, name };
+  return typenames.trim().split(/^|\s+/).map(function(t) {
+    var name = "", i = t.indexOf(".");
+    if (i >= 0) name = t.slice(i + 1), t = t.slice(0, i);
+    if (t && !types.hasOwnProperty(t)) throw new Error("unknown type: " + t);
+    return { type: t, name };
   });
 }
 Dispatch.prototype = dispatch.prototype = {
   constructor: Dispatch,
   on: function(typename, callback) {
-    var _ = this._, T = parseTypenames(typename + "", _), t4, i = -1, n = T.length;
+    var _ = this._, T = parseTypenames(typename + "", _), t, i = -1, n = T.length;
     if (arguments.length < 2) {
-      while (++i < n) if ((t4 = (typename = T[i]).type) && (t4 = get(_[t4], typename.name))) return t4;
+      while (++i < n) if ((t = (typename = T[i]).type) && (t = get(_[t], typename.name))) return t;
       return;
     }
     if (callback != null && typeof callback !== "function") throw new Error("invalid callback: " + callback);
     while (++i < n) {
-      if (t4 = (typename = T[i]).type) _[t4] = set(_[t4], typename.name, callback);
-      else if (callback == null) for (t4 in _) _[t4] = set(_[t4], typename.name, null);
+      if (t = (typename = T[i]).type) _[t] = set(_[t], typename.name, callback);
+      else if (callback == null) for (t in _) _[t] = set(_[t], typename.name, null);
     }
     return this;
   },
   copy: function() {
     var copy = {}, _ = this._;
-    for (var t4 in _) copy[t4] = _[t4].slice();
+    for (var t in _) copy[t] = _[t].slice();
     return new Dispatch(copy);
   },
   call: function(type, that) {
-    if ((n = arguments.length - 2) > 0) for (var args = new Array(n), i = 0, n, t4; i < n; ++i) args[i] = arguments[i + 2];
+    if ((n = arguments.length - 2) > 0) for (var args = new Array(n), i = 0, n, t; i < n; ++i) args[i] = arguments[i + 2];
     if (!this._.hasOwnProperty(type)) throw new Error("unknown type: " + type);
-    for (t4 = this._[type], i = 0, n = t4.length; i < n; ++i) t4[i].value.apply(that, args);
+    for (t = this._[type], i = 0, n = t.length; i < n; ++i) t[i].value.apply(that, args);
   },
   apply: function(type, that, args) {
     if (!this._.hasOwnProperty(type)) throw new Error("unknown type: " + type);
-    for (var t4 = this._[type], i = 0, n = t4.length; i < n; ++i) t4[i].value.apply(that, args);
+    for (var t = this._[type], i = 0, n = t.length; i < n; ++i) t[i].value.apply(that, args);
   }
 };
 function get(type, name) {
@@ -860,10 +859,10 @@ function contextListener(listener) {
   };
 }
 function parseTypenames2(typenames) {
-  return typenames.trim().split(/^|\s+/).map(function(t4) {
-    var name = "", i = t4.indexOf(".");
-    if (i >= 0) name = t4.slice(i + 1), t4 = t4.slice(0, i);
-    return { type: t4, name };
+  return typenames.trim().split(/^|\s+/).map(function(t) {
+    var name = "", i = t.indexOf(".");
+    if (i >= 0) name = t.slice(i + 1), t = t.slice(0, i);
+    return { type: t, name };
   });
 }
 function onRemove(typename) {
@@ -899,12 +898,12 @@ function onAdd(typename, value2, options) {
   };
 }
 function selection_on(typename, value2, options) {
-  var typenames = parseTypenames2(typename + ""), i, n = typenames.length, t4;
+  var typenames = parseTypenames2(typename + ""), i, n = typenames.length, t;
   if (arguments.length < 2) {
     var on = this.node().__on;
     if (on) for (var j = 0, m = on.length, o; j < m; ++j) {
       for (i = 0, o = on[j]; i < n; ++i) {
-        if ((t4 = typenames[i]).type === o.type && t4.name === o.name) {
+        if ((t = typenames[i]).type === o.type && t.name === o.name) {
           return o.value;
         }
       }
@@ -1651,11 +1650,11 @@ define(Lab, lab, extend(Color, {
     );
   }
 }));
-function xyz2lab(t4) {
-  return t4 > t3 ? Math.pow(t4, 1 / 3) : t4 / t2 + t0;
+function xyz2lab(t) {
+  return t > t3 ? Math.pow(t, 1 / 3) : t / t2 + t0;
 }
-function lab2xyz(t4) {
-  return t4 > t1 ? t4 * t4 * t4 : t2 * (t4 - t0);
+function lab2xyz(t) {
+  return t > t1 ? t * t * t : t2 * (t - t0);
 }
 function lrgb2rgb(x) {
   return 255 * (x <= 31308e-7 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - 0.055);
@@ -1745,27 +1744,27 @@ function basis(t12, v0, v1, v2, v3) {
 }
 function basis$1(values) {
   var n = values.length - 1;
-  return function(t4) {
-    var i = t4 <= 0 ? t4 = 0 : t4 >= 1 ? (t4 = 1, n - 1) : Math.floor(t4 * n), v1 = values[i], v2 = values[i + 1], v0 = i > 0 ? values[i - 1] : 2 * v1 - v2, v3 = i < n - 1 ? values[i + 2] : 2 * v2 - v1;
-    return basis((t4 - i / n) * n, v0, v1, v2, v3);
+  return function(t) {
+    var i = t <= 0 ? t = 0 : t >= 1 ? (t = 1, n - 1) : Math.floor(t * n), v1 = values[i], v2 = values[i + 1], v0 = i > 0 ? values[i - 1] : 2 * v1 - v2, v3 = i < n - 1 ? values[i + 2] : 2 * v2 - v1;
+    return basis((t - i / n) * n, v0, v1, v2, v3);
   };
 }
 function basisClosed(values) {
   var n = values.length;
-  return function(t4) {
-    var i = Math.floor(((t4 %= 1) < 0 ? ++t4 : t4) * n), v0 = values[(i + n - 1) % n], v1 = values[i % n], v2 = values[(i + 1) % n], v3 = values[(i + 2) % n];
-    return basis((t4 - i / n) * n, v0, v1, v2, v3);
+  return function(t) {
+    var i = Math.floor(((t %= 1) < 0 ? ++t : t) * n), v0 = values[(i + n - 1) % n], v1 = values[i % n], v2 = values[(i + 1) % n], v3 = values[(i + 2) % n];
+    return basis((t - i / n) * n, v0, v1, v2, v3);
   };
 }
 var constant3 = (x) => () => x;
 function linear(a, d) {
-  return function(t4) {
-    return a + t4 * d;
+  return function(t) {
+    return a + t * d;
   };
 }
 function exponential(a, b, y) {
-  return a = Math.pow(a, y), b = Math.pow(b, y) - a, y = 1 / y, function(t4) {
-    return Math.pow(a + t4 * b, y);
+  return a = Math.pow(a, y), b = Math.pow(b, y) - a, y = 1 / y, function(t) {
+    return Math.pow(a + t * b, y);
   };
 }
 function hue$1(a, b) {
@@ -1785,11 +1784,11 @@ var rgb2 = (function rgbGamma(y) {
   var color2 = gamma(y);
   function rgb3(start2, end) {
     var r = color2((start2 = rgb(start2)).r, (end = rgb(end)).r), g = color2(start2.g, end.g), b = color2(start2.b, end.b), opacity = nogamma(start2.opacity, end.opacity);
-    return function(t4) {
-      start2.r = r(t4);
-      start2.g = g(t4);
-      start2.b = b(t4);
-      start2.opacity = opacity(t4);
+    return function(t) {
+      start2.r = r(t);
+      start2.g = g(t);
+      start2.b = b(t);
+      start2.opacity = opacity(t);
       return start2 + "";
     };
   }
@@ -1809,10 +1808,10 @@ function rgbSpline(spline) {
     g = spline(g);
     b = spline(b);
     color2.opacity = 1;
-    return function(t4) {
-      color2.r = r(t4);
-      color2.g = g(t4);
-      color2.b = b(t4);
+    return function(t) {
+      color2.r = r(t);
+      color2.g = g(t);
+      color2.b = b(t);
       return color2 + "";
     };
   };
@@ -1822,8 +1821,8 @@ var rgbBasisClosed = rgbSpline(basisClosed);
 function numberArray(a, b) {
   if (!b) b = [];
   var n = a ? Math.min(b.length, a.length) : 0, c = b.slice(), i;
-  return function(t4) {
-    for (i = 0; i < n; ++i) c[i] = a[i] * (1 - t4) + b[i] * t4;
+  return function(t) {
+    for (i = 0; i < n; ++i) c[i] = a[i] * (1 - t) + b[i] * t;
     return c;
   };
 }
@@ -1834,20 +1833,20 @@ function genericArray(a, b) {
   var nb = b ? b.length : 0, na = a ? Math.min(nb, a.length) : 0, x = new Array(na), c = new Array(nb), i;
   for (i = 0; i < na; ++i) x[i] = value(a[i], b[i]);
   for (; i < nb; ++i) c[i] = b[i];
-  return function(t4) {
-    for (i = 0; i < na; ++i) c[i] = x[i](t4);
+  return function(t) {
+    for (i = 0; i < na; ++i) c[i] = x[i](t);
     return c;
   };
 }
 function date(a, b) {
   var d = /* @__PURE__ */ new Date();
-  return a = +a, b = +b, function(t4) {
-    return d.setTime(a * (1 - t4) + b * t4), d;
+  return a = +a, b = +b, function(t) {
+    return d.setTime(a * (1 - t) + b * t), d;
   };
 }
 function number(a, b) {
-  return a = +a, b = +b, function(t4) {
-    return a * (1 - t4) + b * t4;
+  return a = +a, b = +b, function(t) {
+    return a * (1 - t) + b * t;
   };
 }
 function object(a, b) {
@@ -1861,8 +1860,8 @@ function object(a, b) {
       c[k] = b[k];
     }
   }
-  return function(t4) {
-    for (k in i) c[k] = i[k](t4);
+  return function(t) {
+    for (k in i) c[k] = i[k](t);
     return c;
   };
 }
@@ -1874,8 +1873,8 @@ function zero(b) {
   };
 }
 function one(b) {
-  return function(t4) {
-    return b(t4) + "";
+  return function(t) {
+    return b(t) + "";
   };
 }
 function string(a, b) {
@@ -1901,14 +1900,14 @@ function string(a, b) {
     if (s[i]) s[i] += bs;
     else s[++i] = bs;
   }
-  return s.length < 2 ? q[0] ? one(q[0].x) : zero(b) : (b = q.length, function(t4) {
-    for (var i2 = 0, o; i2 < b; ++i2) s[(o = q[i2]).i] = o.x(t4);
+  return s.length < 2 ? q[0] ? one(q[0].x) : zero(b) : (b = q.length, function(t) {
+    for (var i2 = 0, o; i2 < b; ++i2) s[(o = q[i2]).i] = o.x(t);
     return s.join("");
   });
 }
 function value(a, b) {
-  var t4 = typeof b, c;
-  return b == null || t4 === "boolean" ? constant3(b) : (t4 === "number" ? number : t4 === "string" ? (c = color(b)) ? (b = c, rgb2) : string : b instanceof color ? rgb2 : b instanceof Date ? date : isNumberArray(b) ? numberArray : Array.isArray(b) ? genericArray : typeof b.valueOf !== "function" && typeof b.toString !== "function" || isNaN(b) ? object : number)(a, b);
+  var t = typeof b, c;
+  return b == null || t === "boolean" ? constant3(b) : (t === "number" ? number : t === "string" ? (c = color(b)) ? (b = c, rgb2) : string : b instanceof color ? rgb2 : b instanceof Date ? date : isNumberArray(b) ? numberArray : Array.isArray(b) ? genericArray : typeof b.valueOf !== "function" && typeof b.toString !== "function" || isNaN(b) ? object : number)(a, b);
 }
 var degrees2 = 180 / Math.PI;
 var identity = {
@@ -1991,9 +1990,9 @@ function interpolateTransform(parse, pxComma, pxParen, degParen) {
     skewX(a.skewX, b.skewX, s, q);
     scale(a.scaleX, a.scaleY, b.scaleX, b.scaleY, s, q);
     a = b = null;
-    return function(t4) {
+    return function(t) {
       var i = -1, n = q.length, o;
-      while (++i < n) s[(o = q[i]).i] = o.x(t4);
+      while (++i < n) s[(o = q[i]).i] = o.x(t);
       return s.join("");
     };
   };
@@ -2015,18 +2014,18 @@ var zoom = (function zoomRho(rho, rho2, rho4) {
     var ux0 = p0[0], uy0 = p0[1], w0 = p0[2], ux1 = p1[0], uy1 = p1[1], w1 = p1[2], dx = ux1 - ux0, dy = uy1 - uy0, d2 = dx * dx + dy * dy, i, S;
     if (d2 < epsilon2) {
       S = Math.log(w1 / w0) / rho;
-      i = function(t4) {
+      i = function(t) {
         return [
-          ux0 + t4 * dx,
-          uy0 + t4 * dy,
-          w0 * Math.exp(rho * t4 * S)
+          ux0 + t * dx,
+          uy0 + t * dy,
+          w0 * Math.exp(rho * t * S)
         ];
       };
     } else {
       var d1 = Math.sqrt(d2), b02 = (w1 * w1 - w0 * w0 + rho4 * d2) / (2 * w0 * rho2 * d1), b12 = (w1 * w1 - w0 * w0 - rho4 * d2) / (2 * w1 * rho2 * d1), r0 = Math.log(Math.sqrt(b02 * b02 + 1) - b02), r1 = Math.log(Math.sqrt(b12 * b12 + 1) - b12);
       S = (r1 - r0) / rho;
-      i = function(t4) {
-        var s = t4 * S, coshr0 = cosh(r0), u = w0 / (rho2 * d1) * (coshr0 * tanh(rho * s + r0) - sinh(r0));
+      i = function(t) {
+        var s = t * S, coshr0 = cosh(r0), u = w0 / (rho2 * d1) * (coshr0 * tanh(rho * s + r0) - sinh(r0));
         return [
           ux0 + u * dx,
           uy0 + u * dy,
@@ -2046,11 +2045,11 @@ var zoom = (function zoomRho(rho, rho2, rho4) {
 function hsl2(hue) {
   return function(start2, end) {
     var h = hue((start2 = hsl(start2)).h, (end = hsl(end)).h), s = nogamma(start2.s, end.s), l = nogamma(start2.l, end.l), opacity = nogamma(start2.opacity, end.opacity);
-    return function(t4) {
-      start2.h = h(t4);
-      start2.s = s(t4);
-      start2.l = l(t4);
-      start2.opacity = opacity(t4);
+    return function(t) {
+      start2.h = h(t);
+      start2.s = s(t);
+      start2.l = l(t);
+      start2.opacity = opacity(t);
       return start2 + "";
     };
   };
@@ -2060,11 +2059,11 @@ var hslLong = hsl2(nogamma);
 function hcl2(hue) {
   return function(start2, end) {
     var h = hue((start2 = hcl(start2)).h, (end = hcl(end)).h), c = nogamma(start2.c, end.c), l = nogamma(start2.l, end.l), opacity = nogamma(start2.opacity, end.opacity);
-    return function(t4) {
-      start2.h = h(t4);
-      start2.c = c(t4);
-      start2.l = l(t4);
-      start2.opacity = opacity(t4);
+    return function(t) {
+      start2.h = h(t);
+      start2.c = c(t);
+      start2.l = l(t);
+      start2.opacity = opacity(t);
       return start2 + "";
     };
   };
@@ -2076,11 +2075,11 @@ function cubehelix2(hue) {
     y = +y;
     function cubehelix3(start2, end) {
       var h = hue((start2 = cubehelix(start2)).h, (end = cubehelix(end)).h), s = nogamma(start2.s, end.s), l = nogamma(start2.l, end.l), opacity = nogamma(start2.opacity, end.opacity);
-      return function(t4) {
-        start2.h = h(t4);
-        start2.s = s(t4);
-        start2.l = l(Math.pow(t4, y));
-        start2.opacity = opacity(t4);
+      return function(t) {
+        start2.h = h(t);
+        start2.s = s(t);
+        start2.l = l(Math.pow(t, y));
+        start2.opacity = opacity(t);
         return start2 + "";
       };
     }
@@ -2137,17 +2136,17 @@ Timer.prototype = timer.prototype = {
   }
 };
 function timer(callback, delay, time) {
-  var t4 = new Timer();
-  t4.restart(callback, delay, time);
-  return t4;
+  var t = new Timer();
+  t.restart(callback, delay, time);
+  return t;
 }
 function timerFlush() {
   now();
   ++frame;
-  var t4 = taskHead, e;
-  while (t4) {
-    if ((e = clockNow - t4._time) >= 0) t4._call.call(void 0, e);
-    t4 = t4._next;
+  var t = taskHead, e;
+  while (t) {
+    if ((e = clockNow - t._time) >= 0) t._call.call(void 0, e);
+    t = t._next;
   }
   --frame;
 }
@@ -2193,40 +2192,40 @@ function sleep(time) {
   }
 }
 function timeout(callback, delay, time) {
-  var t4 = new Timer();
+  var t = new Timer();
   delay = delay == null ? 0 : +delay;
-  t4.restart((elapsed) => {
-    t4.stop();
+  t.restart((elapsed) => {
+    t.stop();
     callback(elapsed + delay);
   }, delay, time);
-  return t4;
+  return t;
 }
 
 // ../../node_modules/.pnpm/d3-ease@3.0.2/node_modules/d3-ease/dist/d3-ease.mjs
-function cubicInOut(t4) {
-  return ((t4 *= 2) <= 1 ? t4 * t4 * t4 : (t4 -= 2) * t4 * t4 + 2) / 2;
+function cubicInOut(t) {
+  return ((t *= 2) <= 1 ? t * t * t : (t -= 2) * t * t + 2) / 2;
 }
 var exponent = 3;
 var polyIn = (function custom(e) {
   e = +e;
-  function polyIn2(t4) {
-    return Math.pow(t4, e);
+  function polyIn2(t) {
+    return Math.pow(t, e);
   }
   polyIn2.exponent = custom;
   return polyIn2;
 })(exponent);
 var polyOut = (function custom2(e) {
   e = +e;
-  function polyOut2(t4) {
-    return 1 - Math.pow(1 - t4, e);
+  function polyOut2(t) {
+    return 1 - Math.pow(1 - t, e);
   }
   polyOut2.exponent = custom2;
   return polyOut2;
 })(exponent);
 var polyInOut = (function custom3(e) {
   e = +e;
-  function polyInOut2(t4) {
-    return ((t4 *= 2) <= 1 ? Math.pow(t4, e) : 2 - Math.pow(2 - t4, e)) / 2;
+  function polyInOut2(t) {
+    return ((t *= 2) <= 1 ? Math.pow(t, e) : 2 - Math.pow(2 - t, e)) / 2;
   }
   polyInOut2.exponent = custom3;
   return polyInOut2;
@@ -2249,24 +2248,24 @@ var b0 = 1 / b1 / b1;
 var overshoot = 1.70158;
 var backIn = (function custom4(s) {
   s = +s;
-  function backIn2(t4) {
-    return (t4 = +t4) * t4 * (s * (t4 - 1) + t4);
+  function backIn2(t) {
+    return (t = +t) * t * (s * (t - 1) + t);
   }
   backIn2.overshoot = custom4;
   return backIn2;
 })(overshoot);
 var backOut = (function custom5(s) {
   s = +s;
-  function backOut2(t4) {
-    return --t4 * t4 * ((t4 + 1) * s + t4) + 1;
+  function backOut2(t) {
+    return --t * t * ((t + 1) * s + t) + 1;
   }
   backOut2.overshoot = custom5;
   return backOut2;
 })(overshoot);
 var backInOut = (function custom6(s) {
   s = +s;
-  function backInOut2(t4) {
-    return ((t4 *= 2) < 1 ? t4 * t4 * ((s + 1) * t4 - s) : (t4 -= 2) * t4 * ((s + 1) * t4 + s) + 2) / 2;
+  function backInOut2(t) {
+    return ((t *= 2) < 1 ? t * t * ((s + 1) * t - s) : (t -= 2) * t * ((s + 1) * t + s) + 2) / 2;
   }
   backInOut2.overshoot = custom6;
   return backInOut2;
@@ -2276,8 +2275,8 @@ var amplitude = 1;
 var period = 0.3;
 var elasticIn = (function custom7(a, p) {
   var s = Math.asin(1 / (a = Math.max(1, a))) * (p /= tau);
-  function elasticIn2(t4) {
-    return a * tpmt(- --t4) * Math.sin((s - t4) / p);
+  function elasticIn2(t) {
+    return a * tpmt(- --t) * Math.sin((s - t) / p);
   }
   elasticIn2.amplitude = function(a2) {
     return custom7(a2, p * tau);
@@ -2289,8 +2288,8 @@ var elasticIn = (function custom7(a, p) {
 })(amplitude, period);
 var elasticOut = (function custom8(a, p) {
   var s = Math.asin(1 / (a = Math.max(1, a))) * (p /= tau);
-  function elasticOut2(t4) {
-    return 1 - a * tpmt(t4 = +t4) * Math.sin((t4 + s) / p);
+  function elasticOut2(t) {
+    return 1 - a * tpmt(t = +t) * Math.sin((t + s) / p);
   }
   elasticOut2.amplitude = function(a2) {
     return custom8(a2, p * tau);
@@ -2302,8 +2301,8 @@ var elasticOut = (function custom8(a, p) {
 })(amplitude, period);
 var elasticInOut = (function custom9(a, p) {
   var s = Math.asin(1 / (a = Math.max(1, a))) * (p /= tau);
-  function elasticInOut2(t4) {
-    return ((t4 = t4 * 2 - 1) < 0 ? a * tpmt(-t4) * Math.sin((s - t4) / p) : 2 - a * tpmt(t4) * Math.sin((s + t4) / p)) / 2;
+  function elasticInOut2(t) {
+    return ((t = t * 2 - 1) < 0 ? a * tpmt(-t) * Math.sin((s - t) / p) : 2 - a * tpmt(t) * Math.sin((s + t) / p)) / 2;
   }
   elasticInOut2.amplitude = function(a2) {
     return custom9(a2, p * tau);
@@ -2407,9 +2406,9 @@ function create(node, id2, self) {
     tween.length = j + 1;
   }
   function tick(elapsed) {
-    var t4 = elapsed < self.duration ? self.ease.call(null, elapsed / self.duration) : (self.timer.restart(stop), self.state = ENDING, 1), i = -1, n = tween.length;
+    var t = elapsed < self.duration ? self.ease.call(null, elapsed / self.duration) : (self.timer.restart(stop), self.state = ENDING, 1), i = -1, n = tween.length;
     while (++i < n) {
-      tween[i].call(node, t4);
+      tween[i].call(node, t);
     }
     if (self.state === ENDING) {
       self.on.call("end", node, node.__data__, self.index, self.group);
@@ -2470,13 +2469,13 @@ function tweenFunction(id2, name, value2) {
     var schedule2 = set2(this, id2), tween = schedule2.tween;
     if (tween !== tween0) {
       tween1 = (tween0 = tween).slice();
-      for (var t4 = { name, value: value2 }, i = 0, n = tween1.length; i < n; ++i) {
+      for (var t = { name, value: value2 }, i = 0, n = tween1.length; i < n; ++i) {
         if (tween1[i].name === name) {
-          tween1[i] = t4;
+          tween1[i] = t;
           break;
         }
       }
-      if (i === n) tween1.push(t4);
+      if (i === n) tween1.push(t);
     }
     schedule2.tween = tween1;
   };
@@ -2486,9 +2485,9 @@ function transition_tween(name, value2) {
   name += "";
   if (arguments.length < 2) {
     var tween = get2(this.node(), id2).tween;
-    for (var i = 0, n = tween.length, t4; i < n; ++i) {
-      if ((t4 = tween[i]).name === name) {
-        return t4.value;
+    for (var i = 0, n = tween.length, t; i < n; ++i) {
+      if ((t = tween[i]).name === name) {
+        return t.value;
       }
     }
     return null;
@@ -2558,13 +2557,13 @@ function transition_attr(name, value2) {
   return this.attrTween(name, typeof value2 === "function" ? (fullname.local ? attrFunctionNS2 : attrFunction2)(fullname, i, tweenValue(this, "attr." + name, value2)) : value2 == null ? (fullname.local ? attrRemoveNS2 : attrRemove2)(fullname) : (fullname.local ? attrConstantNS2 : attrConstant2)(fullname, i, value2));
 }
 function attrInterpolate(name, i) {
-  return function(t4) {
-    this.setAttribute(name, i.call(this, t4));
+  return function(t) {
+    this.setAttribute(name, i.call(this, t));
   };
 }
 function attrInterpolateNS(fullname, i) {
-  return function(t4) {
-    this.setAttributeNS(fullname.space, fullname.local, i.call(this, t4));
+  return function(t) {
+    this.setAttributeNS(fullname.space, fullname.local, i.call(this, t));
   };
 }
 function attrTweenNS(fullname, value2) {
@@ -2670,10 +2669,10 @@ function transition_merge(transition2) {
   return new Transition(merges, this._parents, this._name, this._id);
 }
 function start(name) {
-  return (name + "").trim().split(/^|\s+/).every(function(t4) {
-    var i = t4.indexOf(".");
-    if (i >= 0) t4 = t4.slice(0, i);
-    return !t4 || t4 === "start";
+  return (name + "").trim().split(/^|\s+/).every(function(t) {
+    var i = t.indexOf(".");
+    if (i >= 0) t = t.slice(0, i);
+    return !t || t === "start";
   });
 }
 function onFunction(id2, name, listener) {
@@ -2774,16 +2773,16 @@ function transition_style(name, value2, priority) {
   return value2 == null ? this.styleTween(name, styleNull(name, i)).on("end.style." + name, styleRemove2(name)) : typeof value2 === "function" ? this.styleTween(name, styleFunction2(name, i, tweenValue(this, "style." + name, value2))).each(styleMaybeRemove(this._id, name)) : this.styleTween(name, styleConstant2(name, i, value2), priority).on("end.style." + name, null);
 }
 function styleInterpolate(name, i, priority) {
-  return function(t4) {
-    this.style.setProperty(name, i.call(this, t4), priority);
+  return function(t) {
+    this.style.setProperty(name, i.call(this, t), priority);
   };
 }
 function styleTween(name, value2, priority) {
-  var t4, i0;
+  var t, i0;
   function tween() {
     var i = value2.apply(this, arguments);
-    if (i !== i0) t4 = (i0 = i) && styleInterpolate(name, i, priority);
-    return t4;
+    if (i !== i0) t = (i0 = i) && styleInterpolate(name, i, priority);
+    return t;
   }
   tween._value = value2;
   return tween;
@@ -2810,8 +2809,8 @@ function transition_text(value2) {
   return this.tween("text", typeof value2 === "function" ? textFunction2(tweenValue(this, "text", value2)) : textConstant2(value2 == null ? "" : value2 + ""));
 }
 function textInterpolate(i) {
-  return function(t4) {
-    this.textContent = i.call(this, t4);
+  return function(t) {
+    this.textContent = i.call(this, t);
   };
 }
 function textTween(value2) {
@@ -3087,8 +3086,8 @@ function zoom2() {
   };
   zoom3.translateTo = function(selection2, x, y, p, event) {
     zoom3.transform(selection2, function() {
-      var e = extent.apply(this, arguments), t4 = this.__zoom, p0 = p == null ? centroid(e) : typeof p === "function" ? p.apply(this, arguments) : p;
-      return constrain(identity2.translate(p0[0], p0[1]).scale(t4.k).translate(
+      var e = extent.apply(this, arguments), t = this.__zoom, p0 = p == null ? centroid(e) : typeof p === "function" ? p.apply(this, arguments) : p;
+      return constrain(identity2.translate(p0[0], p0[1]).scale(t.k).translate(
         typeof x === "function" ? -x.apply(this, arguments) : -x,
         typeof y === "function" ? -y.apply(this, arguments) : -y
       ), e, translateExtent);
@@ -3112,13 +3111,13 @@ function zoom2() {
       gesture(this, arguments).event(event).end();
     }).tween("zoom", function() {
       var that = this, args = arguments, g = gesture(that, args).event(event), e = extent.apply(that, args), p = point == null ? centroid(e) : typeof point === "function" ? point.apply(that, args) : point, w = Math.max(e[1][0] - e[0][0], e[1][1] - e[0][1]), a = that.__zoom, b = typeof transform2 === "function" ? transform2.apply(that, args) : transform2, i = interpolate2(a.invert(p).concat(w / a.k), b.invert(p).concat(w / b.k));
-      return function(t4) {
-        if (t4 === 1) t4 = b;
+      return function(t) {
+        if (t === 1) t = b;
         else {
-          var l = i(t4), k = w / l[2];
-          t4 = new Transform(k, p[0] - l[0] * k, p[1] - l[1] * k);
+          var l = i(t), k = w / l[2];
+          t = new Transform(k, p[0] - l[0] * k, p[1] - l[1] * k);
         }
-        g.zoom(null, t4);
+        g.zoom(null, t);
       };
     });
   }
@@ -3177,21 +3176,21 @@ function zoom2() {
   };
   function wheeled(event, ...args) {
     if (!filter2.apply(this, arguments)) return;
-    var g = gesture(this, args).event(event), t4 = this.__zoom, k = Math.max(scaleExtent[0], Math.min(scaleExtent[1], t4.k * Math.pow(2, wheelDelta2.apply(this, arguments)))), p = pointer(event);
+    var g = gesture(this, args).event(event), t = this.__zoom, k = Math.max(scaleExtent[0], Math.min(scaleExtent[1], t.k * Math.pow(2, wheelDelta2.apply(this, arguments)))), p = pointer(event);
     if (g.wheel) {
       if (g.mouse[0][0] !== p[0] || g.mouse[0][1] !== p[1]) {
-        g.mouse[1] = t4.invert(g.mouse[0] = p);
+        g.mouse[1] = t.invert(g.mouse[0] = p);
       }
       clearTimeout(g.wheel);
-    } else if (t4.k === k) return;
+    } else if (t.k === k) return;
     else {
-      g.mouse = [p, t4.invert(p)];
+      g.mouse = [p, t.invert(p)];
       interrupt(this);
       g.start();
     }
     noevent2(event);
     g.wheel = setTimeout(wheelidled, wheelDelay);
-    g.zoom("mouse", constrain(translate(scale(t4, k), g.mouse[0], g.mouse[1]), g.extent, translateExtent));
+    g.zoom("mouse", constrain(translate(scale(t, k), g.mouse[0], g.mouse[1]), g.extent, translateExtent));
     function wheelidled() {
       g.wheel = null;
       g.end();
@@ -3229,11 +3228,11 @@ function zoom2() {
   }
   function touchstarted(event, ...args) {
     if (!filter2.apply(this, arguments)) return;
-    var touches = event.touches, n = touches.length, g = gesture(this, args, event.changedTouches.length === n).event(event), started, i, t4, p;
+    var touches = event.touches, n = touches.length, g = gesture(this, args, event.changedTouches.length === n).event(event), started, i, t, p;
     nopropagation2(event);
     for (i = 0; i < n; ++i) {
-      t4 = touches[i], p = pointer(t4, this);
-      p = [p, this.__zoom.invert(p), t4.identifier];
+      t = touches[i], p = pointer(t, this);
+      p = [p, this.__zoom.invert(p), t.identifier];
       if (!g.touch0) g.touch0 = p, started = true, g.taps = 1 + !!touchstarting;
       else if (!g.touch1 && g.touch0[2] !== p[2]) g.touch1 = p, g.taps = 0;
     }
@@ -3248,43 +3247,43 @@ function zoom2() {
   }
   function touchmoved(event, ...args) {
     if (!this.__zooming) return;
-    var g = gesture(this, args).event(event), touches = event.changedTouches, n = touches.length, i, t4, p, l;
+    var g = gesture(this, args).event(event), touches = event.changedTouches, n = touches.length, i, t, p, l;
     noevent2(event);
     for (i = 0; i < n; ++i) {
-      t4 = touches[i], p = pointer(t4, this);
-      if (g.touch0 && g.touch0[2] === t4.identifier) g.touch0[0] = p;
-      else if (g.touch1 && g.touch1[2] === t4.identifier) g.touch1[0] = p;
+      t = touches[i], p = pointer(t, this);
+      if (g.touch0 && g.touch0[2] === t.identifier) g.touch0[0] = p;
+      else if (g.touch1 && g.touch1[2] === t.identifier) g.touch1[0] = p;
     }
-    t4 = g.that.__zoom;
+    t = g.that.__zoom;
     if (g.touch1) {
       var p0 = g.touch0[0], l0 = g.touch0[1], p1 = g.touch1[0], l1 = g.touch1[1], dp = (dp = p1[0] - p0[0]) * dp + (dp = p1[1] - p0[1]) * dp, dl = (dl = l1[0] - l0[0]) * dl + (dl = l1[1] - l0[1]) * dl;
-      t4 = scale(t4, Math.sqrt(dp / dl));
+      t = scale(t, Math.sqrt(dp / dl));
       p = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2];
       l = [(l0[0] + l1[0]) / 2, (l0[1] + l1[1]) / 2];
     } else if (g.touch0) p = g.touch0[0], l = g.touch0[1];
     else return;
-    g.zoom("touch", constrain(translate(t4, p, l), g.extent, translateExtent));
+    g.zoom("touch", constrain(translate(t, p, l), g.extent, translateExtent));
   }
   function touchended(event, ...args) {
     if (!this.__zooming) return;
-    var g = gesture(this, args).event(event), touches = event.changedTouches, n = touches.length, i, t4;
+    var g = gesture(this, args).event(event), touches = event.changedTouches, n = touches.length, i, t;
     nopropagation2(event);
     if (touchending) clearTimeout(touchending);
     touchending = setTimeout(function() {
       touchending = null;
     }, touchDelay);
     for (i = 0; i < n; ++i) {
-      t4 = touches[i];
-      if (g.touch0 && g.touch0[2] === t4.identifier) delete g.touch0;
-      else if (g.touch1 && g.touch1[2] === t4.identifier) delete g.touch1;
+      t = touches[i];
+      if (g.touch0 && g.touch0[2] === t.identifier) delete g.touch0;
+      else if (g.touch1 && g.touch1[2] === t.identifier) delete g.touch1;
     }
     if (g.touch1 && !g.touch0) g.touch0 = g.touch1, delete g.touch1;
     if (g.touch0) g.touch0[1] = this.__zoom.invert(g.touch0[0]);
     else {
       g.end();
       if (g.taps === 2) {
-        t4 = pointer(t4, this);
-        if (Math.hypot(touchfirst[0] - t4[0], touchfirst[1] - t4[1]) < tapDistance) {
+        t = pointer(t, this);
+        if (Math.hypot(touchfirst[0] - t[0], touchfirst[1] - t[1]) < tapDistance) {
           var p = select(this).on("dblclick.zoom");
           if (p) p.apply(this, arguments);
         }
@@ -5297,7 +5296,7 @@ var transformToViewport = (transform2) => ({
 var viewportToTransform = ({ x, y, zoom: zoom3 }) => identity2.translate(x, y).scale(zoom3);
 var isWrappedWithClass = (event, className) => event.target.closest(`.${className}`);
 var isRightClickPan = (panOnDrag, usedButton) => usedButton === 2 && Array.isArray(panOnDrag) && panOnDrag.includes(2);
-var defaultEase = (t4) => ((t4 *= 2) <= 1 ? t4 * t4 * t4 : (t4 -= 2) * t4 * t4 + 2) / 2;
+var defaultEase = (t) => ((t *= 2) <= 1 ? t * t * t : (t -= 2) * t * t + 2) / 2;
 var getD3Transition = (selection2, duration = 0, ease = defaultEase, onEnd = () => {
 }) => {
   const hasDuration = typeof duration === "number" && duration > 0;
@@ -9856,8 +9855,8 @@ var CENTRE_PIN = {
 };
 function nodePaint(kind, status) {
   if (kind === "self") return { fill: "var(--dsw-alias-state-business-primary,#4c8dff)", stroke: "none", width: 0 };
-  if (kind === "peer" && status === "online") return { fill: "var(--dsw-alias-state-success,#3fb950)", stroke: "none", width: 0 };
-  if (kind === "peer" && status === "offline") return { fill: "none", stroke: "var(--dsw-alias-state-danger,#f85149)", width: 1.2 };
+  if (kind === "peer" && status === "online") return { fill: "var(--dsw-alias-state-success-primary)", stroke: "none", width: 0 };
+  if (kind === "peer" && status === "offline") return { fill: "none", stroke: "var(--dsw-alias-state-error-primary)", width: 1.2 };
   if (kind === "peer") return { fill: "none", stroke: "var(--dsw-alias-label-tertiary,#8b8b93)", width: 1.2 };
   return { fill: "var(--dsw-alias-label-tertiary,#8b8b93)", stroke: "none", width: 0 };
 }
@@ -9922,10 +9921,10 @@ var TopoBoundary = class extends React.Component {
   }
   render() {
     if (this.state.error !== "") {
-      var t4 = this.props.t;
+      var t = this.props.t;
       return jsx2.jsxs("div", { className: "dwm-topo-fallback", children: [
-        jsx2.jsx("p", { className: "dwm-note", "data-tone": "warn", children: (t4 ? t4("\u62D3\u6251\u753B\u5E03\u6E32\u67D3\u5931\u8D25\uFF1A", "Topology canvas failed: ") : "") + this.state.error }),
-        jsx2.jsx("button", { className: "dwm-ghost", type: "button", onClick: this.retry, children: t4 ? t4("\u91CD\u8BD5", "retry") : "retry" })
+        jsx2.jsx("p", { className: "dwm-note", "data-tone": "warn", children: (t ? t("\u62D3\u6251\u753B\u5E03\u6E32\u67D3\u5931\u8D25\uFF1A", "Topology canvas failed: ") : "") + this.state.error }),
+        jsx2.jsx("button", { className: "dwm-ghost", type: "button", onClick: this.retry, children: t ? t("\u91CD\u8BD5", "retry") : "retry" })
       ] });
     }
     return this.props.children;
@@ -9934,7 +9933,7 @@ var TopoBoundary = class extends React.Component {
 function TopologyCanvas(props) {
   var graph = props.graph;
   var signature = props.signature;
-  var t4 = props.t;
+  var t = props.t;
   var showTasks = props.showTasks;
   var onToggleTasks = props.onToggleTasks;
   var storeKey = PIN_PREFIX + signature;
@@ -9993,8 +9992,9 @@ function TopologyCanvas(props) {
     ensureLoop();
   }, [ensureLoop]);
   React.useEffect(function() {
-    var layout = createForceLayout(graph, { width: CANVAS_WIDTH, height: CANVAS_HEIGHT });
+    var layout = createForceLayout(graph, { width: CANVAS_WIDTH, height: CANVAS_HEIGHT, pinned: initial.pins || {} });
     layoutRef.current = layout;
+    pinsRef.current = layout.pinned();
     setPositions(layout.positions());
     fittedRef.current = false;
     settlingRef.current = true;
@@ -10078,7 +10078,7 @@ function TopologyCanvas(props) {
         selectable: false,
         focusable: false,
         style: {
-          stroke: edge.tone === "offline" ? "var(--dsw-alias-state-danger, #f85149)" : "var(--dsw-alias-label-tertiary, #8b8b93)",
+          stroke: edge.tone === "offline" ? "var(--dsw-alias-state-error-primary)" : "var(--dsw-alias-label-tertiary, #8b8b93)",
           strokeWidth: hub ? 1.1 : 1,
           strokeDasharray: edge.dashed ? "2 3" : void 0,
           strokeLinecap: "round",
@@ -10103,9 +10103,9 @@ function TopologyCanvas(props) {
     var layout = layoutRef.current;
     if (layout === null) return;
     draggingRef.current = false;
-    layout.releaseAll();
+    pinsRef.current = layout.pinned();
     persist();
-    stir(0.5);
+    stir(0.25);
   }
   function relayout() {
     if (layoutRef.current === null) return;
@@ -10131,7 +10131,6 @@ function TopologyCanvas(props) {
       nodesConnectable: false,
       elementsSelectable: false,
       panOnScroll: false,
-      proOptions: { hideAttribution: true },
       onInit: function(instance) {
         flowRef.current = instance;
       },
@@ -10163,10 +10162,10 @@ function TopologyCanvas(props) {
       ]
     }),
     jsx2.jsx("div", { className: "dwm-topo-legend", children: [
-      jsx2.jsx("span", { className: "dwm-topo-key", "data-tone": "self", children: t4("\u672C\u673A", "this node") }),
-      jsx2.jsx("span", { className: "dwm-topo-key", "data-tone": "online", children: t4("\u5728\u7EBF", "online") }),
-      jsx2.jsx("span", { className: "dwm-topo-key", "data-tone": "unknown", children: t4("\u672A\u77E5", "unknown") }),
-      jsx2.jsx("span", { className: "dwm-topo-key", "data-tone": "offline", children: t4("\u79BB\u7EBF", "offline") })
+      legendItem("self", "online", t("\u672C\u673A", "This machine")),
+      legendItem("peer", "online", t("\u5728\u7EBF", "Online")),
+      legendItem("peer", "unknown", t("\u672A\u77E5", "Unknown")),
+      legendItem("peer", "offline", t("\u79BB\u7EBF", "Offline"))
     ] }),
     jsx2.jsxs("div", { className: "dwm-topo-toolbar", children: [
       jsx2.jsx("button", {
@@ -10174,35 +10173,108 @@ function TopologyCanvas(props) {
         className: "dwm-topo-tool",
         "data-on": showTasks ? "1" : "0",
         onClick: onToggleTasks,
-        children: t4("\u4EFB\u52A1\u5C42", "tasks")
+        children: t("\u4EFB\u52A1\u5C42", "tasks")
       }),
       jsx2.jsx("button", {
         type: "button",
         className: "dwm-topo-tool",
         onClick: relayout,
-        title: t4("\u91CD\u65B0\u5347\u6E29\u5E76\u91CD\u6392\u6574\u5F20\u56FE", "warm the simulation up and lay the graph out again"),
-        children: t4("\u91CD\u7F6E\u5E03\u5C40", "relayout")
+        title: t("\u91CD\u65B0\u5347\u6E29\u5E76\u91CD\u6392\u6574\u5F20\u56FE", "warm the simulation up and lay the graph out again"),
+        children: t("\u91CD\u7F6E\u5E03\u5C40", "relayout")
       })
     ] }),
-    settling ? jsx2.jsx("div", { className: "dwm-topo-settling", children: t4("\u5E03\u5C40\u8BA1\u7B97\u4E2D\u2026", "laying out\u2026") }) : null,
+    settling ? jsx2.jsx("div", { className: "dwm-topo-settling", children: t("\u5E03\u5C40\u8BA1\u7B97\u4E2D\u2026", "laying out\u2026") }) : null,
     selectedNode === null ? null : jsx2.jsxs("div", { className: "dwm-topo-inspector", children: [
       jsx2.jsxs("div", { className: "dwm-topo-inspector-head", children: [
         jsx2.jsx("span", { className: "dwm-topo-inspector-dot", "data-tone": selectedNode.status, "data-kind": selectedNode.kind }),
         jsx2.jsx("strong", { children: selectedNode.label }),
-        jsx2.jsx("span", { className: "dwm-topo-inspector-kind", children: selectedNode.kind + " \xB7 " + selectedNode.status })
+        jsx2.jsx("span", { className: "dwm-topo-inspector-kind", children: inspectorKindLabel(selectedNode.kind, t) + " \xB7 " + statusLabel(selectedNode.status, t) })
       ] }),
-      selectedNode.sublabel === "" ? null : jsx2.jsx("div", { className: "dwm-topo-inspector-sub", children: selectedNode.sublabel }),
+      selectedNode.sublabel === "" ? null : jsx2.jsx("div", { className: "dwm-topo-inspector-sub", children: shortStatusSub(selectedNode, t) }),
       selectedNode.detail.length === 0 ? null : jsx2.jsx("dl", { className: "dwm-topo-inspector-rows", children: selectedNode.detail.map(function(row) {
         return jsx2.jsxs("div", { children: [
-          jsx2.jsx("dt", { children: row[0] }),
-          jsx2.jsx("dd", { children: row[1] })
+          jsx2.jsx("dt", { children: detailKeyLabel(row[0], t) }),
+          jsx2.jsx("dd", { children: detailValueLabel(row[0], row[1], t) })
         ] }, row[0]);
       }) })
     ] })
   ] });
 }
+function legendItem(kind, status, label) {
+  var paint = nodePaint(kind, status);
+  return jsx2.jsxs("span", { className: "dwm-topo-key", children: [
+    jsx2.jsx("svg", {
+      width: 10,
+      height: 10,
+      viewBox: "0 0 10 10",
+      "aria-hidden": "true",
+      children: jsx2.jsx("circle", { cx: 5, cy: 5, r: 3.8, fill: paint.fill, stroke: paint.stroke, strokeWidth: paint.width ? 1.4 : 0 })
+    }),
+    label
+  ] });
+}
+function inspectorKindLabel(kind, t) {
+  if (kind === "self") return t("\u672C\u673A", "This machine");
+  if (kind === "peer") return t("\u673A\u5668", "Machine");
+  if (kind === "workspace") return t("\u5DE5\u4F5C\u533A", "Workspace");
+  return t("\u4EFB\u52A1", "Task");
+}
+function statusLabel(status, t) {
+  if (status === "online") return t("\u5728\u7EBF", "Online");
+  if (status === "offline") return t("\u79BB\u7EBF", "Offline");
+  if (status === "unknown") return t("\u672A\u77E5", "Unknown");
+  if (status === "queued") return t("\u6392\u961F\u4E2D", "Queued");
+  if (status === "dispatched") return t("\u5DF2\u6D3E\u53D1", "Dispatched");
+  if (status === "running") return t("\u8FD0\u884C\u4E2D", "Running");
+  if (status === "done") return t("\u5DF2\u5B8C\u6210", "Done");
+  if (status === "failed") return t("\u5931\u8D25", "Failed");
+  if (status === "expired") return t("\u5DF2\u8D85\u65F6", "Expired");
+  return String(status || "\u2014");
+}
+function detailKeyLabel(key, t) {
+  var map = {
+    endpoint: t("\u5730\u5740", "Endpoint"),
+    status: t("\u72B6\u6001", "Status"),
+    source: t("\u6765\u6E90", "Source"),
+    "last seen": t("\u6700\u8FD1\u5728\u7EBF", "Last seen"),
+    owner: t("\u6240\u5C5E\u673A\u5668", "Machine"),
+    workspace: t("\u5DE5\u4F5C\u533A\u6807\u8BC6", "Workspace ID"),
+    path: t("\u76EE\u5F55", "Path"),
+    sessions: t("\u4F1A\u8BDD\u6570", "Sessions"),
+    "seen by": t("\u4FE1\u606F\u6765\u6E90", "Source"),
+    state: t("\u72B6\u6001", "State"),
+    target: t("\u76EE\u6807", "Target")
+  };
+  return map[key] || key;
+}
+function detailValueLabel(key, value2, t) {
+  if (key === "last seen") {
+    var ms = Number(value2);
+    if (Number.isFinite(ms) && ms > 0) {
+      var d = new Date(ms);
+      var pad2 = function(x) {
+        return x < 10 ? "0" + x : String(x);
+      };
+      return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
+    }
+  }
+  if (key === "status" || key === "state") return statusLabel(value2, t);
+  if (key === "seen by") {
+    if (value2 === "transport") return t("\u4F20\u8F93\u56DE\u6267", "Transport receipt");
+    if (value2 === "assignment only") return t("\u5F52\u5C5E\u914D\u7F6E\u6587\u4EF6", "Assignment file");
+  }
+  if (key === "source") {
+    if (value2 === "\u4F20\u8F93\u56DE\u6267") return t("\u4F20\u8F93\u56DE\u6267", "Transport receipt");
+    if (value2 === "\u4E24\u8005") return t("\u914D\u7F6E\u4E0E\u56DE\u6267", "Config and receipt");
+  }
+  return value2;
+}
+function shortStatusSub(node, t) {
+  if (node.sublabel === "online" || node.sublabel === "offline" || node.sublabel === "unknown") return statusLabel(node.sublabel, t);
+  return node.sublabel;
+}
 function MeshTopology(props) {
-  var t4 = props.t;
+  var t = props.t;
   var peers = props.peers || [];
   var tasks = props.tasks || [];
   var selfLabel = props.selfLabel;
@@ -10219,342 +10291,313 @@ function MeshTopology(props) {
     return signatureOf(graph);
   }, [graph]);
   var empty2 = graph.nodes.length <= 1;
+  var peerCount = graph.nodes.filter(function(n) {
+    return n.kind === "peer";
+  }).length;
+  var wsCount = graph.nodes.filter(function(n) {
+    return n.kind === "workspace";
+  }).length;
   return jsx2.jsxs("div", { className: "dwm-form", children: [
     jsx2.jsxs("div", { className: "dwm-topo-head", children: [
-      jsx2.jsx("h3", { className: "dwm-h3", children: t4("\u4E92\u8054\u62D3\u6251", "Connectivity topology") }),
-      empty2 ? null : jsx2.jsx("span", { className: "dwm-topo-count", children: t4(
-        graph.nodes.length - 1 + " \u4E2A\u8282\u70B9 \xB7 " + graph.edges.length + " \u6761\u8FDE\u63A5",
-        graph.nodes.length - 1 + " nodes \xB7 " + graph.edges.length + " links"
+      jsx2.jsx("h3", { className: "dwm-h3", children: t("\u4E92\u8054\u62D3\u6251", "Topology") }),
+      empty2 ? null : jsx2.jsx("span", { className: "dwm-topo-count", children: t(
+        peerCount + " \u53F0\u5BF9\u7AEF\u673A\u5668 \xB7 " + wsCount + " \u4E2A\u5DE5\u4F5C\u533A",
+        peerCount + " peer machines \xB7 " + wsCount + " workspaces"
       ) })
     ] }),
-    empty2 ? jsx2.jsx("p", { className: "dwm-empty", children: t4("\u8FD8\u6CA1\u6709\u53EF\u7ED8\u5236\u7684\u8282\u70B9\u3002", "No peers to draw yet.") }) : jsx2.jsx(TopoBoundary, { t: t4, children: jsx2.jsx(TopologyCanvas, {
+    empty2 ? jsx2.jsx("p", { className: "dwm-empty", children: t("\u8FD8\u6CA1\u6709\u53EF\u7ED8\u5236\u7684\u8282\u70B9\u3002", "No peers to draw yet.") }) : jsx2.jsx(TopoBoundary, { t, children: jsx2.jsx(TopologyCanvas, {
       graph,
       signature,
-      t: t4,
+      t,
       showTasks,
       onToggleTasks: function() {
         setShowTasks(!showTasks);
       }
     }) }),
-    empty2 ? null : jsx2.jsx("p", { className: "dwm-note", children: t4(
-      "\u4F4D\u7F6E\u7531\u529B\u5BFC\u5411\u5E03\u5C40\u7B97\u51FA\uFF0C\u4E0D\u662F\u624B\u5DE5\u6446\u7684\uFF1A\u672C\u673A\u5C45\u4E2D\uFF0C\u5BF9\u7AEF\u5728\u5916\u5708\uFF0C\u5DE5\u4F5C\u533A\u6302\u5728\u5176\u6240\u5C5E\u5BF9\u7AEF\u4E0B\uFF0C\u8FDB\u884C\u4E2D\u7684\u4EFB\u52A1\u518D\u5916\u4E00\u5C42\u3002\u62D6\u52A8\u4E00\u4E2A\u8282\u70B9\u65F6\u5B83\u4F1A\u5E26\u7740\u5468\u56F4\u4E00\u8D77\u52A8\uFF0C\u677E\u624B\u540E\u6574\u5F20\u56FE\u7EE7\u7EED\u6309\u53D7\u529B\u6536\u655B\uFF1B\u6EDA\u8F6E\u7F29\u653E\uFF0C\u7A7A\u767D\u5904\u62D6\u52A8\u5E73\u79FB\u3002",
-      "Positions come from a force layout, not hand-placed rows: this node in the middle, peers on a ring, workspaces under their owner, live tasks one layer out. Dragging one node pulls its neighbours with it, and the graph keeps settling after you let go; wheel to zoom, drag the blank area to pan."
+    empty2 ? null : jsx2.jsx("p", { className: "dwm-note", children: t(
+      "\u672C\u673A\u5C45\u4E2D\uFF0C\u5BF9\u7AEF\u673A\u5668\u5728\u5916\u5708\uFF0C\u5DE5\u4F5C\u533A\u6302\u5728\u5176\u6240\u5C5E\u673A\u5668\u4E0B\uFF0C\u8FDB\u884C\u4E2D\u7684\u4EFB\u52A1\u5728\u6700\u5916\u5C42\u3002\u62D6\u52A8\u7684\u4F4D\u7F6E\u4F1A\u56FA\u5B9A\u4FDD\u5B58\uFF0C\u70B9\u300C\u91CD\u7F6E\u5E03\u5C40\u300D\u6062\u590D\u81EA\u52A8\u6392\u5E03\uFF1B\u6EDA\u8F6E\u7F29\u653E\uFF0C\u7A7A\u767D\u5904\u62D6\u52A8\u5E73\u79FB\u3002",
+      "This machine sits at the centre, peer machines on a ring, workspaces under their owner, and live tasks on the outer ring. Dragged positions are pinned and saved; click Reset layout for automatic placement. Wheel to zoom, drag the blank area to pan."
     ) }),
-    graph.orphanTasks > 0 ? jsx2.jsx("p", { className: "dwm-note", "data-tone": "warn", children: t4(
-      "\u53E6\u6709 " + graph.orphanTasks + " \u4E2A\u8FDB\u884C\u4E2D\u4EFB\u52A1\u7684\u76EE\u6807\u4E0D\u5728\u5F53\u524D roster \u91CC\uFF0C\u56FE\u4E0A\u4E0D\u753B\uFF08\u4E0D\u4F2A\u9020\u8282\u70B9\uFF09\u3002",
+    graph.orphanTasks > 0 ? jsx2.jsx("p", { className: "dwm-note", "data-tone": "warn", children: t(
+      "\u53E6\u6709 " + graph.orphanTasks + " \u4E2A\u8FDB\u884C\u4E2D\u4EFB\u52A1\u7684\u76EE\u6807\u4E0D\u5728\u5F53\u524D\u8282\u70B9\u5217\u8868\u4E2D\uFF0C\u5DF2\u8BA1\u5165\u7EDF\u8BA1\u3002",
       graph.orphanTasks + " live task(s) target a node outside the roster; they are counted, not drawn as invented nodes."
     ) }) : null
   ] });
 }
-var TOPOLOGY_CSS = '.dwm-topo-head{display:flex;align-items:baseline;gap:10px}.dwm-topo-count{font-size:12px;color:var(--dsw-alias-label-tertiary);margin-left:auto}.dwm-topo-canvas{position:relative;width:100%;height:320px;border-radius:8px;overflow:hidden;border:.5px solid var(--dsw-alias-border-l2);background:transparent}.dwm-topo-canvas .react-flow{background:transparent}.dwm-topo-canvas .react-flow__background{opacity:.45}.dwm-topo-canvas .react-flow__attribution{display:none}.dwm-topo-canvas .react-flow__node{font:inherit}.dwm-topon{position:relative;display:flex;align-items:center;justify-content:center;cursor:grab;transition:opacity .12s ease}.dwm-topon:before{content:"";position:absolute;inset:-9px;border-radius:50%}.dwm-topon[data-dim=1]{opacity:.25}.dwm-topon-dot{display:block;overflow:visible;transition:transform .12s ease}.dwm-topon-label{position:absolute;white-space:nowrap;pointer-events:none;font-size:11px;line-height:15px;color:var(--dsw-alias-label-secondary,#c3c3ca);text-shadow:0 1px 2px rgba(0,0,0,.55);max-width:140px;overflow:hidden;text-overflow:ellipsis}.dwm-topon[data-labelpos=right] .dwm-topon-label{left:100%;margin-left:8px;top:50%;transform:translateY(-50%)}.dwm-topon[data-labelpos=left] .dwm-topon-label{right:100%;margin-right:8px;top:50%;transform:translateY(-50%);text-align:right}.dwm-topon[data-labelpos=top] .dwm-topon-label{bottom:100%;margin-bottom:6px;left:50%;transform:translateX(-50%)}.dwm-topon[data-labelpos=bottom] .dwm-topon-label{top:100%;margin-top:6px;left:50%;transform:translateX(-50%)}.dwm-topon[data-kind=self] .dwm-topon-label,.dwm-topon[data-kind=peer] .dwm-topon-label{color:var(--dsw-alias-label-primary,#e9e9ec)}.dwm-topon[data-kind=workspace] .dwm-topon-label,.dwm-topon[data-kind=task] .dwm-topon-label{font-size:10px;color:var(--dsw-alias-label-tertiary)}.dwm-topon[data-active=1] .dwm-topon-label{color:var(--dsw-alias-label-primary,#e9e9ec)}.dwm-topon-handle{position:absolute;top:50%;left:50%;width:1px;height:1px;min-width:0;min-height:0;border:0;background:transparent;opacity:0;transform:translate(-50%,-50%);pointer-events:none}.dwm-topo-legend{position:absolute;left:10px;top:9px;display:flex;gap:12px;align-items:center;pointer-events:none;z-index:5}.dwm-topo-key{display:inline-flex;align-items:center;gap:5px;font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary)}.dwm-topo-key:before{content:"";width:5px;height:5px;border-radius:999px;background:var(--dsw-alias-label-tertiary)}.dwm-topo-key[data-tone=self]:before{background:var(--dsw-alias-state-business-primary,#4c8dff)}.dwm-topo-key[data-tone=online]:before{background:var(--dsw-alias-state-success,#3fb950)}.dwm-topo-key[data-tone=offline]:before{background:var(--dsw-alias-state-danger,#f85149)}.dwm-topo-toolbar{position:absolute;right:9px;top:8px;display:flex;gap:6px;z-index:5}.dwm-topo-tool{font:inherit;font-size:11px;line-height:16px;padding:2px 8px;border-radius:6px;cursor:pointer;color:var(--dsw-alias-label-tertiary);background:transparent;border:.5px solid var(--dsw-alias-border-l2);transition:color .15s ease,border-color .15s ease}.dwm-topo-tool:hover{color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-label-tertiary)}.dwm-topo-tool[data-on=1]{color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-label-tertiary)}.dwm-topo-settling{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:11px;color:var(--dsw-alias-label-tertiary);pointer-events:none;z-index:5}.dwm-topo-inspector{position:absolute;left:9px;bottom:9px;max-width:280px;z-index:6;display:flex;flex-direction:column;gap:3px;padding:8px 10px;border-radius:8px;border:.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-secondary,#1b1b20)}.dwm-topo-inspector-head{display:flex;align-items:center;gap:7px;font-size:12px}.dwm-topo-inspector-dot{width:6px;height:6px;border-radius:999px;background:var(--dsw-alias-label-tertiary);flex:0 0 auto}.dwm-topo-inspector-dot[data-tone=online]{background:var(--dsw-alias-state-success,#3fb950)}.dwm-topo-inspector-dot[data-tone=offline]{background:var(--dsw-alias-state-danger,#f85149)}.dwm-topo-inspector-dot[data-kind=self]{background:var(--dsw-alias-state-business-primary,#4c8dff)}.dwm-topo-inspector-kind{margin-left:auto;font-size:10px;color:var(--dsw-alias-label-tertiary)}.dwm-topo-inspector-sub{font-size:11px;color:var(--dsw-alias-label-tertiary);word-break:break-all}.dwm-topo-inspector-rows{display:flex;flex-direction:column;gap:1px;margin:2px 0 0}.dwm-topo-inspector-rows>div{display:flex;gap:8px;font-size:11px;line-height:16px}.dwm-topo-inspector-rows dt{color:var(--dsw-alias-label-tertiary);min-width:62px;margin:0}.dwm-topo-inspector-rows dd{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-all}.dwm-topo-canvas .react-flow__controls{border-radius:6px;overflow:hidden;box-shadow:none;border:.5px solid var(--dsw-alias-border-l2);background:transparent}.dwm-topo-canvas .react-flow__controls-button{width:22px;height:22px;background:transparent;border:0;border-bottom:.5px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-tertiary)}.dwm-topo-canvas .react-flow__controls-button:hover{background:var(--dsw-alias-bg-secondary);color:var(--dsw-alias-label-primary)}.dwm-topo-canvas .react-flow__controls-button svg{fill:currentColor;max-width:10px;max-height:10px}.dwm-topo-fallback{display:flex;flex-direction:column;gap:8px;align-items:flex-start}';
+var TOPOLOGY_CSS = '.dwm-topo-head{display:flex;align-items:baseline;gap:10px}.dwm-topo-count{font-size:12px;color:var(--dsw-alias-label-tertiary);margin-left:auto}.dwm-topo-canvas{position:relative;width:100%;height:320px;border-radius:8px;overflow:hidden;border:.5px solid var(--dsw-alias-border-l2);background:transparent}.dwm-topo-canvas .react-flow{background:transparent}.dwm-topo-canvas .react-flow__background{opacity:.45}.dwm-topo-canvas .react-flow__node{font:inherit}.dwm-topon{position:relative;display:flex;align-items:center;justify-content:center;cursor:grab;transition:opacity .12s ease}.dwm-topon:before{content:"";position:absolute;inset:-9px;border-radius:50%}.dwm-topon[data-dim=1]{opacity:.25}.dwm-topon-dot{display:block;overflow:visible;transition:transform .12s ease}.dwm-topon-label{position:absolute;white-space:nowrap;pointer-events:none;font-size:11px;line-height:15px;color:var(--dsw-alias-label-secondary);background:color-mix(in srgb,var(--dsw-alias-bg-base) 82%,transparent);border-radius:3px;padding:0 3px;max-width:140px;overflow:hidden;text-overflow:ellipsis}.dwm-topon[data-labelpos=right] .dwm-topon-label{left:100%;margin-left:8px;top:50%;transform:translateY(-50%)}.dwm-topon[data-labelpos=left] .dwm-topon-label{right:100%;margin-right:8px;top:50%;transform:translateY(-50%);text-align:right}.dwm-topon[data-labelpos=top] .dwm-topon-label{bottom:100%;margin-bottom:6px;left:50%;transform:translateX(-50%)}.dwm-topon[data-labelpos=bottom] .dwm-topon-label{top:100%;margin-top:6px;left:50%;transform:translateX(-50%)}.dwm-topon[data-kind=self] .dwm-topon-label,.dwm-topon[data-kind=peer] .dwm-topon-label{color:var(--dsw-alias-label-primary,#e9e9ec)}.dwm-topon[data-kind=workspace] .dwm-topon-label,.dwm-topon[data-kind=task] .dwm-topon-label{font-size:10px;color:var(--dsw-alias-label-tertiary)}.dwm-topon[data-active=1] .dwm-topon-label{color:var(--dsw-alias-label-primary,#e9e9ec)}.dwm-topon-handle{position:absolute;top:50%;left:50%;width:1px;height:1px;min-width:0;min-height:0;border:0;background:transparent;opacity:0;transform:translate(-50%,-50%);pointer-events:none}.dwm-topo-legend{position:absolute;left:10px;top:9px;display:flex;gap:12px;align-items:center;pointer-events:none;z-index:5}.dwm-topo-key{display:inline-flex;align-items:center;gap:5px;font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary)}.dwm-topo-toolbar{position:absolute;right:9px;top:8px;display:flex;gap:6px;z-index:5}.dwm-topo-tool{font:inherit;font-size:11px;line-height:16px;padding:2px 8px;border-radius:6px;cursor:pointer;color:var(--dsw-alias-label-tertiary);background:transparent;border:.5px solid var(--dsw-alias-border-l2);transition:color .15s ease,border-color .15s ease}.dwm-topo-tool:hover{color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-label-tertiary)}.dwm-topo-tool[data-on=1]{color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-label-tertiary)}.dwm-topo-settling{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:11px;color:var(--dsw-alias-label-tertiary);pointer-events:none;z-index:5}.dwm-topo-inspector{position:absolute;left:9px;bottom:9px;max-width:280px;z-index:6;display:flex;flex-direction:column;gap:3px;padding:8px 10px;border-radius:8px;border:.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-settings-card-fill,var(--dsw-alias-bg-layer-2))}.dwm-topo-inspector-head{display:flex;align-items:center;gap:7px;font-size:12px}.dwm-topo-inspector-dot{width:6px;height:6px;border-radius:999px;background:var(--dsw-alias-label-tertiary);flex:0 0 auto}.dwm-topo-inspector-dot[data-tone=online]{background:var(--dsw-alias-state-success-primary)}.dwm-topo-inspector-dot[data-tone=offline]{background:var(--dsw-alias-state-error-primary)}.dwm-topo-inspector-dot[data-kind=self]{background:var(--dsw-alias-state-business-primary,#4c8dff)}.dwm-topo-inspector-kind{margin-left:auto;font-size:10px;color:var(--dsw-alias-label-tertiary)}.dwm-topo-inspector-sub{font-size:11px;color:var(--dsw-alias-label-tertiary);word-break:break-all}.dwm-topo-inspector-rows{display:flex;flex-direction:column;gap:1px;margin:2px 0 0}.dwm-topo-inspector-rows>div{display:flex;gap:8px;font-size:11px;line-height:16px}.dwm-topo-inspector-rows dt{color:var(--dsw-alias-label-tertiary);min-width:62px;margin:0}.dwm-topo-inspector-rows dd{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-all}.dwm-topo-canvas .react-flow__controls{border-radius:6px;overflow:hidden;box-shadow:none;border:.5px solid var(--dsw-alias-border-l2);background:transparent}.dwm-topo-canvas .react-flow__controls-button{width:22px;height:22px;background:transparent;border:0;border-bottom:.5px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-tertiary)}.dwm-topo-canvas .react-flow__controls-button:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}.dwm-topo-canvas .react-flow__controls-button svg{fill:currentColor;max-width:10px;max-height:10px}.dwm-topo-fallback{display:flex;flex-direction:column;gap:8px;align-items:flex-start}';
 function ensureVendorCss() {
   if (typeof document === "undefined") return;
   if (document.querySelector("style[data-plugin-css='dsh-workspace-mesh/xyflow']") !== null) return;
-  var tag2 = document.createElement("style");
-  tag2.dataset.plugin = "dsh-workspace-mesh";
-  tag2.dataset.pluginCss = "dsh-workspace-mesh/xyflow";
-  tag2.textContent = style_default;
-  document.head.appendChild(tag2);
+  var tag = document.createElement("style");
+  tag.dataset.plugin = "dsh-workspace-mesh";
+  tag.dataset.pluginCss = "dsh-workspace-mesh/xyflow";
+  tag.textContent = style_default;
+  document.head.appendChild(tag);
 }
 
-// client/src/proton-source.js
-var STATE_PATH = "/api/mesh/state";
-var ANCHOR_PATH = "/api/mesh/anchor";
-var ANCHORS_PATH = "/api/mesh/anchors";
-function readJson(response) {
-  return response.text().then(function(text) {
-    var value2;
-    try {
-      value2 = text ? JSON.parse(text) : void 0;
-    } catch (error) {
-      value2 = void 0;
-    }
-    if (!response.ok) {
-      var message = value2 && typeof value2 === "object" && "error" in value2 ? String(value2.error) : "HTTP " + response.status;
-      throw new Error(message);
-    }
-    return value2;
-  });
+// client/src/panels.jsx
+var React3 = __toESM(require("react"), 1);
+var import_dsh_client_ui_primitives2 = require("@deepseek-ai/dsh-client-ui-primitives");
+
+// src/client-rules.ts
+function minutesFromMs(ms) {
+  if (typeof ms !== "number" || !Number.isFinite(ms) || ms <= 0) return "";
+  return String(Math.round(ms / 6e4 * 100) / 100);
 }
-function request(fetcher, path, init2) {
-  var base = { credentials: "same-origin", headers: { accept: "application/json" } };
-  if (init2 && init2.body !== void 0) base.headers["content-type"] = "application/json";
-  return fetcher(path, Object.assign(base, init2)).then(readJson);
+function minutesToMs(text) {
+  const trimmed = text.trim();
+  if (!/^\d+(?:\.\d+)?$/u.test(trimmed)) return void 0;
+  const value2 = Number(trimmed);
+  if (!Number.isFinite(value2) || value2 <= 0) return void 0;
+  const ms = Math.round(value2 * 6e4);
+  return Number.isInteger(ms) && ms > 0 ? ms : void 0;
 }
-function splitTarget(id2) {
-  var slash = String(id2).indexOf("/");
-  if (slash <= 0 || slash === String(id2).length - 1) {
-    throw new Error('malformed mesh workspace id "' + id2 + '"');
+function validateLeaseTimeout(leaseMinText, timeoutMinText) {
+  const leaseMs = minutesToMs(leaseMinText);
+  const timeoutMs = minutesToMs(timeoutMinText);
+  const timeoutMin = Number(timeoutMinText);
+  const suggested = Number.isFinite(timeoutMin) && timeoutMin > 0 ? Math.ceil(timeoutMin * 1.5 * 10) / 10 : 15;
+  if (leaseMs === void 0 || timeoutMs === void 0) {
+    return { ok: false, reason: "positive", suggestedLeaseMin: Math.max(suggested, 15) };
   }
-  return { nodeId: id2.slice(0, slash), workspaceId: id2.slice(slash + 1) };
+  if (leaseMs <= timeoutMs) {
+    return { ok: false, reason: "order", suggestedLeaseMin: suggested };
+  }
+  return { ok: true, leaseMs, timeoutMs, suggestedLeaseMin: suggested };
 }
-function pathKey(path) {
-  return String(path).replace(/[\\/]+$/, "").toLowerCase();
+function validateConfigDraft(dirty, served) {
+  const payload = {};
+  const touchesLease = dirty.leaseMs !== void 0 || dirty.dispatchTimeoutMs !== void 0;
+  if (touchesLease) {
+    const leaseText = dirty.leaseMs !== void 0 ? String(dirty.leaseMs) : minutesFromMs(served.leaseMs);
+    const timeoutText = dirty.dispatchTimeoutMs !== void 0 ? String(dirty.dispatchTimeoutMs) : minutesFromMs(served.dispatchTimeoutMs);
+    const checked = validateLeaseTimeout(leaseText, timeoutText);
+    if (!checked.ok) return { ok: false, payload: {}, reason: checked.reason, suggestedLeaseMin: checked.suggestedLeaseMin };
+    payload.leaseMs = checked.leaseMs;
+    payload.dispatchTimeoutMs = checked.timeoutMs;
+  }
+  if (dirty.leaseOwner !== void 0) {
+    const owner = String(dirty.leaseOwner).trim();
+    if (owner === "") return { ok: false, payload: {}, reason: "leaseOwner" };
+    payload.leaseOwner = owner;
+  }
+  if (dirty.assignmentFile !== void 0) {
+    payload.assignmentFile = String(dirty.assignmentFile).trim();
+  }
+  return { ok: true, payload };
 }
-function createMeshWorkspaceSource(fetcher) {
-  var call = fetcher || (typeof fetch === "function" ? fetch.bind(globalThis) : void 0);
-  var anchors;
-  var loading;
-  var listeners = [];
-  function requireFetcher() {
-    if (typeof call !== "function") throw new Error("mesh workspace source has no fetch implementation");
-    return call;
+function paramFromText(input, name) {
+  const trimmed = input.trim();
+  if (trimmed === "") return "";
+  try {
+    const url = new URL(trimmed);
+    const hashParams = new URLSearchParams(url.hash.replace(/^#/u, ""));
+    const fromHash = hashParams.get(name);
+    if (fromHash) return fromHash;
+    const fromQuery = url.searchParams.get(name);
+    if (fromQuery) return fromQuery;
+  } catch {
   }
-  function notify() {
-    var pending = listeners.slice();
-    for (var i = 0; i < pending.length; i += 1) pending[i]();
+  const marker = name + "=";
+  const at = trimmed.indexOf(marker);
+  if (at >= 0) {
+    const rest = trimmed.slice(at + marker.length);
+    const cut = rest.search(/[&#\s]/u);
+    return cut >= 0 ? rest.slice(0, cut) : rest;
   }
-  function forget() {
-    anchors = void 0;
-    loading = void 0;
+  return "";
+}
+function extractLinkToken(input) {
+  const pair = paramFromText(input, "mesh-pair");
+  if (pair !== "") return { kind: "pair", token: pair };
+  const hub = paramFromText(input, "mesh-hub");
+  if (hub !== "") return { kind: "hub", token: hub };
+  const trimmed = input.trim();
+  if (/^[A-Za-z0-9_-]+={0,2}$/u.test(trimmed) && trimmed.length > 12) return { kind: "unknown", token: trimmed };
+  return { kind: "unknown", token: trimmed };
+}
+function decodeBase64UrlUtf8(body) {
+  try {
+    const normalized = body.replace(/-/gu, "+").replace(/_/gu, "/");
+    const padded = normalized + "=".repeat((4 - normalized.length % 4) % 4);
+    const atobFn = globalThis.atob;
+    if (typeof atobFn !== "function") return void 0;
+    const binary = atobFn(padded);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  } catch {
+    return void 0;
   }
-  function load() {
-    if (loading !== void 0) return loading;
-    loading = request(requireFetcher(), ANCHORS_PATH).then(function(payload) {
-      var map = /* @__PURE__ */ new Map();
-      var rows = payload && payload.anchors || [];
-      for (var i = 0; i < rows.length; i += 1) {
-        var row = rows[i];
-        if (!row || typeof row.path !== "string") continue;
-        map.set(pathKey(row.path), row);
-      }
-      anchors = map;
-      loading = void 0;
-      notify();
-      return map;
-    }).catch(function() {
-      loading = void 0;
-      return void 0;
-    });
-    return loading;
+}
+function decodeLinkPreview(input, selfOrigin, expectedKind) {
+  const extracted = extractLinkToken(input);
+  if (extracted.token === "") return { error: "empty" };
+  const decoded = decodeBase64UrlUtf8(extracted.token);
+  if (decoded === void 0) return { error: "base64" };
+  let parsed;
+  try {
+    parsed = JSON.parse(decoded);
+  } catch {
+    return { error: "json" };
   }
+  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) return { error: "shape" };
+  const record = parsed;
+  const url = typeof record.url === "string" ? record.url.trim().replace(/\/+$/, "") : "";
+  if (url === "" || !/^https?:\/\//u.test(url)) return { error: "url" };
+  if (typeof record.secret !== "string" || record.secret.trim() === "") return { error: "secret" };
+  const nodeId = typeof record.nodeId === "string" && record.nodeId.trim() !== "" ? record.nodeId.trim() : "";
+  if (extracted.kind === "pair" && nodeId === "") return { error: "nodeId" };
+  let targetOrigin = "";
+  try {
+    targetOrigin = new URL(url).origin;
+  } catch {
+    return { error: "url" };
+  }
+  const originNorm = selfOrigin.replace(/\/+$/, "");
   return {
-    id: "mesh",
-    label: "\u5DE5\u4F5C\u533A\u7F51\u683C",
-    list: function() {
-      return request(requireFetcher(), STATE_PATH).then(function(payload) {
-        var rows = [];
-        var peers = payload && payload.peers || [];
-        for (var i = 0; i < peers.length; i += 1) {
-          var peer = peers[i];
-          var workspaces = peer.workspaces || [];
-          for (var j = 0; j < workspaces.length; j += 1) {
-            var workspace = workspaces[j];
-            rows.push({
-              id: peer.nodeId + "/" + workspace.workspaceId,
-              title: (workspace.name || workspace.workspaceId) + " @" + (peer.label || peer.nodeId),
-              detail: workspace.path,
-              status: peer.status || "unknown"
-            });
-          }
-        }
-        return rows;
-      });
-    },
-    adopt: function(id2) {
-      var target = splitTarget(id2);
-      return request(requireFetcher(), ANCHOR_PATH, {
-        method: "POST",
-        body: JSON.stringify(target)
-      }).then(function(payload) {
-        forget();
-        load();
-        return { path: payload.workspace.path };
-      });
-    },
-    /**
-     * Where the workspace at `path` actually lives. Synchronous by contract:
-     * rows call this while rendering, so the first call starts the listing and
-     * answers "nothing yet" rather than blocking.
-     */
-    describe: function(path) {
-      if (typeof path !== "string" || path === "") return void 0;
-      if (anchors === void 0) {
-        load();
-        return void 0;
-      }
-      var record = anchors.get(pathKey(path));
-      if (record === void 0) return void 0;
-      return {
-        machine: record.nodeLabel || record.nodeId,
-        remotePath: record.remoteCwd
-      };
-    },
-    subscribe: function(listener) {
-      listeners.push(listener);
-      return function() {
-        var index2 = listeners.indexOf(listener);
-        if (index2 >= 0) listeners.splice(index2, 1);
-      };
-    }
+    kind: extracted.kind !== "unknown" ? extracted.kind : expectedKind ?? "pair",
+    nodeId,
+    url,
+    sameOrigin: targetOrigin === originNorm,
+    isHttp: url.startsWith("http:")
   };
 }
 
-// client/src/app.js
-var STATE_PATH2 = "/api/mesh/state";
-var CONFIG_PATH = "/api/mesh/config";
-var DISPATCH_PATH = "/api/mesh/dispatch";
-var SESSION_PATH = "/api/mesh/session";
-var HUB_LINK_PATH = "/api/mesh/hub-link";
-var HUB_ADOPT_PATH = "/api/mesh/hub-adopt";
-var HUB_STATS_PATH = "/api/mesh/hub/stats";
-var HUB_EVICT_PATH = "/api/mesh/hub/admin/evict";
-var HUB_PARAM = "mesh-hub";
-var PAIR_ADDRESS_PATH = "/api/mesh/pair-address";
-var PAIR_LINK_PATH = "/api/mesh/pair-link";
-var PAIR_PATH = "/api/mesh/pair";
-var PAIR_PARAM = "mesh-pair";
-var CONFIG_FIELDS = [
-  {
-    key: "transport",
-    label: "\u4F20\u8F93\u6A21\u5F0F",
-    kind: "select",
-    options: ["auto"],
-    hint: "\u914D\u4E86 peers \u65F6\u8D70 typert\uFF1B\u4FEE\u6539\u540E\u91CD\u542F\u5BB9\u5668\u751F\u6548"
-  },
-  {
-    key: "assignmentFile",
-    label: "assignment.yml \u8DEF\u5F84",
-    kind: "text",
-    hint: "\u76F8\u5BF9\u5BBF\u4E3B\u8FDB\u7A0B cwd\uFF08\u5BB9\u5668\u5185 /data/workspace\uFF09\uFF1B\u4FDD\u5B58\u5373\u70ED\u52A0\u8F7D"
-  },
-  { key: "leaseMs", label: "\u79DF\u7EA6\u65F6\u957F (ms)", kind: "number", hint: "\u4FDD\u5B58\u540E\u7ACB\u5373\u751F\u6548" },
-  { key: "dispatchTimeoutMs", label: "dispatch \u8D85\u65F6 (ms)", kind: "number", hint: "\u4FDD\u5B58\u540E\u7ACB\u5373\u751F\u6548" },
-  { key: "leaseOwner", label: "\u79DF\u7EA6\u5F52\u5C5E\u8005", kind: "text", hint: "\u4FDD\u5B58\u540E\u7ACB\u5373\u751F\u6548" }
-];
-var css = [
-  ".dwm-page{display:flex;flex-direction:column;align-items:center;height:100%;box-sizing:border-box;padding:0 clamp(24px,4vw,48px) 48px;color:var(--dsw-alias-label-primary);overflow-y:auto}",
-  ".dwm-page>*{flex:none;width:100%;max-width:960px}",
-  ".dwm-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:16px;padding-top:28px}",
-  ".dwm-headText{flex:1 1 0%;min-width:0;max-width:100%}",
-  ".dwm-h2{margin:0;font-size:20px;font-weight:500;line-height:28px}",
-  ".dwm-intro{margin:4px 0 0;font-size:13px;line-height:20px;color:var(--dsw-alias-label-secondary)}",
-  ".dwm-body{display:flex;flex-direction:column;gap:32px;padding:32px 0 0}",
-  ".dwm-section{display:flex;flex-direction:column;gap:12px}",
-  ".dwm-h3{margin:0;font-size:14px;font-weight:600;line-height:22px}",
-  ".dwm-row{display:flex;flex-direction:column;gap:6px}",
+// client/src/ui.jsx
+var React2 = __toESM(require("react"), 1);
+var import_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-primitives");
+var import_jsx_runtime2 = require("react/jsx-runtime");
+var CSS = [
+  ".dwm-page{display:flex;flex-direction:column;width:100%;max-width:720px;min-width:0;box-sizing:border-box;padding:8px 0 24px;gap:28px;color:var(--dsw-alias-label-primary)}",
+  ".dwm-group{display:flex;flex-direction:column;gap:10px;min-width:0}",
+  ".dwm-headGroup{display:flex;flex-direction:column;gap:8px;min-width:0}",
+  ".dwm-h2{margin:0;font-size:18px;line-height:28px;font-weight:500;color:var(--dsw-alias-label-primary)}",
+  ".dwm-intro{margin:0;font-size:13px;line-height:20px;color:var(--dsw-alias-label-secondary)}",
+  ".dwm-groupHead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;min-height:28px}",
+  ".dwm-h3{margin:0;font-size:13px;line-height:22px;font-weight:500;color:var(--dsw-alias-label-primary)}",
+  ".dwm-groupMeta{display:inline-block;font-size:12px;font-weight:400;color:var(--dsw-alias-label-secondary);margin-left:8px}",
+  ".dwm-methodTitle{margin:0;font-size:14px;line-height:22px;font-weight:500;color:var(--dsw-alias-label-primary)}",
+  ".dwm-cardStack{display:flex;flex-direction:column;gap:12px;min-width:0}",
+  ".dwm-card{min-width:0;border:.5px solid var(--dsw-alias-settings-card-stroke);border-radius:var(--dsw-radius-xl);background:var(--dsw-alias-settings-card-fill);padding:16px;display:flex;flex-direction:column;gap:12px}",
+  ".dwm-cardFlat{min-width:0;padding:0 16px;border:.5px solid var(--dsw-alias-settings-card-stroke);border-radius:var(--dsw-radius-xl);background:var(--dsw-alias-settings-card-fill)}",
+  ".dwm-cardHeader{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;min-width:0}",
+  ".dwm-titleWrap{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}",
+  ".dwm-cardActions{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:8px;margin-left:auto}",
+  ".dwm-cardMeta{font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary);display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}",
+  ".dwm-row{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 0;border-bottom:.5px solid var(--dsw-alias-border-l2)}",
+  ".dwm-row:last-child{border-bottom:0}",
+  ".dwm-rowText{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}",
+  ".dwm-rowTitle{font-size:14px;font-weight:400;line-height:22px;color:var(--dsw-alias-label-primary)}",
+  ".dwm-rowDesc{font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary)}",
+  ".dwm-unit{display:inline-flex;align-items:center;gap:6px;flex:none}",
+  ".dwm-num.dwm-num{width:92px}",
+  ".dwm-inputFull.dwm-inputFull{width:100%;box-sizing:border-box}",
+  ".dwm-grow{flex:1;min-width:0}",
   ".dwm-label{font-size:13px;font-weight:500;line-height:20px;color:var(--dsw-alias-label-primary)}",
-  ".dwm-hint{margin:0;font-size:13px;line-height:20px;color:var(--dsw-alias-label-secondary)}",
-  ".dwm-hint[data-tone=ok]{color:var(--dsw-alias-state-success)}",
-  ".dwm-hint[data-tone=err]{color:var(--dsw-alias-state-danger)}",
-  ".dwm-select{display:flex;align-items:center;gap:12px;width:100%;height:36px;box-sizing:border-box;padding:0 14px;border:0;border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-module-platform);color:var(--dsw-alias-label-primary);font:inherit;font-size:14px;line-height:22px;cursor:pointer;text-align:left}",
+  ".dwm-field{display:flex;flex-direction:column;gap:6px;min-width:0}",
+  ".dwm-hint{margin:0;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}",
+  ".dwm-hint[data-tone=ok]{color:var(--dsw-alias-state-success-primary)}",
+  ".dwm-hint[data-tone=err]{color:var(--dsw-alias-state-error-primary)}",
+  ".dwm-hint[data-tone=warn]{color:var(--dsw-alias-label-primary)}",
+  ".dwm-status{margin:0;font-size:13px;line-height:20px;color:var(--dsw-alias-label-secondary)}",
+  ".dwm-status[data-tone=ok]{color:var(--dsw-alias-state-success-primary)}",
+  ".dwm-status[data-tone=err]{color:var(--dsw-alias-state-error-primary)}",
+  ".dwm-caution{display:flex;align-items:flex-start;gap:8px;padding:12px;border:.5px solid color-mix(in srgb,var(--dsw-alias-state-warn-primary) 40%,transparent);border-radius:var(--dsw-radius-lg);background:var(--dsw-alias-state-warn-tertiary)}",
+  ".dwm-cautionIcon{display:inline-flex;flex:none;margin-top:2px;color:var(--dsw-alias-state-warn-primary)}",
+  ".dwm-cautionBody{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}",
+  ".dwm-cautionTitle{margin:0;font-size:13px;line-height:20px;font-weight:500;color:var(--dsw-alias-label-primary)}",
+  ".dwm-cautionText{margin:0;font-size:13px;line-height:20px;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}",
+  ".dwm-errorBox{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:var(--dsw-radius-md);background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 10%,transparent)}",
+  ".dwm-errorHead{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:20px;color:var(--dsw-alias-state-error-primary);font-weight:500}",
+  ".dwm-errorDetail{font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}",
+  ".dwm-previewBox{display:flex;flex-direction:column;gap:10px;padding:12px;border:.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-lg);background:var(--dsw-alias-bg-module-platform)}",
+  ".dwm-permList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary)}",
+  ".dwm-permItem{display:flex;align-items:flex-start;gap:6px}",
+  ".dwm-permIcon{display:inline-flex;flex:none;margin-top:2px;color:var(--dsw-alias-state-success-primary)}",
+  ".dwm-linkRow{display:flex;align-items:center;gap:8px;min-width:0}",
+  ".dwm-linkInput{flex:1;min-width:0;height:32px;box-sizing:border-box;padding:0 10px;border:.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-1);font-family:var(--ds-font-family-code,ui-monospace,monospace);font-size:12px;color:var(--dsw-alias-label-primary)}",
+  ".dwm-linkInput:focus{border-color:var(--dsw-alias-state-business-primary);outline:none}",
+  ".dwm-textarea{width:100%;box-sizing:border-box;padding:8px 10px;border:.5px solid var(--dsw-alias-border-l4);border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;line-height:20px;resize:vertical;min-height:76px}",
+  ".dwm-textarea:focus{border-color:var(--dsw-alias-state-business-primary);outline:none}",
+  ".dwm-select{display:flex;align-items:center;gap:10px;min-height:36px;box-sizing:border-box;padding:0 12px 0 14px;border:0;border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-module-platform);color:var(--dsw-alias-label-primary);font:inherit;font-size:14px;line-height:22px;cursor:pointer;text-align:left;max-width:100%}",
   ".dwm-select:hover{background:var(--dsw-alias-interactive-bg-hover)}",
   ".dwm-select:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:1px}",
   ".dwm-selectText{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
   ".dwm-selectChevron{flex:none}",
   ".dwm-actions{display:flex;flex:none;align-items:center;gap:8px;flex-wrap:wrap}",
-  ".dwm-footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px;line-height:18px;color:var(--dsw-alias-label-caption)}",
-  ".dwm-grid{display:flex;gap:48px;flex-wrap:wrap}",
-  ".dwm-stat{display:flex;flex-direction:column;gap:2px;min-width:0}",
-  ".dwm-statLabel{font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary)}",
-  ".dwm-statValue{font-size:20px;font-weight:500;line-height:28px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
-  ".dwm-statHint{font-size:11px;line-height:16px;color:var(--dsw-alias-label-caption);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
-  ".dwm-table{width:100%;border-collapse:collapse;font-size:13px}",
-  ".dwm-table th{padding:8px 10px;font-size:12px;font-weight:500;text-align:left;color:var(--dsw-alias-label-secondary);border-bottom:.5px solid var(--dsw-alias-border-l2);white-space:nowrap}",
-  ".dwm-table td{padding:10px;vertical-align:middle;border-bottom:.5px solid var(--dsw-alias-border-l1)}",
+  ".dwm-stack{display:flex;flex-direction:column;gap:14px;min-width:0}",
+  ".dwm-tableWrap{max-width:100%;overflow-x:auto;border:.5px solid var(--dsw-alias-settings-card-stroke);border-radius:var(--dsw-radius-lg);background:var(--dsw-alias-settings-card-fill)}",
+  ".dwm-table{width:100%;border-collapse:collapse;font-size:13px;color:var(--dsw-alias-label-primary)}",
+  ".dwm-table th{padding:10px;font-size:12px;font-weight:500;text-align:left;color:var(--dsw-alias-label-secondary);border-bottom:.5px solid var(--dsw-alias-border-l2);white-space:nowrap}",
+  ".dwm-table td{padding:10px;vertical-align:top;border-bottom:.5px solid var(--dsw-alias-border-l2);overflow-wrap:anywhere}",
   ".dwm-table tr:last-child td{border-bottom:0}",
-  ".dwm-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}",
-  ".dwm-badge{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:0 8px;height:20px;font-size:11px;line-height:20px;border:.5px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-secondary);white-space:nowrap}",
-  ".dwm-badge[data-tone=ok]{color:var(--dsw-alias-state-success);border-color:currentColor}",
-  ".dwm-badge[data-tone=err]{color:var(--dsw-alias-state-danger);border-color:currentColor}",
-  ".dwm-note{margin:0;font-size:12px;line-height:18px;color:var(--dsw-alias-label-caption)}",
-  ".dwm-note[data-tone=warn]{color:var(--dsw-alias-label-secondary)}",
-  ".dwm-pair-row{display:flex;align-items:center;gap:8px;max-width:720px}",
-  ".dwm-pair-row>.dwm-grow{flex:1;min-width:0}",
+  ".dwm-mono{font-family:var(--ds-font-family-code,ui-monospace,monospace);font-size:12px}",
+  ".dwm-monoSub{font-size:11px;color:var(--dsw-alias-label-secondary);margin-left:6px}",
+  ".dwm-taskErr{font-size:12px;line-height:18px;color:var(--dsw-alias-state-error-primary);margin-top:4px;overflow-wrap:anywhere}",
   ".dwm-empty{margin:0;font-size:13px;line-height:20px;color:var(--dsw-alias-label-secondary)}",
-  ".dwm-textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:.5px solid var(--dsw-alias-border-l2);border-radius:10px;background:var(--dsw-alias-bg-secondary);color:inherit;font:inherit;font-size:13px;line-height:20px;resize:vertical}",
-  ".dwm-textarea:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:1px}",
-  ".dwm-status{margin:0;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary)}",
-  ".dwm-status[data-tone=ok]{color:var(--dsw-alias-state-success)}",
-  ".dwm-status[data-tone=err]{color:var(--dsw-alias-state-danger)}",
-  ".dwm-fields{display:flex;flex-direction:column;gap:16px}",
-  ".dwm-field{display:flex;flex-direction:column;gap:6px}"
+  ".dwm-fold{display:flex;flex-direction:column;gap:12px;padding-top:12px;border-top:.5px solid var(--dsw-alias-border-l2)}",
+  ".dwm-foldHead{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:28px}",
+  ".dwm-foldToggle{display:inline-flex;align-items:center;gap:4px;margin-left:-4px;padding:2px 4px;border:none;border-radius:var(--dsw-radius-sm);background:transparent;font:inherit;font-size:13px;line-height:20px;font-weight:500;color:var(--dsw-alias-label-primary);cursor:pointer}",
+  ".dwm-foldToggle:hover{background:var(--dsw-alias-interactive-bg-hover)}",
+  ".dwm-foldMeta{font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary)}",
+  ".dwm-foldBody{display:flex;flex-direction:column;gap:12px}",
+  ".dwm-foldBody[hidden]{display:none}",
+  ".dwm-candRow{display:flex;flex-wrap:wrap;gap:6px}",
+  ".dwm-footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary);padding-top:8px;border-top:.5px solid var(--dsw-alias-border-l2)}",
+  ".dwm-pairModal.dwm-pairModal{width:min(600px,calc(100vw - 32px))}",
+  ".dwm-linkConfirmModal.dwm-linkConfirmModal{width:min(520px,calc(100vw - 32px))}"
 ].join("") + TOPOLOGY_CSS;
-ensureVendorCss();
-if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css='dsh-workspace-mesh/config']") === null) {
-  tag = document.createElement("style");
-  tag.dataset.plugin = "dsh-workspace-mesh";
-  tag.dataset.pluginCss = "dsh-workspace-mesh/config";
-  tag.textContent = css;
-  document.head.appendChild(tag);
-}
-var tag;
-var inject = ["slots", "remote", "remote.settings"];
-function Btn(props) {
-  return jsx4.jsx(import_dsh_client_ui_primitives.Button, {
-    variant: props.variant || "outline",
-    size: props.size || "sm",
-    disabled: props.disabled === true,
-    onClick: props.onClick,
-    children: props.children
-  });
-}
-function TextInput(props) {
-  return jsx4.jsx(import_dsh_client_ui_primitives.Input, {
-    className: props.grow === false ? void 0 : "dwm-grow",
-    type: props.type,
-    value: props.value,
-    placeholder: props.placeholder,
-    readOnly: props.readOnly === true,
-    onChange: props.onChange,
-    onFocus: props.onFocus
-  });
-}
-function addressSourceText(source) {
-  if (source === "config") return t("mesh \u914D\u7F6E\u91CC\u7684 publicUrl", "publicUrl in the mesh config");
-  if (source === "env") return t("\u73AF\u5883\u53D8\u91CF DSH_PUBLIC_URL", "the DSH_PUBLIC_URL environment variable");
-  if (source === "request") return t("\u4F60\u5F53\u524D\u8BBF\u95EE\u8FD9\u4E2A\u9875\u9762\u7684\u5730\u5740", "the address you opened this page at");
-  if (source === "lan") return t("\u672C\u673A\u7F51\u5361\uFF08\u5F53\u524D\u8BBF\u95EE\u7684\u662F 127.0.0.1\uFF09", "this machine's network card (you are on 127.0.0.1)");
-  if (source === "custom") return t("\u4F60\u624B\u52A8\u586B\u5199\u7684\u5730\u5740", "the address you typed");
-  return t("\u65E0\u6CD5\u5224\u65AD\uFF1A\u8BF7\u624B\u52A8\u586B\u5199", "unknown - please fill it in");
-}
-function SelectField(props) {
-  var openState = React2.useState(false);
-  var open = openState[0];
-  var setOpen = openState[1];
-  var shown = props.label;
-  for (var i = 0; i < props.options.length; i += 1) {
-    if (props.options[i].value === props.value && props.options[i].label) shown = props.options[i].label;
+function ensureAppCss() {
+  ensureVendorCss();
+  if (typeof document === "undefined") return;
+  var tag = document.querySelector("style[data-plugin-css='dsh-workspace-mesh/config']");
+  if (tag === null) {
+    tag = document.createElement("style");
+    tag.dataset.plugin = "dsh-workspace-mesh";
+    tag.dataset.pluginCss = "dsh-workspace-mesh/config";
+    document.head.appendChild(tag);
   }
-  return jsx4.jsx(import_dsh_client_ui_primitives.Menu, {
-    open,
-    onClose: function() {
-      setOpen(false);
-    },
-    items: props.options.map(function(option) {
-      return { id: option.value, label: option.label };
-    }),
-    selectedId: props.value,
-    onSelect: function(id2) {
-      props.onChange(id2);
-      setOpen(false);
-    },
-    align: props.align || "start",
-    portal: true,
-    anchor: jsx4.jsxs("button", {
-      type: "button",
-      className: "dwm-select",
-      "aria-haspopup": "menu",
-      "aria-expanded": open,
-      onClick: function() {
-        setOpen(!open);
-      },
-      children: [
-        jsx4.jsx("span", { className: "dwm-selectText", children: shown }),
-        jsx4.jsx(import_dsh_client_ui_primitives.IconChevronDownOutlineRegular, { className: "dwm-selectChevron" })
-      ]
-    })
-  });
+  if (tag.textContent !== CSS) tag.textContent = CSS;
 }
-function prefersChinese() {
-  if (typeof document !== "undefined" && document.documentElement && document.documentElement.lang) {
-    return /^zh/i.test(document.documentElement.lang);
+var langListeners = /* @__PURE__ */ new Set();
+var langObserver = null;
+function getLangSnapshot() {
+  if (typeof document !== "undefined" && document.documentElement) {
+    var attr = document.documentElement.getAttribute("lang");
+    if (attr) return attr;
   }
-  if (typeof navigator !== "undefined" && navigator.language) return /^zh/i.test(navigator.language);
-  return true;
+  if (typeof navigator !== "undefined" && navigator.language) return navigator.language;
+  return "zh-CN";
 }
-function t(zh, en) {
-  return prefersChinese() ? zh : en;
+function subscribeLang(listener) {
+  langListeners.add(listener);
+  if (langObserver === null && typeof MutationObserver !== "undefined" && typeof document !== "undefined") {
+    langObserver = new MutationObserver(function() {
+      for (var fn of [...langListeners]) fn();
+    });
+    if (document.documentElement) langObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  }
+  return function() {
+    langListeners.delete(listener);
+    if (langListeners.size === 0 && langObserver !== null) {
+      langObserver.disconnect();
+      langObserver = null;
+    }
+  };
+}
+function getServerLang() {
+  return "zh-CN";
+}
+function translateNow(zh, en) {
+  return /^zh/i.test(getLangSnapshot()) ? zh : en;
+}
+function useT() {
+  var lang = React2.useSyncExternalStore(subscribeLang, getLangSnapshot, getServerLang);
+  var isZh = /^zh/i.test(lang);
+  return React2.useCallback(function(zh, en) {
+    return isZh ? zh : en;
+  }, [isZh]);
 }
 function pad(value2) {
   return value2 < 10 ? "0" + value2 : String(value2);
@@ -10563,538 +10606,399 @@ function fmtClock(ms) {
   var date2 = new Date(ms);
   return pad(date2.getHours()) + ":" + pad(date2.getMinutes()) + ":" + pad(date2.getSeconds());
 }
-function fmtAgo(ms, now2) {
+function fmtAgo(ms, now2, t) {
   if (!ms) return "\u2014";
   var diff = Math.max(0, now2 - ms);
-  if (diff < 6e4) return Math.floor(diff / 1e3) + " \u79D2\u524D";
-  if (diff < 36e5) return Math.floor(diff / 6e4) + " \u5206\u949F\u524D";
-  if (diff < 864e5) return Math.floor(diff / 36e5) + " \u5C0F\u65F6\u524D";
-  return Math.floor(diff / 864e5) + " \u5929\u524D";
-}
-function peerTone(status) {
-  if (status === "online") return "ok";
-  if (status === "offline") return "err";
-  return "muted";
+  if (diff < 6e4) return t(Math.floor(diff / 1e3) + " \u79D2\u524D", Math.floor(diff / 1e3) + "s ago");
+  if (diff < 36e5) return t(Math.floor(diff / 6e4) + " \u5206\u949F\u524D", Math.floor(diff / 6e4) + "m ago");
+  if (diff < 864e5) return t(Math.floor(diff / 36e5) + " \u5C0F\u65F6\u524D", Math.floor(diff / 36e5) + "h ago");
+  return t(Math.floor(diff / 864e5) + " \u5929\u524D", Math.floor(diff / 864e5) + "d ago");
 }
 function taskTone(state) {
-  if (state === "done") return "ok";
-  if (state === "failed" || state === "expired") return "err";
-  if (state === "running" || state === "dispatched") return "warn";
-  return "muted";
+  if (state === "done") return "success";
+  if (state === "failed" || state === "expired") return "danger";
+  if (state === "running" || state === "dispatched") return "warning";
+  return "neutral";
 }
-function stateText(state) {
-  var map = { queued: "\u6392\u961F", dispatched: "\u5DF2\u6D3E\u53D1", running: "\u8FD0\u884C\u4E2D", done: "\u5B8C\u6210", failed: "\u5931\u8D25", expired: "\u8FC7\u671F" };
-  return map[state] || state;
+function stateText(state, t) {
+  if (state === "queued") return t("\u6392\u961F\u4E2D", "Queued");
+  if (state === "dispatched") return t("\u5DF2\u6D3E\u53D1", "Dispatched");
+  if (state === "running") return t("\u8FD0\u884C\u4E2D", "Running");
+  if (state === "done") return t("\u5DF2\u5B8C\u6210", "Done");
+  if (state === "failed") return t("\u5931\u8D25", "Failed");
+  if (state === "expired") return t("\u5DF2\u8D85\u65F6", "Expired");
+  return String(state || "\u2014");
 }
-function sourceText(source) {
-  if (source === "assignment") return "assignment.yml";
-  if (source === "transport") return "\u4F20\u8F93\u56DE\u6267";
-  return "\u4E24\u8005";
+function sourceText(source, t) {
+  if (source === "assignment") return t("\u5F52\u5C5E\u914D\u7F6E", "Assignment");
+  if (source === "transport") return t("\u4F20\u8F93\u56DE\u6267", "Transport receipt");
+  return t("\u914D\u7F6E\u4E0E\u56DE\u6267", "Config and receipt");
 }
-function Stat(props) {
-  return jsx4.jsxs("div", { className: "dwm-stat", children: [
-    jsx4.jsx("span", { className: "dwm-statLabel", children: props.label }),
-    jsx4.jsx("span", { className: "dwm-statValue", children: props.value }),
-    props.hint ? jsx4.jsx("span", { className: "dwm-statHint", title: props.hint, children: props.hint }) : null
+function peerStatusOf(peer) {
+  if (peer.status === "online" || peer.status === "offline" || peer.status === "unknown") return peer.status;
+  return peer.online === true ? "online" : "unknown";
+}
+function StatusTag({ status, t }) {
+  var s = status === "online" || status === "offline" || status === "unknown" ? status : "unknown";
+  var tone = s === "online" ? "success" : s === "offline" ? "danger" : "neutral";
+  var label = s === "online" ? t("\u5728\u7EBF", "Online") : s === "offline" ? t("\u79BB\u7EBF", "Offline") : t("\u672A\u77E5", "Unknown");
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.Tag, { tone, children: label });
+}
+function Btn(props) {
+  var { variant, size, icon, disabled, onClick, children: children2, ...rest } = props;
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+    import_dsh_client_ui_primitives.Button,
+    {
+      variant: variant || "outline",
+      size: size || "sm",
+      icon,
+      disabled: disabled === true,
+      onClick,
+      ...rest,
+      children: children2
+    }
+  );
+}
+function TextInput(props) {
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+    import_dsh_client_ui_primitives.Input,
+    {
+      id: props.id,
+      className: props.className || (props.full === false ? void 0 : "dwm-inputFull"),
+      type: props.type || "text",
+      min: props.min,
+      step: props.step,
+      value: props.value,
+      placeholder: props.placeholder,
+      readOnly: props.readOnly === true,
+      disabled: props.disabled === true,
+      "aria-label": props.ariaLabel,
+      onChange: props.onChange,
+      onFocus: props.onFocus
+    }
+  );
+}
+function FoldSection(props) {
+  var open = props.open === true;
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: "dwm-fold", "aria-label": props.title, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dwm-foldHead", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("button", { type: "button", className: "dwm-foldToggle", "aria-expanded": open, onClick: () => {
+        props.onToggle(!open);
+      }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: props.title }),
+        open ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.IconChevronDownOutlineRegular, { size: 14 }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.IconChevronRightOutlineRegular, { size: 14 })
+      ] }),
+      props.meta ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dwm-foldMeta", children: props.meta }) : null,
+      props.actions ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { style: { marginLeft: "auto" }, children: props.actions }) : null
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "dwm-foldBody", hidden: !open, children: props.lazy && !open ? null : props.children })
   ] });
 }
-function Badge(props) {
-  return jsx4.jsx("span", { className: "dwm-badge", "data-tone": props.tone || "muted", children: props.children });
+function addressSourceText(source, t) {
+  if (source === "config") return t("\u914D\u7F6E\u4E2D\u7684 publicUrl", "publicUrl from config");
+  if (source === "env") return t("\u73AF\u5883\u53D8\u91CF DSH_PUBLIC_URL", "DSH_PUBLIC_URL environment variable");
+  if (source === "request") return t("\u5F53\u524D\u9875\u9762\u8BBF\u95EE\u5730\u5740", "Current page origin");
+  if (source === "lan") return t("\u672C\u673A\u7F51\u5361\u5730\u5740", "LAN interface address");
+  if (source === "custom") return t("\u624B\u52A8\u586B\u5199\u7684\u5730\u5740", "Custom address");
+  return t("\u63A8\u8350\u5730\u5740", "Suggested address");
 }
-function workspaceRows(peers) {
-  var rows = [];
-  var byKey = {};
-  for (var i = 0; i < peers.length; i += 1) {
-    var peer = peers[i];
-    var add = function(workspaceId, label, path, source, sessions) {
-      var key = peer.nodeId + "/" + workspaceId;
-      var row = byKey[key];
-      if (row) {
-        if (row.source !== source) row.source = "both";
-        if (!row.label && label) row.label = label;
-        if (!row.path && path) row.path = path;
-        if (sessions && sessions.length > 0 && row.sessions.length === 0) row.sessions = sessions;
-        return;
-      }
-      row = {
-        workspaceId,
-        nodeId: peer.nodeId,
-        nodeLabel: peer.label || "",
-        endpoint: peer.endpoint || "",
-        status: peer.status || "unknown",
-        label: label || "",
-        path: path || "",
-        source,
-        sessions: sessions || []
-      };
-      byKey[key] = row;
-      rows.push(row);
-    };
-    var assigned = peer.assignedWorkspaceIds || [];
-    for (var a = 0; a < assigned.length; a += 1) add(assigned[a], "", "", "assignment", []);
-    var known = peer.workspaces || [];
-    for (var w = 0; w < known.length; w += 1) {
-      add(known[w].workspaceId, known[w].name || "", known[w].path || "", "transport", known[w].sessionList || []);
+async function copyText2(text) {
+  try {
+    if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
     }
+  } catch (e) {
   }
-  return rows;
+  try {
+    if (typeof document === "undefined") return false;
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok === true;
+  } catch (e2) {
+    return false;
+  }
 }
-function RemoteWorkspacePanel(props) {
-  var rows = props.rows;
-  var online = rows.filter(function(row) {
-    return row.status === "online";
-  });
-  var options = online.length > 0 ? online : rows;
-  var selState = React2.useState("");
-  var selected2 = selState[0];
-  var setSelected = selState[1];
-  var sessState = React2.useState("");
-  var sessionId = sessState[0];
-  var setSessionId = sessState[1];
-  var textState = React2.useState("");
-  var text = textState[0];
-  var setText = textState[1];
-  var sendState = React2.useState({ phase: "idle", tone: "", message: "", summary: "", code: "" });
-  var send = sendState[0];
-  var setSend = sendState[1];
-  React2.useEffect(function() {
-    if (selected2 !== "") return;
-    if (options.length === 0) return;
-    setSelected(options[0].nodeId + "/" + options[0].workspaceId);
-  }, [selected2, options]);
-  React2.useEffect(function() {
-    setSessionId("");
-  }, [selected2]);
-  var current = null;
-  for (var ci = 0; ci < options.length; ci += 1) {
-    if (options[ci].nodeId + "/" + options[ci].workspaceId === selected2) current = options[ci];
-  }
-  var sessions = current && current.sessions || [];
-  var histState = React2.useState({ phase: "idle", messages: [], error: "" });
-  var history = histState[0];
-  var setHistory = histState[1];
-  React2.useEffect(function() {
-    if (sessionId === "") {
-      setHistory({ phase: "idle", messages: [], error: "" });
-      return;
-    }
-    var nodeId = current ? current.nodeId : "";
-    if (nodeId === "") return;
-    setHistory({ phase: "loading", messages: [], error: "" });
-    fetch(
-      SESSION_PATH + "?nodeId=" + encodeURIComponent(nodeId) + "&sessionId=" + encodeURIComponent(sessionId) + "&limit=50",
-      { credentials: "same-origin", headers: { accept: "application/json" } }
-    ).then(function(response) {
+
+// client/src/panels.jsx
+var import_jsx_runtime3 = require("react/jsx-runtime");
+var HUB_LINK_PATH = "/api/mesh/hub-link";
+var HUB_ADOPT_PATH = "/api/mesh/hub-adopt";
+var HUB_STATS_PATH = "/api/mesh/hub/stats";
+var HUB_EVICT_PATH = "/api/mesh/hub/admin/evict";
+var PAIR_ADDRESS_PATH = "/api/mesh/pair-address";
+var PAIR_LINK_PATH = "/api/mesh/pair-link";
+var PAIR_PATH = "/api/mesh/pair";
+function errorMessage(err, fallback) {
+  return err instanceof Error ? err.message : err !== void 0 ? String(err) : fallback;
+}
+function PairModal({ open, initialTab, onClose, onChanged }) {
+  var t = useT();
+  var tabState = React3.useState("import");
+  var tab = tabState[0], setTab = tabState[1];
+  var selfOrigin = typeof window !== "undefined" ? window.location.origin : "";
+  var inState = React3.useState("");
+  var incoming = inState[0], setIncoming = inState[1];
+  var impBusyState = React3.useState(false);
+  var impBusy = impBusyState[0], setImpBusy = impBusyState[1];
+  var impResultState = React3.useState(null);
+  var impResult = impResultState[0], setImpResult = impResultState[1];
+  var copiedInState = React3.useState(false);
+  var copiedIn = copiedInState[0], setCopiedIn = copiedInState[1];
+  var nameState = React3.useState("");
+  var name = nameState[0], setName = nameState[1];
+  var addrState = React3.useState({ url: "", source: "", candidates: [] });
+  var address = addrState[0], setAddress = addrState[1];
+  var outState = React3.useState({ phase: "idle", link: "", message: "", tone: "" });
+  var out = outState[0], setOut = outState[1];
+  var copiedState = React3.useState(false);
+  var copied = copiedState[0], setCopied = copiedState[1];
+  React3.useEffect(function() {
+    if (!open) return;
+    setTab(initialTab || "import");
+    setCopiedIn(false);
+  }, [open, initialTab]);
+  React3.useEffect(function() {
+    var cancelled = false;
+    fetch(PAIR_ADDRESS_PATH, { credentials: "same-origin", headers: { accept: "application/json" } }).then(function(response) {
       return response.json();
     }).then(function(data) {
-      if (data && data.ok === true) setHistory({ phase: "ready", messages: data.messages || [], error: "" });
-      else setHistory({ phase: "error", messages: [], error: String(data && (data.code || data.error) || "read failed") });
-    }).catch(function(error) {
-      setHistory({ phase: "error", messages: [], error: String(error && error.message || error) });
-    });
-  }, [sessionId, selected2]);
-  if (rows.length === 0) {
-    return jsx4.jsxs("div", { className: "dwm-section", children: [
-      jsx4.jsx("h3", { className: "dwm-h3", children: t("\u8FDC\u7A0B\u5DE5\u4F5C\u533A", "Remote workspaces") }),
-      jsx4.jsx("p", { className: "dwm-empty", children: t("\u8FD8\u6CA1\u6709\u8FDC\u7AEF\u5DE5\u4F5C\u533A\uFF1A\u914D\u7F6E assignment.yml \u4E0E peers \u540E\u51FA\u73B0\u3002", "No remote workspaces yet: add assignment.yml and peers.") })
-    ] });
-  }
-  var sending = send.phase === "sending";
-  var disabled = sending || selected2 === "" || text.trim() === "";
-  function submit() {
-    var row = null;
-    for (var i = 0; i < options.length; i += 1) {
-      if (options[i].nodeId + "/" + options[i].workspaceId === selected2) row = options[i];
-    }
-    if (row === null) return;
-    setSend({ phase: "sending", tone: "", message: t("\u5DF2\u6295\u9012\uFF0C\u7B49\u5F85\u8FDC\u7AEF\u56DE\u590D\u2026", "Dispatched, waiting for the remote reply\u2026"), summary: "", code: "" });
-    fetch(DISPATCH_PATH, {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "content-type": "application/json", accept: "application/json" },
-      body: JSON.stringify(sessionId === "" ? { workspaceId: row.workspaceId, nodeId: row.nodeId, objective: text, sessionMode: "new" } : { workspaceId: row.workspaceId, nodeId: row.nodeId, objective: text, sessionMode: "resume", sessionId })
-    }).then(function(response) {
-      return response.json();
-    }).then(function(data) {
-      if (data && data.ok === true) {
-        var summary = data.result && data.result.summary || "";
-        setSend({ phase: "done", tone: "ok", message: t("\u5B8C\u6210", "done") + (data.state ? " \xB7 " + data.state : ""), summary, code: "" });
-        setText("");
-      } else {
-        var err = data && data.error || {};
-        setSend({ phase: "done", tone: "err", message: (err.code || "error") + (err.message ? " \xB7 " + err.message : ""), summary: "", code: err.code || "" });
-      }
-    }).catch(function(error) {
-      setSend({ phase: "done", tone: "err", message: String(error && error.message || error), summary: "", code: "" });
-    });
-  }
-  return jsx4.jsxs("div", { className: "dwm-section", children: [
-    jsx4.jsx("h3", { className: "dwm-h3", children: t("\u8FDC\u7A0B\u5DE5\u4F5C\u533A", "Remote workspaces") }),
-    jsx4.jsx("p", { className: "dwm-note", children: t(
-      "\u8FD9\u4E9B\u5DE5\u4F5C\u533A\u5728\u522B\u7684\u673A\u5668\u4E0A\uFF1A\u6587\u4EF6\u3001shell\u3001\u6A21\u578B\u8C03\u7528\u90FD\u5728\u90A3\u53F0\u673A\u5668\u6267\u884C\uFF0C\u8FD9\u91CC\u53EA\u53D1\u4E00\u6761\u6D88\u606F\u5E76\u53D6\u56DE\u6700\u7EC8\u56DE\u590D\u3002\u65AD\u7F51\u6216\u5BF9\u7AEF\u79BB\u7EBF\u65F6\u72B6\u6001\u4E3A\u79BB\u7EBF\uFF0C\u53D1\u9001\u4F1A\u76F4\u63A5\u62A5\u9519\u3002",
-      "These workspaces live on other machines: files, shell and model calls run there. This page only sends a message and reads the final reply; when the peer is unreachable the status is offline and sending fails fast."
-    ) }),
-    jsx4.jsx("div", { className: "dwm-row", children: [
-      jsx4.jsx("label", { className: "dwm-label", children: t("\u76EE\u6807\u5DE5\u4F5C\u533A", "Workspace") }),
-      jsx4.jsx(SelectField, {
-        value: selected2,
-        onChange: function(next) {
-          setSelected(next);
-        },
-        options: options.map(function(row) {
-          return {
-            value: row.nodeId + "/" + row.workspaceId,
-            label: (row.label || row.workspaceId) + " \xB7 " + (row.nodeLabel || row.nodeId) + (row.path ? " \xB7 " + row.path : "") + (row.status === "online" ? "" : " (" + t("\u79BB\u7EBF", "offline") + ")")
-          };
-        })
-      })
-    ] }, "pick"),
-    jsx4.jsx("div", { className: "dwm-row", children: [
-      jsx4.jsx("label", { className: "dwm-label", children: t("\u4F1A\u8BDD", "Session") }),
-      jsx4.jsx(SelectField, {
-        value: sessionId,
-        onChange: function(next) {
-          setSessionId(next);
-        },
-        options: [{ value: "", label: t("\u65B0\u4F1A\u8BDD", "New session") }].concat(sessions.map(function(item) {
-          return { value: item.sessionId, label: (item.title || item.sessionId) + (item.busy ? " \xB7 " + t("\u8FD0\u884C\u4E2D", "running") : "") };
-        }))
-      })
-    ] }, "sess"),
-    sessionId === "" ? null : jsx4.jsxs("div", { className: "dwm-row", children: [
-      jsx4.jsx("label", { className: "dwm-label", children: t("\u4F1A\u8BDD\u5386\u53F2", "History") + (history.phase === "loading" ? " \xB7 " + t("\u8BFB\u53D6\u4E2D\u2026", "loading...") : "") }),
-      history.phase === "error" ? jsx4.jsx("p", { className: "dwm-note", children: history.error }) : jsx4.jsx("div", {
-        className: "dwm-mono",
-        style: { maxHeight: "240px", overflowY: "auto", fontSize: "12px", lineHeight: "18px", border: "1px solid var(--dsw-alias-border-l2)", borderRadius: "6px", padding: "8px" },
-        children: history.messages.length === 0 ? t("\uFF08\u8FD9\u4E2A\u4F1A\u8BDD\u8FD8\u6CA1\u6709\u6D88\u606F\uFF09", "(no messages yet)") : history.messages.map(function(item) {
-          return jsx4.jsxs("div", { style: { marginBottom: "6px" }, children: [
-            jsx4.jsx("span", { style: { opacity: 0.6 }, children: (item.role === "user" ? t("\u6211", "user") : item.role === "assistant" ? t("\u52A9\u624B", "assistant") : item.role) + " #" + item.seq + "  " }),
-            jsx4.jsx("span", { children: item.text })
-          ] }, item.seq);
-        })
-      })
-    ] }, "hist"),
-    jsx4.jsx("div", { className: "dwm-row", children: [
-      jsx4.jsx("label", { className: "dwm-label", children: t("\u6D88\u606F", "Message") }),
-      jsx4.jsx("textarea", {
-        className: "dwm-textarea",
-        rows: 3,
-        value: text,
-        placeholder: t("\u8981\u5728\u8FD9\u53F0\u673A\u5668\u7684\u8FD9\u4E2A\u5DE5\u4F5C\u533A\u91CC\u505A\u7684\u4E8B\u2026", "What should run in that workspace on that machine..."),
-        onChange: function(event) {
-          setText(event.target.value);
-        }
-      })
-    ] }, "msg"),
-    jsx4.jsx("div", { className: "dwm-actions", children: [
-      jsx4.jsx(Btn, { variant: "primary", disabled, onClick: submit, children: sending ? t("\u53D1\u9001\u4E2D\u2026", "Sending...") : t("\u53D1\u9001", "Send") }),
-      send.message ? jsx4.jsx("span", { className: "dwm-status", "data-tone": send.tone, children: send.message }) : null
-    ] }, "act"),
-    send.summary ? jsx4.jsx("pre", { className: "dwm-mono", style: { whiteSpace: "pre-wrap", margin: 0, fontSize: "12px" }, children: send.summary }, "sum") : null
-  ] });
-}
-function MeshSection(props) {
-  var st = React2.useState({ phase: "loading", data: null, error: "", status: 0, at: 0 });
-  var state = st[0], set3 = st[1];
-  var load = React2.useCallback(function() {
-    if (typeof fetch !== "function") {
-      set3({ phase: "error", data: null, error: "\u5F53\u524D\u9875\u9762\u6CA1\u6709 fetch", status: 0, at: Date.now() });
-      return;
-    }
-    fetch(STATE_PATH2, { method: "GET", credentials: "same-origin", headers: { accept: "application/json" } }).then(function(response) {
-      if (!response.ok) {
-        var error = new Error("HTTP " + response.status);
-        error.status = response.status;
-        throw error;
-      }
-      return response.json();
-    }).then(function(data2) {
-      set3({ phase: "ready", data: data2, error: "", status: 200, at: Date.now() });
-    }).catch(function(err) {
-      set3(function(previous) {
-        return { phase: "error", data: previous.data, error: String(err && err.message || err), status: err && err.status || 0, at: Date.now() };
+      if (cancelled || !data || data.ok !== true) return;
+      setAddress(function(prev) {
+        return prev.url !== "" ? prev : { url: data.url || "", source: data.source || "", candidates: data.candidates || [] };
       });
+    }).catch(function() {
     });
-  }, []);
-  React2.useEffect(function() {
-    load();
-    if (typeof document === "undefined") return;
-    var onVisible = function() {
-      if (!document.hidden) load();
-    };
-    document.addEventListener("visibilitychange", onVisible);
     return function() {
-      document.removeEventListener("visibilitychange", onVisible);
+      cancelled = true;
     };
-  }, [load]);
-  var fs = React2.useState({ dirty: {}, saving: false, message: "", tone: "warn" });
-  var form = fs[0], setForm = fs[1];
-  function setField(key, value2) {
-    setForm(function(previous) {
-      var dirty = Object.assign({}, previous.dirty);
-      dirty[key] = value2;
-      return Object.assign({}, previous, { dirty, message: "", tone: "warn" });
-    });
-  }
-  function saveConfig() {
-    var dirty = form.dirty;
-    var keys = Object.keys(dirty);
-    if (keys.length === 0) return;
-    var payload = {};
-    for (var i = 0; i < keys.length; i++) {
-      var key = keys[i];
-      var field = null;
-      for (var j = 0; j < CONFIG_FIELDS.length; j++) if (CONFIG_FIELDS[j].key === key) field = CONFIG_FIELDS[j];
-      var value2 = dirty[key];
-      if (field && field.kind === "number") value2 = Number(value2);
-      payload[key] = value2;
-    }
-    setForm(function(previous) {
-      return Object.assign({}, previous, { saving: true, message: "\u4FDD\u5B58\u4E2D\u2026", tone: "warn" });
-    });
-    fetch(CONFIG_PATH, {
+  }, []);
+  var preview = React3.useMemo(function() {
+    if (incoming.trim() === "") return null;
+    return decodeLinkPreview(incoming, selfOrigin);
+  }, [incoming, selfOrigin]);
+  var previewOk = preview !== null && !("error" in preview) ? preview : null;
+  var isSelfLink = previewOk !== null && previewOk.sameOrigin;
+  var postPath = previewOk !== null && previewOk.kind === "hub" ? HUB_ADOPT_PATH : previewOk === null && extractLinkToken(incoming).kind === "hub" ? HUB_ADOPT_PATH : PAIR_PATH;
+  function doImport() {
+    var token = incoming.trim();
+    if (token === "" || impBusy || isSelfLink) return;
+    setImpBusy(true);
+    setImpResult(null);
+    fetch(postPath, {
       method: "POST",
       credentials: "same-origin",
       headers: { "content-type": "application/json", accept: "application/json" },
-      body: JSON.stringify(payload)
+      body: JSON.stringify({ link: token })
     }).then(function(response) {
       return response.json().then(function(body) {
-        return { ok: response.ok, body };
+        return { status: response.status, body };
       });
     }).then(function(result) {
-      if (!result.ok || !result.body || result.body.ok !== true) {
-        setForm(function(previous) {
-          return Object.assign({}, previous, { saving: false, message: result.body && result.body.error || "\u4FDD\u5B58\u5931\u8D25", tone: "err" });
-        });
-        return;
-      }
-      var pending = result.body.pendingRestart || [];
-      setForm({
-        dirty: {},
-        saving: false,
-        message: pending.length === 0 ? "\u5DF2\u4FDD\u5B58\u5E76\u5B9E\u65F6\u751F\u6548" : "\u5DF2\u4FDD\u5B58\uFF1B\u91CD\u542F\u540E\u751F\u6548\uFF1A" + pending.join("\u3001"),
-        tone: "ok"
-      });
-      if (result.body.state) {
-        set3({ phase: "ready", data: result.body.state, error: "", status: 200, at: Date.now() });
+      var data = result.body || {};
+      if (data.ok === true) {
+        var msg = postPath === HUB_ADOPT_PATH ? t("\u5DF2\u52A0\u5165\u6C47\u70B9\uFF1A", "Joined hub: ") + String(data.hub && data.hub.url || "") : t("\u5DF2\u8FDE\u63A5\u673A\u5668\uFF1A", "Connected machine: ") + String(data.peer && data.peer.nodeId || "");
+        setImpResult({ ok: true, message: msg });
+        if (typeof onChanged === "function") onChanged();
+      } else {
+        setImpResult({ ok: false, message: String(data.error || "HTTP " + result.status) });
       }
     }).catch(function(err) {
-      setForm(function(previous) {
-        return Object.assign({}, previous, { saving: false, message: "\u4FDD\u5B58\u5931\u8D25\uFF1A" + String(err && err.message || err), tone: "err" });
-      });
+      setImpResult({ ok: false, message: errorMessage(err, "network error") });
+    }).finally(function() {
+      setImpBusy(false);
     });
   }
-  var data = state.data;
-  var header = jsx4.jsxs("header", { className: "dwm-head", children: [
-    jsx4.jsxs("div", { className: "dwm-headText", children: [
-      jsx4.jsx("h1", { className: "dwm-h2", children: t("\u5DE5\u4F5C\u533A\u7F51\u683C", "Workspace mesh") }, "h2"),
-      jsx4.jsx("p", { className: "dwm-intro", children: t(
-        "\u672C\u673A mesh \u8FD0\u884C\u65F6\u5FEB\u7167\uFF1A\u4F20\u8F93\u72B6\u6001\u3001\u8282\u70B9\u3001\u5DE5\u4F5C\u533A\u5206\u5E03\u4E0E\u8FD1\u671F\u4EFB\u52A1\u3002\u6570\u636E\u53EA\u8BFB\uFF1B\u6253\u5F00\u672C\u9875\u3001\u5207\u56DE\u672C\u9875\u6216\u70B9\u300C\u5237\u65B0\u300D\u65F6\u91CD\u65B0\u8BFB\u53D6\u3002",
-        "Local mesh snapshot: transport, peers, workspace placement and recent tasks. Read-only; re-read when the page opens, when the tab regains focus, or on Refresh."
-      ) }, "intro")
-    ] }, "text"),
-    jsx4.jsx("div", { className: "dwm-actions", children: jsx4.jsx(Btn, { onClick: load, children: t("\u5237\u65B0", "Refresh") }, "refresh") }, "actions")
-  ] }, "head");
-  if (!data && state.phase === "loading") {
-    return jsx4.jsxs("div", { className: "dwm-page", children: [header, jsx4.jsx("div", { className: "dwm-body", children: jsx4.jsx("p", { className: "dwm-note", children: "\u6B63\u5728\u8BFB\u53D6 mesh \u72B6\u6001\u2026" }) }, "body")] });
+  function makeLink() {
+    setOut({ phase: "loading", link: "", message: t("\u6B63\u5728\u751F\u6210\u8FDE\u63A5\u540D\u7247\u2026", "Generating card\u2026"), tone: "" });
+    setCopied(false);
+    var params = [];
+    if (name.trim() !== "") params.push("nodeId=" + encodeURIComponent(name.trim()));
+    if (address.url.trim() !== "") params.push("url=" + encodeURIComponent(address.url.trim()));
+    var query = params.length === 0 ? "" : "?" + params.join("&");
+    fetch(PAIR_LINK_PATH + query, { credentials: "same-origin", headers: { accept: "application/json" } }).then(function(response) {
+      return response.json();
+    }).then(function(data) {
+      if (!data || data.ok !== true) throw new Error(String(data && data.error || t("\u751F\u6210\u5931\u8D25", "Generation failed")));
+      setOut({ phase: "ready", link: data.link, message: t("\u8FDE\u63A5\u540D\u7247\u5DF2\u751F\u6210\uFF0C\u70B9\u51FB\u300C\u590D\u5236\u94FE\u63A5\u300D\u53D1\u7ED9\u5BF9\u65B9\u673A\u5668\u3002", 'Card generated. Click "Copy link" to send it to the other machine.'), tone: "ok" });
+    }).catch(function(err) {
+      setOut({ phase: "error", link: "", message: errorMessage(err, t("\u751F\u6210\u5931\u8D25", "Generation failed")), tone: "err" });
+    });
   }
-  if (!data && state.phase === "error") {
-    var reason = state.status === 401 || state.status === 403 ? t("\u4F1A\u8BDD\u672A\u8BA4\u8BC1\uFF1A\u8BF7\u91CD\u65B0\u767B\u5F55\u540E\u518D\u6253\u5F00\u672C\u9875\u3002", "Session not authenticated: sign in again and reopen this page.") : state.status === 404 ? t("\u5BBF\u4E3B\u672A\u63D0\u4F9B /api/mesh/state\uFF08\u63D2\u4EF6\u4E3B\u673A\u4FA7\u672A\u6302\u8F7D connection.fetch\uFF09\u3002", "Host does not serve /api/mesh/state (connection.fetch is not mounted).") : state.error;
-    return jsx4.jsxs("div", { className: "dwm-page", children: [header, jsx4.jsx("div", { className: "dwm-body", children: [
-      jsx4.jsx("p", { className: "dwm-note", "data-tone": "warn", children: reason }, "err"),
-      jsx4.jsx("div", { className: "dwm-actions", children: [jsx4.jsx(Btn, { onClick: load, children: t("\u91CD\u8BD5", "Retry") }, "retry")] }, "errActions")
-    ] }, "body")] });
+  function doCopyLink() {
+    copyText2(out.link).then(function(ok) {
+      if (ok) {
+        setCopied(true);
+        setOut(function(prev) {
+          return Object.assign({}, prev, { message: t("\u5DF2\u590D\u5236\u5230\u526A\u8D34\u677F\u3002", "Copied to clipboard."), tone: "ok" });
+        });
+      } else {
+        setCopied(false);
+        setOut(function(prev) {
+          return Object.assign({}, prev, { message: t("\u81EA\u52A8\u590D\u5236\u672A\u5B8C\u6210\uFF0C\u8BF7\u9009\u4E2D\u94FE\u63A5\u6587\u672C\u540E\u624B\u52A8\u590D\u5236\u3002", "Automatic copy did not complete; select the link text and copy it manually."), tone: "warn" });
+        });
+      }
+    });
   }
-  var peers = data && data.peers || [];
-  var tasks = data && data.tasks || [];
-  var counts = data && data.counts || { total: 0, queued: 0, dispatched: 0, running: 0, done: 0, failed: 0, expired: 0 };
-  var transport = data && data.transport || { configured: false, mode: "", kind: "", reason: "" };
-  var assignment = data && data.assignment || { configured: false, file: "", nodes: 0, assignments: 0 };
-  var notes = data && data.notes || [];
-  var now2 = data && data.generatedAt || Date.now();
-  var online = 0;
-  for (var p = 0; p < peers.length; p++) if (peers[p].status === "online") online += 1;
-  var workspaces = workspaceRows(peers).length;
-  var active = counts.queued + counts.dispatched + counts.running;
-  var transportValue = transport.configured ? String(transport.kind || "\u5DF2\u914D\u7F6E") : t("\u672A\u914D\u7F6E", "none");
-  var transportHint = transport.configured ? "mode: " + transport.mode : t("\u6CA1\u6709\u53EF\u7528\u4F20\u8F93", "no transport");
-  var blocks = [];
-  blocks.push(jsx4.jsxs("div", { className: "dwm-grid", children: [
-    jsx4.jsx(Stat, { label: t("\u4F20\u8F93", "Transport"), value: transportValue, hint: transportHint }, "s1"),
-    jsx4.jsx(Stat, { label: t("\u8282\u70B9", "Peers"), value: online + " / " + peers.length, hint: t("\u5728\u7EBF / \u5DF2\u77E5", "online / known") }, "s2"),
-    jsx4.jsx(Stat, { label: t("\u5DE5\u4F5C\u533A", "Workspaces"), value: String(workspaces), hint: assignment.configured ? "assignment.yml " + assignment.assignments + " \u6761\u8DEF\u7531" : t("\u672A\u914D\u7F6E assignment.yml", "no assignment.yml") }, "s3"),
-    jsx4.jsx(Stat, { label: t("\u4EFB\u52A1", "Tasks"), value: active + " / " + counts.total, hint: t("\u6D3B\u8DC3 / \u7D2F\u8BA1", "active / total") }, "s4")
-  ] }, "stats"));
-  blocks.push(jsx4.jsx(PairingPanel, { onPaired: load }, "pair"));
-  blocks.push(jsx4.jsx(DomainPanel, { onPaired: load }, "domain"));
-  blocks.push(jsx4.jsx(MeshTopology, {
-    peers,
-    tasks,
-    t,
-    selfLabel: (data && data.config && data.config.leaseOwner ? String(data.config.leaseOwner) + " \xB7 " : "") + t("\u672C\u673A", "this node")
-  }, "topology"));
-  var configValues = data && data.config || {};
-  var configRows = CONFIG_FIELDS.map(function(field) {
-    var current = form.dirty[field.key] !== void 0 ? form.dirty[field.key] : configValues[field.key] === void 0 ? "" : String(configValues[field.key]);
-    var control;
-    if (field.kind === "select") {
-      control = jsx4.jsx(SelectField, {
-        value: current,
-        onChange: function(next) {
-          setField(field.key, next);
-        },
-        options: field.options.map(function(option) {
-          return { value: option, label: option };
-        })
-      });
-    } else {
-      control = jsx4.jsx(TextInput, {
-        type: field.kind === "number" ? "number" : "text",
-        value: current,
-        onChange: function(event) {
-          setField(field.key, event.target.value);
-        }
-      });
+  var footer;
+  if (tab === "import") {
+    footer = /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dwm-actions", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Btn, { onClick: onClose, children: t("\u53D6\u6D88", "Cancel") }),
+      impResult !== null && impResult.ok ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Btn, { onClick: () => {
+          setIncoming("");
+          setImpResult(null);
+        }, children: t("\u7EE7\u7EED\u6DFB\u52A0", "Add another") }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Btn, { variant: "primary", onClick: onClose, children: t("\u5B8C\u6210", "Done") })
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Btn, { variant: "primary", disabled: impBusy || incoming.trim() === "" || isSelfLink, onClick: doImport, children: impBusy ? t("\u8FDE\u63A5\u4E2D\u2026", "Connecting\u2026") : t("\u6D4B\u8BD5\u5E76\u8FDE\u63A5", "Test and connect") })
+    ] });
+  } else {
+    footer = /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Btn, { onClick: onClose, children: t("\u5173\u95ED", "Close") });
+  }
+  return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+    import_dsh_client_ui_primitives2.Modal,
+    {
+      open,
+      onClose,
+      closeLabel: t("\u5173\u95ED", "Close"),
+      title: t("\u6DFB\u52A0\u673A\u5668", "Add machine"),
+      description: t("\u8FDE\u63A5\u5176\u4ED6\u8FD0\u884C DSH \u7684\u673A\u5668\uFF0C\u5C06\u5BF9\u5E94\u5DE5\u4F5C\u533A\u6DFB\u52A0\u81F3\u4FA7\u680F\u3002", "Connect another machine running DSH and add its workspaces to the sidebar."),
+      className: "dwm-pairModal",
+      footer,
+      children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dwm-stack", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+          import_dsh_client_ui_primitives2.SegmentedControl,
+          {
+            id: "mesh-pair-mode",
+            value: tab,
+            options: [
+              { value: "import", label: t("\u5BFC\u5165\u8FDE\u63A5\u540D\u7247", "Import card") },
+              { value: "share", label: t("\u751F\u6210\u8FDE\u63A5\u540D\u7247", "Share my card") }
+            ],
+            onChange: setTab,
+            label: t("\u914D\u5BF9\u65B9\u5F0F", "Pairing mode")
+          }
+        ),
+        tab === "import" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dwm-stack", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dwm-field", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("label", { className: "dwm-label", htmlFor: "mesh-pair-token", children: t("\u8FDE\u63A5\u540D\u7247", "Connection card") }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              "textarea",
+              {
+                id: "mesh-pair-token",
+                className: "dwm-textarea",
+                rows: 3,
+                value: incoming,
+                placeholder: t("\u7C98\u8D34\u5BF9\u65B9\u53D1\u6765\u7684\u8FDE\u63A5\u540D\u7247", "Paste the card link sent by the other machine"),
+                onChange: function(e) {
+                  setIncoming(e.target.value);
+                  setImpResult(null);
+                  setCopiedIn(false);
+                }
+              }
+            ),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dwm-hint", children: t("\u4F7F\u7528\u5BF9\u65B9\u5728\u300C\u6DFB\u52A0\u673A\u5668 \u2192 \u751F\u6210\u8FDE\u63A5\u540D\u7247\u300D\u4E2D\u590D\u5236\u7684\u540D\u7247\u3002", "Use the card copied from Add machine \u2192 Share my card on the other machine.") })
+          ] }),
+          previewOk !== null ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dwm-previewBox", "data-pair-preview": "", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dwm-methodTitle", children: previewOk.kind === "hub" ? t("\u6C47\u70B9\u52A0\u5165\u76EE\u6807", "Hub to join") : t("\u8FDE\u63A5\u76EE\u6807", "Connection target") }),
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_dsh_client_ui_primitives2.Tag, { tone: "neutral", children: t("\u9884\u89C8", "Preview") })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { style: { fontSize: 14, fontWeight: 500, marginBottom: 2 }, children: previewOk.nodeId || previewOk.url }),
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("code", { className: "dwm-mono", style: { color: "var(--dsw-alias-label-secondary)" }, children: previewOk.url })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("ul", { className: "dwm-permList", children: (previewOk.kind === "hub" ? [t("\u901A\u8FC7\u6C47\u70B9\u53D1\u73B0\u5176\u4ED6\u5728\u7EBF\u673A\u5668\u5E76\u81EA\u52A8\u767B\u8BB0\u5730\u5740", "Discover online machines through the hub directory"), t("\u5728\u6CA1\u6709\u516C\u7F51\u5165\u7AD9\u7AEF\u53E3\u65F6\u7ECF\u6C47\u70B9\u4E2D\u7EE7\u8BF7\u6C42", "Relay requests through the hub when inbound ports are unavailable")] : [t("\u5728\u4FA7\u680F\u300C\u8FDC\u7A0B\u5DE5\u4F5C\u533A\u300D\u4E2D\u76F4\u63A5\u6253\u5F00\u5BF9\u5E94\u5DE5\u4F5C\u533A\u5E76\u53D1\u8D77\u4F1A\u8BDD", "Open its workspaces under Remote workspaces and start sessions"), t("\u673A\u5668\u72B6\u6001\u4E0E\u8FDE\u63A5\u914D\u7F6E\u4FDD\u5B58\u5230\u672C\u673A mesh \u8986\u76D6\u6587\u4EF6\u5E76\u7ACB\u5373\u751F\u6548", "Connection settings are saved to the local mesh override file and applied immediately")]).map(function(text, i) {
+              return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("li", { className: "dwm-permItem", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dwm-permIcon", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_dsh_client_ui_primitives2.IconCheckCircleOutlineRegular, { size: 12 }) }),
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { children: text })
+              ] }, i);
+            }) })
+          ] }) : null,
+          previewOk !== null && previewOk.isHttp && !isSelfLink ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dwm-caution", role: "status", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dwm-cautionIcon", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_dsh_client_ui_primitives2.IconWarningOutlineRegular, { size: 16 }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dwm-cautionBody", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dwm-cautionTitle", children: t("HTTP \u5730\u5740\u9002\u7528\u8303\u56F4", "HTTP address scope") }),
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dwm-cautionText", children: t("\u5F53\u524D\u5730\u5740\u4F7F\u7528 HTTP \u534F\u8BAE\uFF0C\u9002\u7528\u4E8E\u540C\u4E00\u5C40\u57DF\u7F51\u5185\u7684\u673A\u5668\u4E92\u8054\u3002\u8DE8\u516C\u7F51\u8FDE\u63A5\u65F6\uFF0C\u5EFA\u8BAE\u4F7F\u7528\u5BF9\u65B9\u673A\u5668\u7684 HTTPS \u57DF\u540D\u5730\u5740\u3002", "This address uses HTTP, suited to machines on the same LAN. For connections across public networks, prefer the peer machine's HTTPS domain.") })
+            ] })
+          ] }) : null,
+          isSelfLink ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dwm-caution", role: "status", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dwm-cautionIcon", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_dsh_client_ui_primitives2.IconWarningOutlineRegular, { size: 16 }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dwm-cautionBody", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dwm-cautionTitle", children: t("\u540D\u7247\u6307\u5411\u5F53\u524D\u672C\u673A\u5730\u5740", "Card points to this machine") }),
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dwm-cautionText", children: t("\u672C\u673A\u540D\u7247\u7684\u63A5\u6536\u65B9\u662F\u53E6\u4E00\u53F0\u673A\u5668\u3002\u590D\u5236\u540E\u53D1\u9001\u7ED9\u5BF9\u65B9\u673A\u5668\uFF0C\u5728\u5BF9\u65B9\u7684\u300C\u8DE8\u673A\u4E92\u8054 \u2192 \u6DFB\u52A0\u673A\u5668\u300D\u4E2D\u7C98\u8D34\u5BFC\u5165\u3002", "A card from this machine is meant for another machine. Copy and send it over, then import it under Add machine on that machine.") }),
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Btn, { variant: "outline", icon: copiedIn ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_dsh_client_ui_primitives2.IconCheckOutlineRegular, { size: 14 }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_dsh_client_ui_primitives2.IconCopyOutlineRegular, { size: 14 }), onClick: function() {
+                copyText2(incoming.trim()).then(function(ok) {
+                  setCopiedIn(ok);
+                });
+              }, children: copiedIn ? t("\u5DF2\u590D\u5236", "Copied") : t("\u590D\u5236\u540D\u7247", "Copy card") }) })
+            ] })
+          ] }) : null,
+          impResult !== null ? impResult.ok ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dwm-status", "data-tone": "ok", role: "status", children: impResult.message }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dwm-errorBox", role: "alert", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "dwm-errorHead", children: t("\u8FDE\u63A5\u672A\u5B8C\u6210", "Connection failed") }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "dwm-errorDetail", children: impResult.message })
+          ] }) : null
+        ] }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dwm-stack", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dwm-field", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("label", { className: "dwm-label", htmlFor: "mesh-share-url", children: t("\u5BF9\u7AEF\u8BBF\u95EE\u5730\u5740", "Address others use") }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(TextInput, { id: "mesh-share-url", value: address.url, placeholder: "https://\u2026", onChange: function(e) {
+              setAddress(Object.assign({}, address, { url: e.target.value, source: "custom" }));
+            } }),
+            address.source !== "" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dwm-hint", children: t("\u5730\u5740\u6765\u6E90\uFF1A", "Address source: ") + addressSourceText(address.source, t) }) : null,
+            address.candidates.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dwm-field", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dwm-hint", children: t("\u53EF\u9009\u5730\u5740\uFF08\u70B9\u51FB\u586B\u5165\uFF09\uFF1A", "Available addresses (click to use):") }),
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "dwm-candRow", children: address.candidates.map(function(item, idx) {
+                return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Btn, { variant: address.url === item.url ? "primary" : "outline", onClick: function() {
+                  setAddress(Object.assign({}, address, { url: item.url, source: item.source || "candidate" }));
+                }, children: item.url }, String(item.url) + idx);
+              }) })
+            ] }) : null
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dwm-field", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("label", { className: "dwm-label", htmlFor: "mesh-share-name", children: t("\u672C\u673A\u663E\u793A\u540D\u79F0", "Name shown to peers") }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(TextInput, { value: name, placeholder: t("\u9ED8\u8BA4\u4F7F\u7528\u4E3B\u673A\u540D", "Defaults to hostname"), onChange: function(e) {
+              setName(e.target.value);
+            } })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Btn, { variant: "primary", disabled: out.phase === "loading", onClick: makeLink, children: out.phase === "loading" ? t("\u751F\u6210\u4E2D\u2026", "Generating\u2026") : t("\u751F\u6210\u8FDE\u63A5\u540D\u7247", "Generate card") }) }),
+          out.link !== "" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dwm-field", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dwm-label", children: t("\u672C\u673A\u8FDE\u63A5\u540D\u7247", "This machine's card") }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dwm-linkRow", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("input", { className: "dwm-linkInput", readOnly: true, value: out.link, "aria-label": t("\u672C\u673A\u8FDE\u63A5\u540D\u7247", "Card link"), onFocus: function(e) {
+                e.target.select();
+              } }),
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Btn, { variant: "outline", icon: copied ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_dsh_client_ui_primitives2.IconCheckOutlineRegular, { size: 14 }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_dsh_client_ui_primitives2.IconCopyOutlineRegular, { size: 14 }), onClick: doCopyLink, "data-copy-link": "", children: copied ? t("\u5DF2\u590D\u5236", "Copied") : t("\u590D\u5236\u94FE\u63A5", "Copy link") })
+            ] })
+          ] }) : null,
+          out.message !== "" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dwm-hint", "data-tone": out.tone, role: out.tone === "err" ? "alert" : "status", children: out.message }) : null,
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dwm-hint", children: t("\u63A5\u6536\u65B9\u64CD\u4F5C\u8DEF\u5F84\uFF1A\u300C\u8BBE\u7F6E \u2192 \u8DE8\u673A\u4E92\u8054 \u2192 \u6DFB\u52A0\u673A\u5668 \u2192 \u5BFC\u5165\u8FDE\u63A5\u540D\u7247\u300D\uFF0C\u7C98\u8D34\u540E\u70B9\u51FB\u300C\u6D4B\u8BD5\u5E76\u8FDE\u63A5\u300D\u3002\u53CC\u5411\u4E92\u8C03\u65F6\uFF0C\u4E24\u8FB9\u5404\u5BFC\u5165\u4E00\u6B21\u5BF9\u65B9\u7684\u540D\u7247\u5373\u53EF\uFF0C\u5BFC\u5165\u540E\u7ACB\u5373\u751F\u6548\u3002", 'On the receiving machine: Settings \u2192 Cross-machine mesh \u2192 Add machine \u2192 Import card, then click "Test and connect". For calls in both directions, exchange cards once; imports apply immediately.') })
+        ] })
+      ] })
     }
-    return jsx4.jsxs("label", { className: "dwm-field", children: [
-      jsx4.jsx("span", { className: "dwm-label", children: field.label }),
-      control,
-      jsx4.jsx("span", { className: "dwm-hint", children: field.hint })
-    ] }, field.key);
-  });
-  blocks.push(jsx4.jsxs("div", { className: "dwm-section", children: [
-    jsx4.jsx("h3", { className: "dwm-h3", children: t("\u63D2\u4EF6\u914D\u7F6E", "Plugin configuration") }),
-    jsx4.jsx("p", { className: "dwm-note", children: t(
-      "\u5199\u5165 " + (data && data.configFile || "mesh-config.json") + "\uFF0C\u8986\u76D6 profile patch \u7684\u9ED8\u8BA4\u503C\uFF1B\u79DF\u7EA6\u4E0E assignment \u7ACB\u5373\u751F\u6548\uFF0C\u4F20\u8F93\u4E0E peers \u9700\u91CD\u542F\u3002",
-      "Saved to " + (data && data.configFile || "mesh-config.json") + ", overriding the profile patch defaults. Lease fields and the assignment table apply immediately; transport and peer URL need a restart."
-    ) }),
-    jsx4.jsx("div", { className: "dwm-fields", children: configRows }),
-    jsx4.jsxs("div", { className: "dwm-actions", children: [
-      jsx4.jsx(Btn, {
-        variant: "primary",
-        disabled: Object.keys(form.dirty).length === 0 || form.saving,
-        onClick: saveConfig,
-        children: t("\u4FDD\u5B58\u914D\u7F6E", "Save")
-      }),
-      form.message ? jsx4.jsx("span", { className: "dwm-status", "data-tone": form.tone, children: form.message }) : null
-    ] }, "actions")
-  ] }, "config"));
-  if (transport.reason) blocks.push(jsx4.jsx("p", { className: "dwm-note", "data-tone": "warn", children: transport.reason }, "reason"));
-  for (var n = 0; n < notes.length; n++) blocks.push(jsx4.jsx("p", { className: "dwm-note", children: notes[n] }, "note" + n));
-  blocks.push(jsx4.jsx("h3", { className: "dwm-h3", children: t("\u8282\u70B9", "Peers") }, "peerTitle"));
-  if (peers.length === 0) {
-    blocks.push(jsx4.jsx("p", { className: "dwm-empty", children: t(
-      "\u6CA1\u6709\u5DF2\u77E5\u8282\u70B9\uFF1A\u914D\u7F6E assignment.yml \u6216\u542F\u7528\u4F20\u8F93\u540E\u8FD9\u91CC\u4F1A\u51FA\u73B0\u8282\u70B9\u3002",
-      "No peers known yet: configure assignment.yml or enable a transport."
-    ) }, "peerEmpty"));
-  } else {
-    var peerRows = peers.map(function(peer) {
-      return jsx4.jsxs("tr", { children: [
-        jsx4.jsxs("td", { children: [
-          jsx4.jsx("span", { children: peer.label || peer.nodeId }),
-          jsx4.jsx("span", { className: "dwm-mono", style: { marginLeft: "6px", opacity: 0.7 }, children: peer.nodeId })
-        ] }, "n"),
-        jsx4.jsx("td", { children: jsx4.jsx(Badge, { tone: peerTone(peer.status), children: peer.status === "online" ? t("\u5728\u7EBF", "online") : peer.status === "offline" ? t("\u79BB\u7EBF", "offline") : t("\u672A\u77E5", "unknown") }) }, "s"),
-        jsx4.jsx("td", { children: sourceText(peer.source) }, "src"),
-        jsx4.jsx("td", { children: (peer.workspaces && peer.workspaces.length ? peer.workspaces.length : (peer.assignedWorkspaceIds || []).length) + "" }, "w"),
-        jsx4.jsx("td", { className: "dwm-mono", children: peer.lastSeenAt ? fmtAgo(peer.lastSeenAt, now2) : "\u2014" }, "t")
-      ] }, peer.nodeId);
-    });
-    blocks.push(jsx4.jsx("table", { className: "dwm-table", children: [
-      jsx4.jsx("thead", { children: jsx4.jsxs("tr", { children: [
-        jsx4.jsx("th", { children: t("\u8282\u70B9", "Peer") }, "1"),
-        jsx4.jsx("th", { children: t("\u72B6\u6001", "Status") }, "2"),
-        jsx4.jsx("th", { children: t("\u6765\u6E90", "Source") }, "3"),
-        jsx4.jsx("th", { children: t("\u5DE5\u4F5C\u533A", "Workspaces") }, "4"),
-        jsx4.jsx("th", { children: t("\u6700\u8FD1\u5FC3\u8DF3", "Last seen") }, "5")
-      ] }) }),
-      jsx4.jsx("tbody", { children: peerRows })
-    ] }, "peerTable"));
-  }
-  blocks.push(jsx4.jsx("h3", { className: "dwm-h3", children: t("\u5DE5\u4F5C\u533A\u5206\u5E03", "Workspace placement") }, "wsTitle"));
-  var ws = workspaceRows(peers);
-  if (ws.length === 0) {
-    blocks.push(jsx4.jsx("p", { className: "dwm-empty", children: t(
-      "\u6CA1\u6709\u627F\u8F7D\u5DE5\u4F5C\u533A\u7684\u8282\u70B9\u3002",
-      "No node carries a workspace yet."
-    ) }, "wsEmpty"));
-  } else {
-    blocks.push(jsx4.jsx("table", { className: "dwm-table", children: [
-      jsx4.jsx("thead", { children: jsx4.jsxs("tr", { children: [
-        jsx4.jsx("th", { children: t("\u5DE5\u4F5C\u533A", "Workspace") }, "1"),
-        jsx4.jsx("th", { children: t("\u6240\u5728\u670D\u52A1\u5668", "Server") }, "2"),
-        jsx4.jsx("th", { children: t("\u72B6\u6001", "Status") }, "3"),
-        jsx4.jsx("th", { children: t("\u8FDC\u7AEF\u76EE\u5F55", "Remote path") }, "4"),
-        jsx4.jsx("th", { children: t("\u6765\u6E90", "Source") }, "5")
-      ] }) }),
-      jsx4.jsx("tbody", { children: ws.map(function(row, index2) {
-        return jsx4.jsxs("tr", { children: [
-          jsx4.jsxs("td", { children: [
-            jsx4.jsx("span", { children: row.label || row.workspaceId }),
-            row.label ? jsx4.jsx("span", { className: "dwm-mono", style: { marginLeft: "6px", opacity: 0.7 }, children: row.workspaceId }) : null
-          ] }, "w"),
-          jsx4.jsxs("td", { children: [
-            jsx4.jsx("span", { children: row.nodeLabel || row.nodeId }),
-            jsx4.jsx("span", { className: "dwm-mono", style: { marginLeft: "6px", opacity: 0.7 }, children: row.nodeId }),
-            row.endpoint ? jsx4.jsx("div", { className: "dwm-mono", style: { opacity: 0.55, fontSize: "11px" }, children: row.endpoint }) : null
-          ] }, "n"),
-          jsx4.jsx("td", { children: jsx4.jsx(Badge, { tone: peerTone(row.status), children: row.status === "online" ? t("\u5728\u7EBF", "online") : row.status === "offline" ? t("\u79BB\u7EBF", "offline") : t("\u672A\u77E5", "unknown") }) }, "s"),
-          jsx4.jsx("td", { className: "dwm-mono", children: row.path || "\u2014" }, "p"),
-          jsx4.jsx("td", { children: sourceText(row.source) }, "src")
-        ] }, row.nodeId + "/" + row.workspaceId + "/" + index2);
-      }) })
-    ] }, "wsTable"));
-  }
-  blocks.push(jsx4.jsx(RemoteWorkspacePanel, { rows: ws }, "remoteWs"));
-  blocks.push(jsx4.jsx("h3", { className: "dwm-h3", children: t("\u8FD1\u671F\u4EFB\u52A1", "Recent tasks") }, "taskTitle"));
-  if (tasks.length === 0) {
-    blocks.push(jsx4.jsx("p", { className: "dwm-empty", children: t(
-      "\u8FD8\u6CA1\u6709\u901A\u8FC7 mesh \u6D3E\u53D1\u7684\u4EFB\u52A1\u3002Agent \u8C03\u7528 mesh_dispatch \u540E\u8FD9\u91CC\u4F1A\u51FA\u73B0\u8BB0\u5F55\u3002",
-      "No mesh-dispatched tasks yet. They appear here after an agent calls mesh_dispatch."
-    ) }, "taskEmpty"));
-  } else {
-    blocks.push(jsx4.jsx("table", { className: "dwm-table", children: [
-      jsx4.jsx("thead", { children: jsx4.jsxs("tr", { children: [
-        jsx4.jsx("th", { children: t("\u4EFB\u52A1", "Task") }, "1"),
-        jsx4.jsx("th", { children: t("\u72B6\u6001", "State") }, "2"),
-        jsx4.jsx("th", { children: t("\u76EE\u6807", "Target") }, "3"),
-        jsx4.jsx("th", { children: t("\u6700\u8FD1\u66F4\u65B0", "Updated") }, "4")
-      ] }) }),
-      jsx4.jsx("tbody", { children: tasks.map(function(task) {
-        return jsx4.jsxs("tr", { children: [
-          jsx4.jsxs("td", { children: [
-            jsx4.jsx("div", { children: task.objective || task.taskId }),
-            jsx4.jsx("div", { className: "dwm-mono", style: { opacity: 0.7 }, children: task.taskId })
-          ] }, "t"),
-          jsx4.jsx("td", { children: jsx4.jsx(Badge, { tone: taskTone(task.state), children: stateText(task.state) }) }, "s"),
-          jsx4.jsx("td", { className: "dwm-mono", children: task.nodeId + " / " + task.workspaceId }, "g"),
-          jsx4.jsx("td", { className: "dwm-mono", children: fmtAgo(task.updatedAt, now2) }, "u")
-        ] }, task.taskId);
-      }) })
-    ] }, "taskTable"));
-  }
-  blocks.push(jsx4.jsxs("div", { className: "dwm-footer", children: [
-    jsx4.jsx("span", { children: t("\u66F4\u65B0\u4E8E ", "updated ") + (state.at ? fmtClock(state.at) : "\u2014") }, "time"),
-    jsx4.jsx(Btn, { onClick: load, children: t("\u7ACB\u5373\u5237\u65B0", "Refresh") }, "refresh"),
-    jsx4.jsx("span", { children: t("\u5FEB\u7167\u53EA\u8BFB\uFF1B\u914D\u7F6E\u66F4\u6539\u5199\u5165 mesh-config.json", "Snapshot is read-only; config changes go to mesh-config.json") }, "hint"),
-    state.phase === "error" ? jsx4.jsx("span", { "data-tone": "warn", children: t("\u4E0A\u6B21\u5237\u65B0\u5931\u8D25\uFF1A", "last refresh failed: ") + state.error }) : null
-  ] }, "footer"));
-  return jsx4.jsxs("div", { className: "dwm-page", children: [header, jsx4.jsx("div", { className: "dwm-body", children: blocks }, "body")] });
+  );
 }
-function DomainPanel(props) {
-  var outState = React2.useState({ phase: "idle", link: "", message: "", tone: "" });
-  var out = outState[0];
-  var setOut = outState[1];
-  var inState = React2.useState("");
-  var incoming = inState[0];
-  var setIncoming = inState[1];
-  var joinState = React2.useState({ phase: "idle", message: "", tone: "" });
-  var joined = joinState[0];
-  var setJoined = joinState[1];
-  var dirState = React2.useState([]);
-  var directory = dirState[0];
-  var setDirectory = dirState[1];
-  var loadStats = React2.useCallback(function() {
+function DomainPanel({ onPaired }) {
+  var t = useT();
+  var outState = React3.useState({ phase: "idle", link: "", message: "", tone: "" });
+  var out = outState[0], setOut = outState[1];
+  var copiedState = React3.useState(false);
+  var copied = copiedState[0], setCopied = copiedState[1];
+  var inState = React3.useState("");
+  var incoming = inState[0], setIncoming = inState[1];
+  var joinState = React3.useState({ phase: "idle", message: "", tone: "" });
+  var joined = joinState[0], setJoined = joinState[1];
+  var dirState = React3.useState([]);
+  var directory = dirState[0], setDirectory = dirState[1];
+  var confirmIdState = React3.useState("");
+  var confirmId = confirmIdState[0], setConfirmId = confirmIdState[1];
+  var loadStats = React3.useCallback(function() {
     fetch(HUB_STATS_PATH, { credentials: "same-origin", headers: { accept: "application/json" } }).then(function(response) {
       return response.status === 200 ? response.json() : null;
     }).then(function(data) {
@@ -11102,7 +11006,7 @@ function DomainPanel(props) {
     }).catch(function() {
     });
   }, []);
-  React2.useEffect(function() {
+  React3.useEffect(function() {
     loadStats();
     var timer2 = setInterval(loadStats, 15e3);
     return function() {
@@ -11118,31 +11022,30 @@ function DomainPanel(props) {
     }).then(function(response) {
       return response.json();
     }).then(function(data) {
-      if (!data || data.ok !== true) throw new Error(String(data && data.error || "remove failed"));
+      if (!data || data.ok !== true) throw new Error(String(data && data.error || t("\u79FB\u9664\u5931\u8D25", "Remove failed")));
+      setConfirmId("");
+      setJoined({ phase: "ready", message: t("\u5DF2\u79FB\u9664\u8282\u70B9\uFF1A", "Removed node: ") + nodeId, tone: "ok" });
       loadStats();
     }).catch(function(error) {
-      setJoined({ phase: "error", message: String(error && error.message || error), tone: "err" });
+      setJoined({ phase: "error", message: errorMessage(error, t("\u79FB\u9664\u5931\u8D25", "Remove failed")), tone: "err" });
     });
   }
   function makeLink() {
-    setOut({ phase: "loading", link: "", message: t("\u751F\u6210\u4E2D\u2026", "Generating\u2026"), tone: "warn" });
+    setOut({ phase: "loading", link: "", message: t("\u751F\u6210\u4E2D\u2026", "Generating\u2026"), tone: "" });
     fetch(HUB_LINK_PATH, { credentials: "same-origin", headers: { accept: "application/json" } }).then(function(response) {
       return response.json();
     }).then(function(data) {
       if (!data || data.ok !== true) throw new Error(String(data && data.error || "hub link failed"));
-      setOut({ phase: "ready", link: data.link, message: t("\u5DF2\u751F\u6210\uFF0C\u53D1\u7ED9\u8981\u52A0\u5165\u7684\u673A\u5668", "Generated - send it to the machine joining"), tone: "ok" });
-      if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(data.link).catch(function() {
-        });
-      }
-    }).catch(function(error) {
-      setOut({ phase: "error", link: "", message: String(error && error.message || error), tone: "err" });
+      setOut({ phase: "ready", link: data.link, message: t("\u6C47\u70B9\u52A0\u5165\u94FE\u63A5\u5DF2\u751F\u6210\uFF0C\u70B9\u51FB\u300C\u590D\u5236\u94FE\u63A5\u300D\u53D1\u7ED9\u8981\u4ECE\u673A\u52A0\u5165\u7684\u673A\u5668\u3002", 'Hub join link generated. Click "Copy link" to send it to the joining machine.'), tone: "ok" });
+      setCopied(false);
+    }).catch(function(err) {
+      setOut({ phase: "error", link: "", message: errorMessage(err, "hub link failed"), tone: "err" });
     });
   }
   function adoptLink() {
     var token = incoming.trim();
     if (token === "") return;
-    setJoined({ phase: "loading", message: t("\u52A0\u5165\u4E2D\u2026", "Joining\u2026"), tone: "warn" });
+    setJoined({ phase: "loading", message: t("\u6B63\u5728\u52A0\u5165\u6C47\u70B9\u2026", "Joining hub\u2026"), tone: "" });
     fetch(HUB_ADOPT_PATH, {
       method: "POST",
       credentials: "same-origin",
@@ -11152,295 +11055,711 @@ function DomainPanel(props) {
       return response.json();
     }).then(function(data) {
       if (!data || data.ok !== true) throw new Error(String(data && data.error || "hub join failed"));
-      setJoined({ phase: "ready", message: t("\u5DF2\u52A0\u5165 " + data.hub.url + "\uFF0C\u6B63\u5728\u6CE8\u518C", "Joined " + data.hub.url + "; registering"), tone: "ok" });
+      setJoined({ phase: "ready", message: t("\u5DF2\u52A0\u5165\u6C47\u70B9\uFF1A", "Joined hub: ") + String(data.hub && data.hub.url || ""), tone: "ok" });
       setIncoming("");
-      if (typeof props.onPaired === "function") props.onPaired();
-    }).catch(function(error) {
-      setJoined({ phase: "error", message: String(error && error.message || error), tone: "err" });
+      if (typeof onPaired === "function") onPaired();
+    }).catch(function(err) {
+      setJoined({ phase: "error", message: errorMessage(err, "hub join failed"), tone: "err" });
     });
   }
-  var busyOut = out.phase === "loading";
-  var busyIn = joined.phase === "loading";
-  return jsx4.jsxs("div", { className: "dwm-section", children: [
-    jsx4.jsx("h3", { className: "dwm-h3", children: t("\u57DF\uFF08hub\uFF09", "Domain (hub)") }),
-    jsx4.jsx("p", { className: "dwm-hint", children: t(
-      "\u8BA9\u4E00\u53F0\u6709\u516C\u7F51\u7684\u673A\u5668\u5F53\u4E3B\u8F74\uFF1A\u5B83\u8BB0\u8282\u70B9\u76EE\u5F55\uFF0C\u5E76\u66FF\u6CA1\u6709\u5165\u7AD9\u7AEF\u53E3\u7684\u673A\u5668\u7F13\u51B2\u8BF7\u6C42\u3002\u52A0\u5165\u53EA\u9700\u8981\u4E3B\u8F74\u7684\u4E00\u5F20\u94FE\u63A5\uFF0C\u4E4B\u540E\u8282\u70B9\u4E4B\u95F4\u81EA\u52A8\u767B\u8BB0\u3002",
-      "Point one machine with a public address at this: it keeps the directory and buffers requests for nodes without inbound ports. Joining takes one link from the hub; nodes register themselves after that."
-    ) }),
-    jsx4.jsxs("div", { className: "dwm-pair-row", children: [
-      jsx4.jsx(Btn, { variant: "primary", disabled: busyOut, onClick: makeLink, children: busyOut ? t("\u751F\u6210\u4E2D\u2026", "Generating\u2026") : t("\u672C\u673A\u4F5C\u4E3A\u4E3B\u8F74\uFF1A\u751F\u6210\u52A0\u5165\u94FE\u63A5", "Make this machine a hub") }, "make")
-    ] }, "make"),
-    out.link === "" ? null : jsx4.jsx(TextInput, {
-      readOnly: true,
-      value: out.link,
-      onFocus: function(event) {
-        event.target.select();
-      }
-    }, "link"),
-    out.message === "" ? null : jsx4.jsx("p", { className: "dwm-hint", "data-tone": out.tone, children: out.message }, "out-msg"),
-    jsx4.jsxs("div", { className: "dwm-pair-row", children: [
-      jsx4.jsx(TextInput, {
-        value: incoming,
-        placeholder: t("\u7C98\u8D34\u4E3B\u8F74\u7ED9\u7684\u52A0\u5165\u94FE\u63A5", "Paste the hub's join link"),
-        onChange: function(event) {
+  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dwm-stack", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dwm-hint", children: t("\u6C47\u70B9\u7528\u4E8E\u767B\u8BB0\u5728\u7EBF\u673A\u5668\u76EE\u5F55\u5E76\u4E2D\u8F6C\u8BF7\u6C42\u3002\u9002\u5408\u6709\u516C\u7F51\u5730\u5740\u7684\u673A\u5668\u5F00\u542F\u6C47\u70B9\uFF0C\u5176\u4ED6\u673A\u5668\u901A\u8FC7\u52A0\u5165\u94FE\u63A5\u63A5\u5165\u3002", "A hub keeps a directory of online machines and relays requests. Enable a hub on a public machine and join from other machines with a link.") }),
+    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Btn, { variant: "primary", disabled: out.phase === "loading", onClick: makeLink, children: out.phase === "loading" ? t("\u751F\u6210\u4E2D\u2026", "Generating\u2026") : t("\u672C\u673A\u4F5C\u4E3A\u6C47\u70B9\uFF1A\u751F\u6210\u52A0\u5165\u94FE\u63A5", "Use this machine as hub and create link") }) }),
+    out.link !== "" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dwm-linkRow", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("input", { className: "dwm-linkInput", readOnly: true, value: out.link, "aria-label": t("\u6C47\u70B9\u52A0\u5165\u94FE\u63A5", "Hub join link"), onFocus: function(e) {
+        e.target.select();
+      } }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Btn, { variant: "outline", icon: copied ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_dsh_client_ui_primitives2.IconCheckOutlineRegular, { size: 14 }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_dsh_client_ui_primitives2.IconCopyOutlineRegular, { size: 14 }), onClick: function() {
+        copyText2(out.link).then(function(ok) {
+          setCopied(ok);
+          setOut(function(prev) {
+            var msg = ok ? t("\u5DF2\u590D\u5236\u5230\u526A\u8D34\u677F\u3002", "Copied to clipboard.") : t("\u81EA\u52A8\u590D\u5236\u672A\u5B8C\u6210\uFF0C\u8BF7\u624B\u52A8\u9009\u4E2D\u590D\u5236\u3002", "Automatic copy did not complete; copy manually.");
+            return Object.assign({}, prev, { message: msg, tone: ok ? "ok" : "warn" });
+          });
+        });
+      }, children: copied ? t("\u5DF2\u590D\u5236", "Copied") : t("\u590D\u5236\u94FE\u63A5", "Copy link") })
+    ] }) : null,
+    out.message !== "" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dwm-hint", "data-tone": out.tone, role: "status", children: out.message }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dwm-field", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("label", { className: "dwm-label", htmlFor: "mesh-hub-join", children: t("\u6C47\u70B9\u52A0\u5165\u94FE\u63A5", "Hub join link") }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dwm-linkRow", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(TextInput, { value: incoming, placeholder: t("\u7C98\u8D34\u6C47\u70B9\u63D0\u4F9B\u7684\u52A0\u5165\u94FE\u63A5", "Paste the join link from a hub"), onChange: function(event) {
           setIncoming(event.target.value);
-        }
-      }, "incoming"),
-      jsx4.jsx(Btn, { disabled: busyIn || incoming.trim() === "", onClick: adoptLink, children: busyIn ? t("\u52A0\u5165\u4E2D\u2026", "Joining\u2026") : t("\u52A0\u5165\u57DF", "Join") }, "join")
-    ] }, "adopt"),
-    joined.message === "" ? null : jsx4.jsx("p", { className: "dwm-hint", "data-tone": joined.tone, children: joined.message }, "in-msg"),
-    directory.length === 0 ? null : jsx4.jsxs("div", { children: [
-      jsx4.jsx("h3", { className: "dwm-h3", children: t("\u672C\u6C47\u70B9\u7684\u8282\u70B9", "Nodes on this hub") }),
-      jsx4.jsxs("table", { className: "dwm-table", children: [
-        jsx4.jsx("thead", { children: jsx4.jsx("tr", { children: [
-          jsx4.jsx("th", { children: t("\u8282\u70B9", "Node") }),
-          jsx4.jsx("th", { children: t("\u5730\u5740", "Address") }),
-          jsx4.jsx("th", { children: t("\u6392\u961F", "Queued") }),
-          jsx4.jsx("th", { children: t("\u6700\u8FD1\u5FC3\u8DF3", "Last poll") }),
-          jsx4.jsx("th", { children: "" })
+        } }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Btn, { variant: "primary", disabled: joined.phase === "loading" || incoming.trim() === "", onClick: adoptLink, children: joined.phase === "loading" ? t("\u52A0\u5165\u4E2D\u2026", "Joining\u2026") : t("\u52A0\u5165\u6C47\u70B9", "Join hub") })
+      ] })
+    ] }),
+    joined.message !== "" ? joined.tone === "err" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "dwm-errorBox", role: "alert", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "dwm-errorDetail", children: joined.message }) }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dwm-hint", "data-tone": joined.tone, role: "status", children: joined.message }) : null,
+    directory.length === 0 ? null : /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dwm-group", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h4", { className: "dwm-methodTitle", style: { margin: 0 }, children: t("\u672C\u6C47\u70B9\u767B\u8BB0\u7684\u673A\u5668", "Machines on this hub") }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "dwm-tableWrap", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("table", { className: "dwm-table", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("tr", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("th", { children: t("\u673A\u5668", "Machine") }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("th", { children: t("\u5730\u5740", "Address") }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("th", { children: t("\u6392\u961F\u8BF7\u6C42", "Queued") }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("th", { children: t("\u6700\u8FD1\u5FC3\u8DF3", "Last poll") }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("th", {})
         ] }) }),
-        jsx4.jsx("tbody", { children: directory.map(function(node) {
-          return jsx4.jsxs("tr", { children: [
-            jsx4.jsx("td", { children: node.nodeId }),
-            jsx4.jsx("td", { className: "dwm-mono", children: node.url === "" ? t("\u4EC5\u7ECF\u6C47\u70B9", "hub only") : node.url }),
-            jsx4.jsx("td", { children: String(node.pending) }),
-            jsx4.jsx("td", { children: node.ageMs < 6e4 ? Math.round(node.ageMs / 1e3) + "s" : Math.round(node.ageMs / 6e4) + "m" }),
-            jsx4.jsx("td", { children: jsx4.jsx(Btn, { onClick: function() {
-              evict(node.nodeId);
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("tbody", { children: directory.map(function(node) {
+          return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("tr", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("td", { className: "dwm-mono", children: node.nodeId }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("td", { className: "dwm-mono", children: node.url === "" ? t("\u7ECF\u6C47\u70B9\u4E2D\u7EE7", "Hub relay") : node.url }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("td", { children: String(node.pending) }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("td", { children: node.ageMs < 6e4 ? Math.round(node.ageMs / 1e3) + "s" : Math.round(node.ageMs / 6e4) + "m" }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("td", { children: confirmId === node.nodeId ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dwm-actions", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Btn, { variant: "outline", onClick: () => {
+                evict(node.nodeId);
+              }, children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { style: { color: "var(--dsw-alias-state-error-primary)" }, children: t("\u786E\u8BA4\u79FB\u9664", "Confirm remove") }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Btn, { variant: "ghost", onClick: () => {
+                setConfirmId("");
+              }, children: t("\u53D6\u6D88", "Cancel") })
+            ] }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Btn, { variant: "outline", onClick: () => {
+              setConfirmId(node.nodeId);
             }, children: t("\u79FB\u9664", "Remove") }) })
           ] }, node.nodeId);
         }) })
-      ] })
-    ] }, "dir")
+      ] }) })
+    ] })
   ] });
 }
-function PairingPanel(props) {
-  var nameState = React2.useState("");
-  var name = nameState[0];
-  var setName = nameState[1];
-  var outState = React2.useState({ phase: "idle", link: "", message: "", tone: "" });
-  var out = outState[0];
-  var setOut = outState[1];
-  var inState = React2.useState("");
-  var incoming = inState[0];
-  var setIncoming = inState[1];
-  var importState = React2.useState({ phase: "idle", message: "", tone: "" });
-  var imported = importState[0];
-  var setImported = importState[1];
-  var addrState = React2.useState({ url: "", source: "", candidates: [] });
-  var address = addrState[0];
-  var setAddress = addrState[1];
-  React2.useEffect(function() {
-    fetch(PAIR_ADDRESS_PATH, { credentials: "same-origin", headers: { accept: "application/json" } }).then(function(response) {
-      return response.json();
-    }).then(function(data) {
-      if (!data || data.ok !== true) return;
-      setAddress({ url: data.url || "", source: data.source || "", candidates: data.candidates || [] });
-    }).catch(function() {
-    });
-  }, []);
-  function makeLink() {
-    setOut({ phase: "loading", link: "", message: t("\u751F\u6210\u4E2D\u2026", "Generating\u2026"), tone: "warn" });
-    var params = [];
-    if (name.trim() !== "") params.push("nodeId=" + encodeURIComponent(name.trim()));
-    if (address.url.trim() !== "") params.push("url=" + encodeURIComponent(address.url.trim()));
-    var query = params.length === 0 ? "" : "?" + params.join("&");
-    fetch(PAIR_LINK_PATH + query, { credentials: "same-origin", headers: { accept: "application/json" } }).then(function(response) {
-      return response.json();
-    }).then(function(data) {
-      if (!data || data.ok !== true) throw new Error(String(data && data.error || "pair link failed"));
-      setOut({ phase: "ready", link: data.link, message: t("\u5DF2\u751F\u6210\uFF0C\u590D\u5236\u7ED9\u5BF9\u65B9", "Generated - send it over"), tone: "ok" });
-      if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(data.link).catch(function() {
-        });
-      }
-    }).catch(function(error) {
-      setOut({ phase: "error", link: "", message: String(error && error.message || error), tone: "err" });
-    });
-  }
-  function importLink() {
-    var token = incoming.trim();
-    if (token === "") return;
-    setImported({ phase: "loading", message: t("\u5BFC\u5165\u4E2D\u2026", "Importing\u2026"), tone: "warn" });
-    fetch(PAIR_PATH, {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "content-type": "application/json", accept: "application/json" },
-      body: JSON.stringify({ link: token })
-    }).then(function(response) {
-      return response.json();
-    }).then(function(data) {
-      if (!data || data.ok !== true) throw new Error(String(data && data.error || "pair import failed"));
-      setImported({ phase: "ready", message: t("\u5DF2\u914D\u5BF9\uFF1A", "Paired: ") + data.peer.nodeId, tone: "ok" });
-      setIncoming("");
-      if (typeof props.onPaired === "function") props.onPaired();
-    }).catch(function(error) {
-      setImported({ phase: "error", message: String(error && error.message || error), tone: "err" });
-    });
-  }
-  var busyOut = out.phase === "loading";
-  var busyIn = imported.phase === "loading";
-  return jsx4.jsxs("div", { className: "dwm-section", children: [
-    jsx4.jsx("h3", { className: "dwm-h3", children: t("\u4E00\u952E\u914D\u5BF9", "Pair a machine") }),
-    jsx4.jsx("p", { className: "dwm-hint", children: t(
-      "\u914D\u5BF9\u94FE\u63A5\u91CC\u5E26\u7740\u8FD9\u53F0\u673A\u5668\u7684\u5730\u5740\u4E0E\u5171\u4EAB\u5BC6\u94A5\uFF1A\u628A\u94FE\u63A5\u53D1\u7ED9\u5BF9\u65B9\uFF0C\u5BF9\u65B9\u5728\u300C\u4E00\u952E\u914D\u5BF9\u300D\u91CC\u7C98\u8D34\u5BFC\u5165\uFF0C\u4E24\u8FB9\u5C31\u901A\u4E86\uFF0C\u4E0D\u7528\u624B\u6539 mesh-config.json\u3002",
-      "The link carries this machine's URL and shared secret: send it over; the other machine pastes it into 'Pair a machine' and both sides are connected, with no hand-edited mesh-config.json."
-    ) }),
-    jsx4.jsxs("div", { className: "dwm-pair-row", children: [
-      jsx4.jsx(TextInput, {
-        value: address.url,
-        placeholder: t("\u672C\u673A\u5BF9\u5916\u5730\u5740\uFF0C\u4F8B\u5982 http://192.168.1.20:3211", "Address others use, e.g. http://192.168.1.20:3211"),
-        onChange: function(event) {
-          setAddress({ url: event.target.value, source: "custom", candidates: address.candidates });
-        }
-      }, "address")
-    ] }, "addr"),
-    address.source === "" ? null : jsx4.jsx("p", { className: "dwm-hint", children: t(
-      "\u94FE\u63A5\u5730\u5740\u6765\u6E90\uFF1A" + addressSourceText(address.source) + (address.candidates.length > 1 ? "\u3002\u53EF\u9009\uFF1A" + address.candidates.map(function(item) {
-        return item.url;
-      }).join(" / ") : ""),
-      "Address source: " + addressSourceText(address.source) + (address.candidates.length > 1 ? ". Candidates: " + address.candidates.map(function(item) {
-        return item.url;
-      }).join(" / ") : "")
-    ) }, "addr-hint"),
-    jsx4.jsxs("div", { className: "dwm-pair-row", children: [
-      jsx4.jsx(TextInput, {
-        value: name,
-        placeholder: t("\u5BF9\u65B9\u600E\u4E48\u79F0\u547C\u8FD9\u53F0\u673A\u5668\uFF08\u9ED8\u8BA4\u4E3B\u673A\u540D\uFF09", "Name the other side uses for this machine (default: hostname)"),
-        onChange: function(event) {
-          setName(event.target.value);
-        }
-      }, "name"),
-      jsx4.jsx(Btn, { variant: "primary", disabled: busyOut, onClick: makeLink, children: busyOut ? t("\u751F\u6210\u4E2D\u2026", "Generating\u2026") : t("\u751F\u6210\u914D\u5BF9\u94FE\u63A5", "Create link") }, "make")
-    ] }, "make"),
-    out.link === "" ? null : jsx4.jsx(TextInput, {
-      readOnly: true,
-      value: out.link,
-      onFocus: function(event) {
-        event.target.select();
-      }
-    }, "link"),
-    out.message === "" ? null : jsx4.jsx("p", { className: "dwm-hint", "data-tone": out.tone, children: out.message }, "out-msg"),
-    jsx4.jsxs("div", { className: "dwm-pair-row", children: [
-      jsx4.jsx(TextInput, {
-        value: incoming,
-        placeholder: t("\u7C98\u8D34\u5BF9\u65B9\u7684\u914D\u5BF9\u94FE\u63A5", "Paste the other machine's link"),
-        onChange: function(event) {
-          setIncoming(event.target.value);
-        }
-      }, "incoming"),
-      jsx4.jsx(Btn, { disabled: busyIn || incoming.trim() === "", onClick: importLink, children: busyIn ? t("\u5BFC\u5165\u4E2D\u2026", "Importing\u2026") : t("\u5BFC\u5165", "Import") }, "import")
-    ] }, "import"),
-    imported.message === "" ? null : jsx4.jsx("p", { className: "dwm-hint", "data-tone": imported.tone, children: imported.message }, "in-msg"),
-    jsx4.jsx("p", { className: "dwm-note", children: t(
-      "\u914D\u5BF9\u662F\u5355\u5411\u7684\uFF1A\u8981\u8BA9\u4E24\u53F0\u673A\u5668\u4E92\u76F8\u8C03\u7528\uFF0C\u4E24\u8FB9\u5404\u751F\u6210\u4E00\u4E2A\u94FE\u63A5\u3001\u5404\u5BFC\u5165\u4E00\u6B21\u3002\u5BFC\u5165\u540E\u7ACB\u5373\u751F\u6548\uFF0C\u4E0D\u9700\u8981\u91CD\u542F\u3002",
-      "Pairing is one-directional: for calls both ways, create a link on each side and import once on the other. Import applies immediately, no restart."
-    ) })
-  ] });
+
+// client/src/app.js
+var import_jsx_runtime4 = require("react/jsx-runtime");
+var STATE_PATH = "/api/mesh/state";
+var CONFIG_PATH = "/api/mesh/config";
+var HUB_ADOPT_PATH2 = "/api/mesh/hub-adopt";
+var PAIR_PATH2 = "/api/mesh/pair";
+var PAIR_PARAM = "mesh-pair";
+var HUB_PARAM = "mesh-hub";
+var inject = ["slots", "remote", "remote.settings"];
+var landingState = { item: null, version: 0 };
+var landingListeners = /* @__PURE__ */ new Set();
+function publishLanding(next) {
+  landingState = next;
+  for (var fn of [...landingListeners]) fn();
 }
-function readParam(name) {
+function subscribeLanding(listener) {
+  landingListeners.add(listener);
+  return function() {
+    landingListeners.delete(listener);
+  };
+}
+function getLandingSnapshot() {
+  return landingState;
+}
+function readUrlParam(name) {
   try {
     var fromQuery = new URLSearchParams(window.location.search).get(name);
     if (fromQuery) return fromQuery;
     var hash = (window.location.hash || "").replace(/^#/, "");
     if (hash === "") return "";
     return new URLSearchParams(hash).get(name) || "";
-  } catch (error) {
+  } catch (e) {
     return "";
   }
 }
-function claimPairingLink() {
-  var token = readParam(PAIR_PARAM);
-  if (token === "") return;
-  var clean = function(paired) {
-    try {
-      var url = new URL(window.location.href);
-      url.searchParams.delete(PAIR_PARAM);
-      var hash = new URLSearchParams((url.hash || "").replace(/^#/, ""));
-      hash.delete(PAIR_PARAM);
-      url.hash = hash.toString();
-      if (paired) url.searchParams.set("paired", paired);
-      window.history.replaceState(null, "", url.toString());
-    } catch (error) {
-    }
-  };
-  fetch(PAIR_PATH, {
-    method: "POST",
-    credentials: "same-origin",
-    headers: { "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify({ link: token })
-  }).then(function(response) {
-    return response.json();
-  }).then(function(data) {
-    if (data && data.ok === true) {
-      console.info("[mesh] paired with " + data.peer.nodeId);
-      clean(data.peer.nodeId);
-      return;
-    }
-    console.warn("[mesh] pairing refused: " + String(data && data.error || "unknown"));
-    clean("failed");
-  }).catch(function(error) {
-    console.warn("[mesh] pairing failed: " + String(error && error.message || error));
-    clean("failed");
-  });
+function captureLandingFromUrl() {
+  if (typeof window === "undefined") return;
+  var pairToken = readUrlParam(PAIR_PARAM);
+  var hubToken = pairToken === "" ? readUrlParam(HUB_PARAM) : "";
+  if (pairToken === "" && hubToken === "") return;
+  var originalHref = window.location.href;
+  var item = pairToken !== "" ? { kind: "pair", token: pairToken, fullLink: originalHref } : { kind: "hub", token: hubToken, fullLink: originalHref };
+  try {
+    var url = new URL(window.location.href);
+    url.searchParams.delete(PAIR_PARAM);
+    url.searchParams.delete(HUB_PARAM);
+    var hash = new URLSearchParams((url.hash || "").replace(/^#/, ""));
+    hash.delete(PAIR_PARAM);
+    hash.delete(HUB_PARAM);
+    var hashStr = hash.toString();
+    url.hash = hashStr === "" ? "" : "#" + hashStr;
+    window.history.replaceState(null, "", url.toString());
+  } catch (e) {
+  }
+  publishLanding({ item, version: landingState.version });
 }
-function claimHubLink() {
-  var token = readParam(HUB_PARAM);
-  if (token === "") return;
-  var clean = function(joined) {
-    try {
-      var url = new URL(window.location.href);
-      url.searchParams.delete(HUB_PARAM);
-      var hash = new URLSearchParams((url.hash || "").replace(/^#/, ""));
-      hash.delete(HUB_PARAM);
-      url.hash = hash.toString();
-      if (joined) url.searchParams.set("hub", joined);
-      window.history.replaceState(null, "", url.toString());
-    } catch (error) {
+function LandingOverlay() {
+  var t = useT();
+  var snap = React4.useSyncExternalStore(subscribeLanding, getLandingSnapshot, getLandingSnapshot);
+  var item = snap.item;
+  var attemptState = React4.useState({ phase: "idle", message: "" });
+  var attempt = attemptState[0], setAttempt = attemptState[1];
+  var copiedState = React4.useState(false);
+  var copied = copiedState[0], setCopied = copiedState[1];
+  React4.useEffect(function() {
+    setAttempt({ phase: "idle", message: "" });
+    setCopied(false);
+  }, [item]);
+  var selfOrigin = typeof window !== "undefined" ? window.location.origin : "";
+  var preview = React4.useMemo(function() {
+    return item === null ? null : decodeLinkPreview(item.token, selfOrigin, item.kind);
+  }, [item, selfOrigin]);
+  var previewOk = preview !== null && !("error" in preview) ? preview : null;
+  if (item === null) return null;
+  var kind = item.kind;
+  var isSelf = previewOk !== null && previewOk.sameOrigin;
+  function close() {
+    if (attempt.phase === "loading") return;
+    publishLanding({ item: null, version: landingState.version });
+  }
+  function confirm() {
+    if (attempt.phase === "loading" || isSelf) return;
+    setAttempt({ phase: "loading", message: "" });
+    fetch(kind === "hub" ? HUB_ADOPT_PATH2 : PAIR_PATH2, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ link: item.token })
+    }).then(function(response) {
+      return response.json().then(function(body) {
+        return { status: response.status, body };
+      });
+    }).then(function(result) {
+      var data = result.body || {};
+      if (data.ok === true) {
+        var message = kind === "hub" ? t("\u5DF2\u52A0\u5165\u6C47\u70B9\uFF1A", "Joined hub: ") + String(data.hub && data.hub.url || "") : t("\u5DF2\u8FDE\u63A5\u673A\u5668\uFF1A", "Connected machine: ") + String(data.peer && data.peer.nodeId || "");
+        setAttempt({ phase: "ok", message });
+        publishLanding({ item: landingState.item, version: landingState.version + 1 });
+      } else {
+        setAttempt({ phase: "err", message: String(data.error || "HTTP " + result.status) });
+      }
+    }).catch(function(err) {
+      setAttempt({ phase: "err", message: err instanceof Error ? err.message : String(err) });
+    });
+  }
+  var title = kind === "hub" ? t("\u786E\u8BA4\u52A0\u5165\u6C47\u70B9", "Confirm joining hub") : previewOk !== null && previewOk.nodeId !== "" ? t("\u786E\u8BA4\u8FDE\u63A5\u300C" + previewOk.nodeId + "\u300D", 'Connect "' + previewOk.nodeId + '"?') : t("\u786E\u8BA4\u8FDE\u63A5\u65B0\u673A\u5668", "Confirm new machine");
+  var footer;
+  if (attempt.phase === "ok") {
+    footer = /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Btn, { variant: "primary", onClick: close, children: t("\u5B8C\u6210", "Done") });
+  } else if (isSelf) {
+    footer = /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-actions", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Btn, { onClick: close, children: t("\u5173\u95ED", "Close") }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Btn, { variant: "primary", icon: copied ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_dsh_client_ui_primitives3.IconCheckOutlineRegular, { size: 14 }) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_dsh_client_ui_primitives3.IconCopyOutlineRegular, { size: 14 }), onClick: function() {
+        copyText(item.fullLink).then(function(ok) {
+          setCopied(ok);
+        });
+      }, children: copied ? t("\u5DF2\u590D\u5236", "Copied") : t("\u590D\u5236\u8FDE\u63A5\u540D\u7247", "Copy card link") })
+    ] });
+  } else {
+    footer = /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-actions", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Btn, { onClick: close, children: t("\u53D6\u6D88", "Cancel") }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Btn, { variant: "primary", disabled: attempt.phase === "loading", onClick: confirm, "data-landing-confirm": "", children: attempt.phase === "loading" ? t("\u8FDE\u63A5\u4E2D\u2026", "Connecting\u2026") : kind === "hub" ? t("\u786E\u8BA4\u52A0\u5165", "Join hub") : t("\u786E\u8BA4\u8FDE\u63A5", "Confirm connection") })
+    ] });
+  }
+  return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+    import_dsh_client_ui_primitives3.Modal,
+    {
+      open: true,
+      onClose: close,
+      closeLabel: t("\u5173\u95ED", "Close"),
+      title,
+      description: t("\u6838\u5BF9\u76EE\u6807\u4FE1\u606F\uFF1B\u786E\u8BA4\u540E\u672C\u673A\u624D\u4F1A\u5199\u5165\u8FDE\u63A5\u914D\u7F6E\u5E76\u7ACB\u5373\u751F\u6548\u3002", "Review the target. Configuration is written and applied immediately after confirmation."),
+      className: "dwm-linkConfirmModal",
+      footer,
+      children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-stack", "data-landing-modal": "", children: [
+        previewOk !== null ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-previewBox", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-titleWrap", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "dwm-methodTitle", children: previewOk.nodeId || previewOk.url }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_dsh_client_ui_primitives3.Tag, { tone: previewOk.kind === "hub" ? "info" : "neutral", children: previewOk.kind === "hub" ? t("\u6C47\u70B9\u94FE\u63A5", "Hub link") : t("\u673A\u5668\u540D\u7247", "Machine card") })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("code", { className: "dwm-mono", style: { color: "var(--dsw-alias-label-secondary)" }, children: previewOk.url }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("ul", { className: "dwm-permList", children: (kind === "hub" ? [t("\u63A5\u5165\u6C47\u70B9\u7684\u673A\u5668\u76EE\u5F55\u4E0E\u4E2D\u7EE7\u7F51\u7EDC", "Join the hub machine directory and relay network"), t("\u914D\u7F6E\u5199\u5165\u672C\u673A\u8986\u76D6\u6587\u4EF6\uFF0C\u4FDD\u5B58\u540E\u7ACB\u5373\u751F\u6548", "Saved to local override file and applied immediately")] : [t("\u5728\u4FA7\u680F\u300C\u8FDC\u7A0B\u5DE5\u4F5C\u533A\u300D\u4E2D\u6253\u5F00\u8BE5\u673A\u5668\u7684\u9879\u76EE\u5E76\u6536\u53D1\u6D88\u606F", "Open workspaces on this machine under Remote workspaces and exchange messages"), t("\u8FDE\u63A5\u914D\u7F6E\u4FDD\u5B58\u5230\u672C\u673A\u8986\u76D6\u6587\u4EF6\u5E76\u7ACB\u5373\u751F\u6548", "Connection saved to local override file and applied immediately")]).map(function(line, idx) {
+            return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("li", { className: "dwm-permItem", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "dwm-permIcon", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_dsh_client_ui_primitives3.IconCheckCircleOutlineRegular, { size: 12 }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { children: line })
+            ] }, idx);
+          }) })
+        ] }) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "dwm-hint", children: t("\u94FE\u63A5\u5185\u5BB9\u5C06\u5728\u63D0\u4EA4\u65F6\u7531\u670D\u52A1\u7AEF\u6821\u9A8C\u3002", "The link payload is validated by the host on submission.") }),
+        isSelf ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-caution", role: "status", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "dwm-cautionIcon", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_dsh_client_ui_primitives3.IconWarningOutlineRegular, { size: 16 }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-cautionBody", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "dwm-cautionTitle", children: t("\u8BE5\u94FE\u63A5\u7531\u5F53\u524D\u672C\u673A\u751F\u6210", "Link generated by this machine") }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "dwm-cautionText", children: t("\u8DE8\u673A\u8FDE\u63A5\u9700\u8981\u5728\u53E6\u4E00\u53F0\u673A\u5668\u4E0A\u5BFC\u5165\u3002\u70B9\u51FB\u300C\u590D\u5236\u8FDE\u63A5\u540D\u7247\u300D\u540E\u5C06\u540D\u7247\u53D1\u7ED9\u5BF9\u65B9\u673A\u5668\uFF0C\u5E76\u5728\u5BF9\u65B9\u7684\u300C\u8DE8\u673A\u4E92\u8054\u300D\u4E2D\u7C98\u8D34\u5BFC\u5165\u3002", "Import belongs on the other machine. Copy the card link, send it over, and paste it under Cross-machine mesh on that machine.") })
+          ] })
+        ] }) : null,
+        attempt.phase === "err" ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-errorBox", role: "alert", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "dwm-errorHead", children: t("\u64CD\u4F5C\u672A\u5B8C\u6210", "Could not complete") }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "dwm-errorDetail", children: attempt.message })
+        ] }) : null,
+        attempt.phase === "ok" ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "dwm-status", "data-tone": "ok", role: "status", children: attempt.message }) : null
+      ] })
     }
-  };
-  fetch(HUB_ADOPT_PATH, {
-    method: "POST",
-    credentials: "same-origin",
-    headers: { "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify({ link: token })
-  }).then(function(response) {
-    return response.json();
-  }).then(function(data) {
-    if (data && data.ok === true) {
-      console.info("[mesh] joined hub " + data.hub.url);
-      clean(data.hub.url);
-      return;
+  );
+}
+function MachineCard({ peer, t, onProbe, onRepair }) {
+  var status = peerStatusOf(peer);
+  var label = peer.label || peer.nodeId;
+  var testState = React4.useState({ busy: false, text: "" });
+  var test = testState[0], setTest = testState[1];
+  var wsCount = Array.isArray(peer.workspaces) && peer.workspaces.length > 0 ? peer.workspaces.length : Array.isArray(peer.assignedWorkspaceIds) ? peer.assignedWorkspaceIds.length : 0;
+  var now2 = Date.now();
+  function runTest() {
+    setTest({ busy: true, text: "" });
+    onProbe().then(function(data) {
+      var nextStatus = status;
+      if (data && Array.isArray(data.peers)) {
+        var found = data.peers.find(function(p) {
+          return p.nodeId === peer.nodeId;
+        });
+        if (found) nextStatus = peerStatusOf(found);
+      }
+      var word = nextStatus === "online" ? t("\u5728\u7EBF", "Online") : nextStatus === "offline" ? t("\u79BB\u7EBF", "Offline") : t("\u672A\u77E5", "Unknown");
+      setTest({ busy: false, text: t("\u6D4B\u8BD5\u5B8C\u6210\uFF1A\u5F53\u524D\u72B6\u6001\u4E3A\u300C", 'Probe complete: status "') + word + t("\u300D\u3002", '".') });
+    }).catch(function() {
+      setTest({ busy: false, text: t("\u6D4B\u8BD5\u672A\u5B8C\u6210\uFF0C\u8BF7\u68C0\u67E5\u672C\u5730\u670D\u52A1\u8FDE\u63A5\u540E\u91CD\u8BD5\u3002", "Probe did not finish; check local connection and retry.") });
+    });
+  }
+  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("section", { className: "dwm-card", "aria-label": label, "data-machine-card": peer.nodeId, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-cardHeader", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-titleWrap", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h4", { className: "dwm-methodTitle", style: { margin: 0 }, children: label }),
+        peer.label && peer.label !== peer.nodeId ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "dwm-monoSub", style: { marginLeft: 0 }, children: peer.nodeId }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(StatusTag, { status, t }),
+        peer.link === "hub" ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_dsh_client_ui_primitives3.Tag, { tone: "info", children: t("\u7ECF Hub \u4E2D\u8F6C", "Via hub") }) : peer.link === "direct" ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_dsh_client_ui_primitives3.Tag, { tone: "quiet", children: t("\u76F4\u8FDE", "Direct") }) : null
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-cardActions", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Btn, { variant: "outline", disabled: test.busy, onClick: runTest, icon: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_dsh_client_ui_primitives3.IconRefreshOutlineRegular, { size: 13 }), "data-test-peer": "", children: test.busy ? t("\u6D4B\u8BD5\u4E2D\u2026", "Testing\u2026") : t("\u6D4B\u8BD5\u8FDE\u63A5", "Test connection") }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Btn, { variant: status === "online" ? "ghost" : "primary", onClick: () => {
+          onRepair(peer);
+        }, children: status === "online" ? t("\u66F4\u65B0\u540D\u7247", "Update card") : t("\u91CD\u65B0\u914D\u5BF9", "Re-pair") })
+      ] })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-cardMeta", children: [
+      peer.endpoint ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("code", { className: "dwm-mono", children: peer.endpoint }) : null,
+      peer.endpoint ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { children: "\xB7" }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { children: wsCount === 1 ? t("1 \u4E2A\u5DE5\u4F5C\u533A", "1 workspace") : wsCount + t(" \u4E2A\u5DE5\u4F5C\u533A", " workspaces") }),
+      peer.lastSeenAt ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { children: [
+        "\xB7 ",
+        t("\u6700\u8FD1\u5728\u7EBF ", "Last online ") + fmtAgo(peer.lastSeenAt, now2, t)
+      ] }) : null
+    ] }),
+    status !== "online" ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-caution", role: "status", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "dwm-cautionIcon", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_dsh_client_ui_primitives3.IconWarningOutlineRegular, { size: 16 }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-cautionBody", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "dwm-cautionTitle", children: status === "offline" ? t("\u5F53\u524D\u65E0\u6CD5\u8FDE\u63A5\u8BE5\u673A\u5668", "Machine currently unreachable") : t("\u72B6\u6001\u5C1A\u672A\u786E\u8BA4", "Status not yet confirmed") }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "dwm-cautionText", children: status === "offline" ? t("\u68C0\u67E5\u7F51\u7EDC\u4E0E\u5BF9\u7AEF\u670D\u52A1\u8FD0\u884C\u72B6\u6001\u540E\u70B9\u51FB\u300C\u6D4B\u8BD5\u8FDE\u63A5\u300D\uFF1B\u82E5\u5BF9\u7AEF\u91CD\u542F\u540E\u51ED\u636E\u5DF2\u66F4\u65B0\uFF0C\u70B9\u51FB\u300C\u91CD\u65B0\u914D\u5BF9\u300D\u5BFC\u5165\u5BF9\u7AEF\u65B0\u540D\u7247\u5373\u53EF\u6062\u590D\u3002", 'Check the network and peer service, then click "Test connection". If the peer restarted with new credentials, click "Re-pair" and import its new card to recover.') : t("\u70B9\u51FB\u300C\u6D4B\u8BD5\u8FDE\u63A5\u300D\u5411\u8BE5\u673A\u5668\u53D1\u8D77\u4E00\u6B21\u72B6\u6001\u63A2\u6D4B\u3002", 'Click "Test connection" to probe this machine once.') })
+      ] })
+    ] }) : null,
+    test.text !== "" ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "dwm-hint", "data-tone": "ok", role: "status", children: test.text }) : null
+  ] });
+}
+function AdvancedForm({ t, data, form, setField, saveConfig }) {
+  var configValues = data && data.config || {};
+  var leaseText = form.dirty.leaseMs !== void 0 ? String(form.dirty.leaseMs) : minutesFromMs(configValues.leaseMs) || "15";
+  var timeoutText = form.dirty.dispatchTimeoutMs !== void 0 ? String(form.dirty.dispatchTimeoutMs) : minutesFromMs(configValues.dispatchTimeoutMs) || "2";
+  var ownerText = form.dirty.leaseOwner !== void 0 ? String(form.dirty.leaseOwner) : String(configValues.leaseOwner || "");
+  var fileText = form.dirty.assignmentFile !== void 0 ? String(form.dirty.assignmentFile) : String(configValues.assignmentFile || "");
+  var draftCheck = validateConfigDraft(form.dirty, configValues);
+  var dirtyKeys = Object.keys(form.dirty);
+  var errorNode = null;
+  if (!draftCheck.ok) {
+    var title = "";
+    var detail = "";
+    if (draftCheck.reason === "order") {
+      title = t("\u79DF\u7EA6\u4FDD\u62A4\u65F6\u95F4\u987B\u5927\u4E8E\u4EFB\u52A1\u7B49\u5F85\u8D85\u65F6", "Lease duration must exceed dispatch timeout");
+      detail = t("\u5EFA\u8BAE\u5C06\u79DF\u7EA6\u4FDD\u62A4\u65F6\u95F4\u8BBE\u4E3A " + draftCheck.suggestedLeaseMin + " \u5206\u949F\uFF08\u5F53\u524D\u4EFB\u52A1\u7B49\u5F85\u8D85\u65F6\u4E3A " + timeoutText + " \u5206\u949F\uFF09\uFF0C\u4FEE\u6539\u5B8C\u6210\u540E\u5373\u53EF\u4FDD\u5B58\u3002", "Set lease duration to " + draftCheck.suggestedLeaseMin + " minutes (current dispatch timeout is " + timeoutText + " minutes), then save.");
+    } else if (draftCheck.reason === "leaseOwner") {
+      title = t("\u8BF7\u586B\u5199\u79DF\u7EA6\u5F52\u5C5E\u8005\u540D\u79F0", "Lease owner name is required");
+      detail = t("\u586B\u5199\u4E00\u4E2A\u975E\u7A7A\u7684\u672C\u673A\u6807\u8BC6\u540D\u79F0\u540E\u5373\u53EF\u4FDD\u5B58\u3002", "Enter a non-empty identifier for this machine, then save.");
+    } else {
+      title = t("\u65F6\u957F\u9700\u4E3A\u6B63\u6570\uFF08\u5355\u4F4D\uFF1A\u5206\u949F\uFF09", "Durations must be positive numbers in minutes");
+      detail = t("\u53EF\u586B\u5199\u6574\u6570\u6216\u4E00\u4F4D\u5C0F\u6570\uFF0C\u4F8B\u5982 2 \u6216 1.5\uFF1B\u4FEE\u6539\u5B8C\u6210\u540E\u5373\u53EF\u4FDD\u5B58\u3002", "Use a positive number such as 2 or 1.5, then save.");
     }
-    console.warn("[mesh] hub join refused: " + String(data && data.error || "unknown"));
-    clean("failed");
-  }).catch(function(error) {
-    console.warn("[mesh] hub join failed: " + String(error && error.message || error));
-    clean("failed");
+    errorNode = /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-errorBox", role: "alert", "data-adv-error": "", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-errorHead", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_dsh_client_ui_primitives3.IconWarningOutlineRegular, { size: 15 }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { children: title })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "dwm-errorDetail", children: detail })
+    ] });
+  }
+  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-stack", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-cardFlat", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-rowText", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "dwm-rowTitle", children: t("\u4EFB\u52A1\u7B49\u5F85\u8D85\u65F6", "Task dispatch timeout") }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "dwm-rowDesc", children: t("\u5355\u6B21\u4EFB\u52A1\u7B49\u5F85\u6700\u7EC8\u56DE\u590D\u7684\u6700\u957F\u65F6\u95F4\uFF08\u5355\u4F4D\uFF1A\u5206\u949F\uFF0C\u4FDD\u5B58\u540E\u7ACB\u5373\u751F\u6548\uFF09", "Maximum wait for a task reply in minutes (applied immediately on save)") })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-unit", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(TextInput, { type: "number", min: "0.1", className: "dwm-num", ariaLabel: t("\u4EFB\u52A1\u7B49\u5F85\u8D85\u65F6\uFF08\u5206\u949F\uFF09", "Task timeout (minutes)"), value: timeoutText, onChange: function(e) {
+            setField("dispatchTimeoutMs", e.target.value);
+          } }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "dwm-rowDesc", children: t("\u5206\u949F", "min") })
+        ] })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-rowText", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "dwm-rowTitle", children: t("\u79DF\u7EA6\u4FDD\u62A4\u65F6\u95F4", "Lease duration") }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "dwm-rowDesc", children: t("\u4EFB\u52A1\u6267\u884C\u671F\u95F4\u7684\u4FDD\u62A4\u65F6\u957F\uFF0C\u5E94\u5927\u4E8E\u300C\u4EFB\u52A1\u7B49\u5F85\u8D85\u65F6\u300D\uFF08\u5355\u4F4D\uFF1A\u5206\u949F\uFF09", "Lease protection window in minutes, greater than task dispatch timeout") })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-unit", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(TextInput, { type: "number", min: "0.1", className: "dwm-num", ariaLabel: t("\u79DF\u7EA6\u4FDD\u62A4\u65F6\u95F4\uFF08\u5206\u949F\uFF09", "Lease duration (minutes)"), value: leaseText, onChange: function(e) {
+            setField("leaseMs", e.target.value);
+          } }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "dwm-rowDesc", children: t("\u5206\u949F", "min") })
+        ] })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-rowText", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "dwm-rowTitle", children: t("\u79DF\u7EA6\u5F52\u5C5E\u8005", "Lease owner") }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "dwm-rowDesc", children: t("\u672C\u673A\u5728\u4EFB\u52A1\u79DF\u7EA6\u4E2D\u7684\u6807\u8BC6\u540D\u79F0\uFF08\u4FDD\u5B58\u540E\u7ACB\u5373\u751F\u6548\uFF09", "Identifier of this machine in task leases (applied immediately)") })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { style: { width: 200, flex: "none" }, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(TextInput, { ariaLabel: t("\u79DF\u7EA6\u5F52\u5C5E\u8005", "Lease owner"), value: ownerText, onChange: function(e) {
+          setField("leaseOwner", e.target.value);
+        } }) })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-rowText", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "dwm-rowTitle", children: t("\u5F52\u5C5E\u914D\u7F6E\u6587\u4EF6\uFF08\u53EF\u9009\uFF09", "Assignment file (optional)") }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "dwm-rowDesc", children: t("assignment.yml \u8DEF\u5F84\uFF1B\u4FDD\u5B58\u540E\u7ACB\u5373\u70ED\u52A0\u8F7D\uFF0C\u6E05\u7A7A\u53EF\u505C\u7528\u9759\u6001\u5F52\u5C5E\u8868", "Path to assignment.yml; hot-reloaded on save. Clear to disable static assignment.") })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { style: { width: 220, flex: "none" }, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(TextInput, { ariaLabel: t("\u5F52\u5C5E\u914D\u7F6E\u6587\u4EF6\u8DEF\u5F84", "Assignment file path"), placeholder: "assignment.yml", value: fileText, onChange: function(e) {
+          setField("assignmentFile", e.target.value);
+        } }) })
+      ] })
+    ] }),
+    errorNode,
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { style: { display: "flex", alignItems: "center", justifyContent: "flex-end", flexWrap: "wrap", gap: 10 }, children: [
+      form.message !== "" ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "dwm-hint", "data-tone": form.tone, role: form.tone === "err" ? "alert" : "status", style: { marginRight: "auto" }, children: form.message }) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "dwm-hint", style: { marginRight: "auto" }, children: t("\u4FDD\u5B58\u540E\u7ACB\u5373\u751F\u6548\uFF0C\u5199\u5165", "Applied immediately on save. File:") + " " + String(data && data.configFile || "mesh-config.json") }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Btn, { variant: "primary", disabled: dirtyKeys.length === 0 || form.saving || !draftCheck.ok, onClick: saveConfig, "data-save-config": "", children: form.saving ? t("\u4FDD\u5B58\u4E2D\u2026", "Saving\u2026") : t("\u4FDD\u5B58\u914D\u7F6E", "Save settings") })
+    ] })
+  ] });
+}
+function workspaceRows(peers) {
+  var rows = [];
+  var byKey = {};
+  for (var i = 0; i < peers.length; i += 1) {
+    var peer = peers[i];
+    var add = function(workspaceId, label, path, source, sessions) {
+      var key = peer.nodeId + "/" + workspaceId;
+      var row = byKey[key];
+      if (row) {
+        if (row.source !== source) row.source = "both";
+        if (!row.label && label) row.label = label;
+        if (!row.path && path) row.path = path;
+        return;
+      }
+      row = {
+        workspaceId,
+        nodeId: peer.nodeId,
+        nodeLabel: peer.label || "",
+        status: peerStatusOf(peer),
+        label: label || "",
+        path: path || "",
+        source
+      };
+      byKey[key] = row;
+      rows.push(row);
+    };
+    var assigned = peer.assignedWorkspaceIds || [];
+    for (var a = 0; a < assigned.length; a += 1) add(assigned[a], "", "", "assignment", []);
+    var known = peer.workspaces || [];
+    for (var w = 0; w < known.length; w += 1) add(known[w].workspaceId, known[w].name || "", known[w].path || "", "transport", []);
+  }
+  return rows;
+}
+function WorkspacesAndTasks({ t, data, peers }) {
+  var tasks = data && data.tasks || [];
+  var ws = workspaceRows(peers);
+  var peerLabels = {};
+  peers.forEach(function(p) {
+    peerLabels[p.nodeId] = p.label || p.nodeId;
   });
+  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-stack", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-group", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h4", { className: "dwm-methodTitle", style: { margin: 0 }, children: t("\u5DE5\u4F5C\u533A\u5206\u5E03", "Workspace placement") }),
+      ws.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "dwm-empty", children: t("\u6682\u65E0\u8FDC\u7AEF\u5DE5\u4F5C\u533A\u8BB0\u5F55\u3002", "No remote workspaces listed yet.") }) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "dwm-tableWrap", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("table", { className: "dwm-table", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("tr", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("th", { children: t("\u5DE5\u4F5C\u533A", "Workspace") }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("th", { children: t("\u6240\u5728\u673A\u5668", "Machine") }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("th", { children: t("\u72B6\u6001", "Status") }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("th", { children: t("\u76EE\u5F55", "Path") }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("th", { children: t("\u6765\u6E90", "Source") })
+        ] }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("tbody", { children: ws.map(function(row) {
+          return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("tr", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("td", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { children: row.label || row.workspaceId }),
+              row.label && row.label !== row.workspaceId ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "dwm-monoSub", children: row.workspaceId }) : null
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("td", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { children: row.nodeLabel || row.nodeId }),
+              row.nodeLabel && row.nodeLabel !== row.nodeId ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "dwm-monoSub", children: row.nodeId }) : null
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(StatusTag, { status: row.status, t }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("td", { className: "dwm-mono", children: row.path || "\u2014" }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("td", { children: sourceText(row.source, t) })
+          ] }, row.nodeId + "/" + row.workspaceId);
+        }) })
+      ] }) })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-group", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h4", { className: "dwm-methodTitle", style: { margin: 0 }, children: t("\u8FD1\u671F\u4EFB\u52A1\u8BB0\u5F55", "Recent task records") }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "dwm-hint", children: t("\u4EFB\u52A1\u8BB0\u5F55\u4FDD\u5B58\u5728\u672C\u8FDB\u7A0B\u5185\u5B58\u4E2D\uFF0C\u8FDB\u7A0B\u91CD\u542F\u540E\u6E05\u7A7A\u3002\u6A21\u578B\u5DE5\u5177 mesh_dispatch \u6D3E\u53D1\u540E\u4F1A\u5728\u6B64\u5217\u51FA\u3002", "Task records live in this process memory and clear on restart. They appear after mesh_dispatch runs.") }),
+      tasks.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "dwm-empty", children: t("\u6682\u65E0\u4EFB\u52A1\u8BB0\u5F55\u3002", "No task records yet.") }) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "dwm-tableWrap", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("table", { className: "dwm-table", "data-task-table": "", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("tr", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("th", { children: t("\u4EFB\u52A1", "Task") }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("th", { children: t("\u72B6\u6001", "State") }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("th", { children: t("\u76EE\u6807", "Target") }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("th", { children: t("\u6700\u8FD1\u66F4\u65B0", "Updated") })
+        ] }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("tbody", { children: tasks.map(function(task) {
+          return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("tr", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("td", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { children: task.objective || task.taskId }),
+              task.objective && task.objective !== task.taskId ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "dwm-monoSub", style: { marginLeft: 0 }, children: task.taskId }) : null,
+              task.error ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "dwm-taskErr", "data-task-error": "", children: task.error }) : null
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_dsh_client_ui_primitives3.Tag, { tone: taskTone(task.state), children: stateText(task.state, t) }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("td", { className: "dwm-mono", children: (peerLabels[task.nodeId] || task.nodeId) + " / " + task.workspaceId }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("td", { children: fmtAgo(task.updatedAt, data.generatedAt || Date.now(), t) })
+          ] }, task.taskId);
+        }) })
+      ] }) })
+    ] })
+  ] });
+}
+function MeshSection({ ctx }) {
+  var t = useT();
+  var st = React4.useState({ phase: "loading", data: null, error: "", status: 0, at: 0 });
+  var state = st[0], set3 = st[1];
+  var load = React4.useCallback(function() {
+    if (typeof fetch !== "function") {
+      set3(function(prev) {
+        return { phase: "error", data: prev.data, error: "fetch unavailable", status: 0, at: Date.now() };
+      });
+      return Promise.resolve(null);
+    }
+    return fetch(STATE_PATH, { method: "GET", credentials: "same-origin", headers: { accept: "application/json" } }).then(function(response) {
+      if (!response.ok) {
+        var err = new Error("HTTP " + response.status);
+        err.status = response.status;
+        throw err;
+      }
+      return response.json();
+    }).then(function(data2) {
+      set3({ phase: "ready", data: data2, error: "", status: 200, at: Date.now() });
+      return data2;
+    }).catch(function(err) {
+      set3(function(prev) {
+        return { phase: "error", data: prev.data, error: String(err && err.message || err), status: err && err.status || 0, at: Date.now() };
+      });
+      return null;
+    });
+  }, []);
+  React4.useEffect(function() {
+    load();
+    if (typeof document === "undefined") return;
+    var onVisible = function() {
+      if (!document.hidden) load();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return function() {
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [load]);
+  var landingSnap = React4.useSyncExternalStore(subscribeLanding, getLandingSnapshot, getLandingSnapshot);
+  var prevLandingVersion = React4.useRef(landingSnap.version);
+  React4.useEffect(function() {
+    if (landingSnap.version !== prevLandingVersion.current) {
+      prevLandingVersion.current = landingSnap.version;
+      load();
+    }
+  }, [landingSnap.version, load]);
+  var formState = React4.useState({ dirty: {}, saving: false, message: "", tone: "warn" });
+  var form = formState[0], setForm = formState[1];
+  function setField(key, value2) {
+    setForm(function(prev) {
+      var dirty = Object.assign({}, prev.dirty);
+      dirty[key] = value2;
+      return Object.assign({}, prev, { dirty, message: "" });
+    });
+  }
+  function saveConfig() {
+    var configValues = state.data && state.data.config || {};
+    var check = validateConfigDraft(form.dirty, configValues);
+    if (!check.ok || Object.keys(check.payload).length === 0) return;
+    setForm(function(prev) {
+      return Object.assign({}, prev, { saving: true, message: t("\u6B63\u5728\u4FDD\u5B58\u2026", "Saving\u2026"), tone: "" });
+    });
+    fetch(CONFIG_PATH, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify(check.payload)
+    }).then(function(response) {
+      return response.json().then(function(body) {
+        return { ok: response.ok, body };
+      });
+    }).then(function(result) {
+      if (!result.ok || !result.body || result.body.ok !== true) {
+        setForm(function(prev) {
+          return Object.assign({}, prev, { saving: false, message: result.body && result.body.error || t("\u4FDD\u5B58\u5931\u8D25", "Save failed"), tone: "err" });
+        });
+        return;
+      }
+      var pending = result.body.pendingRestart || [];
+      setForm({
+        dirty: {},
+        saving: false,
+        message: pending.length === 0 ? t("\u5DF2\u4FDD\u5B58\u5E76\u7ACB\u5373\u751F\u6548", "Saved and applied immediately") : t("\u5DF2\u4FDD\u5B58\uFF0C\u91CD\u542F\u540E\u751F\u6548\u5B57\u6BB5\uFF1A", "Saved. Fields applied after restart: ") + pending.join(", "),
+        tone: "ok"
+      });
+      if (result.body.state) set3({ phase: "ready", data: result.body.state, error: "", status: 200, at: Date.now() });
+      else load();
+    }).catch(function(err) {
+      setForm(function(prev) {
+        return Object.assign({}, prev, { saving: false, message: t("\u4FDD\u5B58\u5931\u8D25\uFF1A", "Save failed: ") + (err instanceof Error ? err.message : String(err)), tone: "err" });
+      });
+    });
+  }
+  var pairModalState = React4.useState({ open: false, tab: "import", seq: 0 });
+  var pairModal = pairModalState[0], setPairModal = pairModalState[1];
+  function openPair(tab) {
+    setPairModal(function(prev) {
+      return { open: true, tab: tab || "import", seq: prev.seq + 1 };
+    });
+  }
+  function closePair() {
+    setPairModal(function(prev) {
+      return Object.assign({}, prev, { open: false });
+    });
+  }
+  var advOpenState = React4.useState(false);
+  var advOpen = advOpenState[0], setAdvOpen = advOpenState[1];
+  var diagOpenState = React4.useState(false);
+  var diagOpen = diagOpenState[0], setDiagOpen = diagOpenState[1];
+  var topoOpenState = React4.useState(false);
+  var topoOpen = topoOpenState[0], setTopoOpen = topoOpenState[1];
+  var hubOpenState = React4.useState(false);
+  var hubOpen = hubOpenState[0], setHubOpen = hubOpenState[1];
+  var data = state.data;
+  var pairsElement = /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(PairModal, { open: pairModal.open, initialTab: pairModal.tab, onClose: closePair, onChanged: load }, pairModal.seq);
+  if (!data && state.phase === "loading") {
+    return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-page", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-headGroup", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h2", { className: "dwm-h2", children: t("\u8DE8\u673A\u4E92\u8054", "Cross-machine mesh") }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("p", { className: "dwm-intro", role: "status", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_dsh_client_ui_primitives3.StateDot, { state: "ongoing", size: 14 }),
+          " ",
+          t("\u6B63\u5728\u8BFB\u53D6\u673A\u5668\u8FDE\u63A5\u72B6\u6001\u2026", "Loading machine connection status\u2026")
+        ] })
+      ] }),
+      pairsElement
+    ] });
+  }
+  if (!data) {
+    var reason = state.status === 401 || state.status === 403 ? t("\u5F53\u524D\u767B\u5F55\u72B6\u6001\u5DF2\u5931\u6548\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55\u540E\u518D\u6253\u5F00\u672C\u9875\u3002", "Session expired. Sign in again and reopen this page.") : state.status === 404 ? t("\u5BBF\u4E3B\u672A\u63D0\u4F9B /api/mesh/state \u63A5\u53E3\uFF0C\u8BF7\u786E\u8BA4\u4E3B\u673A\u534A\u533A\u63D2\u4EF6\u5DF2\u542F\u7528\u3002", "Host does not serve /api/mesh/state. Verify the host-side plugin is enabled.") : state.error;
+    return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-page", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "dwm-headGroup", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h2", { className: "dwm-h2", children: t("\u8DE8\u673A\u4E92\u8054", "Cross-machine mesh") }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "dwm-errorBox", role: "alert", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "dwm-errorDetail", children: reason }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Btn, { variant: "outline", onClick: load, children: t("\u91CD\u8BD5", "Retry") }) }),
+      pairsElement
+    ] });
+  }
+  var peers = data.peers || [];
+  var tasks = data.tasks || [];
+  var transport = data.transport || { configured: false, reason: "" };
+  var notes = data.notes || [];
+  var onlineCount = peers.filter(function(p) {
+    return peerStatusOf(p) === "online";
+  }).length;
+  var draftCheck = validateConfigDraft(form.dirty, data.config || {});
+  var advMeta = Object.keys(form.dirty).length > 0 ? t("\u6709\u672A\u4FDD\u5B58\u7684\u4FEE\u6539", "Unsaved changes") + (!draftCheck.ok ? " \xB7 " + t("\u9700\u8C03\u6574\u53C2\u6570\u540E\u4FDD\u5B58", "adjust values to save") : "") : t("\u8D85\u65F6\u3001\u79DF\u7EA6\u4E0E\u5F52\u5C5E\u6587\u4EF6 \xB7 \u4FDD\u5B58\u540E\u7ACB\u5373\u751F\u6548", "Timeout, lease and assignment file \xB7 applied on save");
+  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-page", "data-mesh-page": "", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-headGroup", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h2", { className: "dwm-h2", children: t("\u8DE8\u673A\u4E92\u8054", "Cross-machine mesh") }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "dwm-intro", children: t("\u6DFB\u52A0\u5176\u4ED6\u8FD0\u884C DSH \u7684\u673A\u5668\u540E\uFF0C\u53EF\u5728\u5DE6\u4FA7\u300C\u8FDC\u7A0B\u5DE5\u4F5C\u533A\u300D\u4E2D\u76F4\u63A5\u6253\u5F00\u5BF9\u5E94\u673A\u5668\u4E0A\u7684\u9879\u76EE\u5E76\u53D1\u8D77\u4F1A\u8BDD\u3002", "After adding machines running DSH, open their workspaces under Remote workspaces in the sidebar and start sessions directly.") })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("section", { className: "dwm-group", "aria-label": t("\u5DF2\u8FDE\u63A5\u673A\u5668", "Connected machines"), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-groupHead", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("h3", { className: "dwm-h3", children: [
+          t("\u5DF2\u8FDE\u63A5\u673A\u5668", "Connected machines"),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "dwm-groupMeta", children: peers.length + t(" \u53F0 \xB7 ", " machines \xB7 ") + onlineCount + t(" \u53F0\u5728\u7EBF", " online") })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-actions", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Btn, { variant: "primary", icon: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_dsh_client_ui_primitives3.IconPlusOutlineRegular, { size: 14 }), onClick: () => {
+            openPair("import");
+          }, "data-open-pair": "", children: t("\u6DFB\u52A0\u673A\u5668", "Add machine") }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Btn, { variant: "outline", icon: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_dsh_client_ui_primitives3.IconRefreshOutlineRegular, { size: 13 }), onClick: load, children: t("\u5237\u65B0", "Refresh") })
+        ] })
+      ] }),
+      peers.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-card", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h4", { className: "dwm-methodTitle", style: { margin: 0 }, children: t("\u8FDE\u63A5\u7B2C\u4E00\u53F0\u8FDC\u7AEF\u673A\u5668", "Connect your first remote machine") }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "dwm-hint", children: t("\u6B65\u9AA4 1\uFF1A\u5728\u76EE\u6807\u673A\u5668\u6253\u5F00\u300C\u8BBE\u7F6E \u2192 \u8DE8\u673A\u4E92\u8054 \u2192 \u6DFB\u52A0\u673A\u5668\u300D\uFF0C\u5207\u6362\u81F3\u300C\u751F\u6210\u8FDE\u63A5\u540D\u7247\u300D\u5E76\u590D\u5236\u540D\u7247\u3002", "Step 1: on the target machine open Settings \u2192 Cross-machine mesh \u2192 Add machine, switch to Share my card and copy the card.") }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "dwm-hint", children: t("\u6B65\u9AA4 2\uFF1A\u70B9\u51FB\u300C\u6DFB\u52A0\u7B2C\u4E00\u53F0\u673A\u5668\u300D\uFF0C\u7C98\u8D34\u540D\u7247\u5E76\u70B9\u51FB\u300C\u6D4B\u8BD5\u5E76\u8FDE\u63A5\u300D\u3002\u8FDE\u63A5\u6210\u529F\u540E\uFF0C\u5BF9\u5E94\u5DE5\u4F5C\u533A\u53EF\u6DFB\u52A0\u5230\u4FA7\u680F\u3002", "Step 2: click Add machine below, paste the card and click Test and connect. Its workspaces can then be added to the sidebar.") }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "dwm-cardActions", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Btn, { variant: "primary", icon: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_dsh_client_ui_primitives3.IconPlusOutlineRegular, { size: 14 }), onClick: () => {
+          openPair("import");
+        }, children: t("\u6DFB\u52A0\u7B2C\u4E00\u53F0\u673A\u5668", "Add first machine") }) })
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "dwm-cardStack", children: peers.map(function(peer) {
+        return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(MachineCard, { peer, t, onProbe: load, onRepair: function() {
+          openPair("import");
+        } }, peer.nodeId);
+      }) })
+    ] }),
+    transport.reason ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-caution", role: "status", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "dwm-cautionIcon", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_dsh_client_ui_primitives3.IconWarningOutlineRegular, { size: 16 }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "dwm-cautionBody", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "dwm-cautionText", children: transport.reason }) })
+    ] }) : null,
+    notes.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "dwm-hint", children: notes.join(" \xB7 ") }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(FoldSectionWrap, { open: advOpen, setOpen: setAdvOpen, title: t("\u9AD8\u7EA7\u8BBE\u7F6E", "Advanced settings"), meta: advMeta, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(AdvancedForm, { t, data, form, setField, saveConfig }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(FoldSectionWrap, { open: diagOpen, setOpen: setDiagOpen, title: t("\u5DE5\u4F5C\u533A\u4E0E\u8FD1\u671F\u4EFB\u52A1", "Workspaces and recent tasks"), meta: t("\u76EE\u5F55\u6765\u6E90\u3001\u5F52\u5C5E\u914D\u7F6E\u4E0E\u4EFB\u52A1\u8BB0\u5F55", "Directory origins, placement and task records"), children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(WorkspacesAndTasks, { t, data, peers }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(FoldSectionWrap, { open: topoOpen, setOpen: setTopoOpen, title: t("\u4E92\u8054\u62D3\u6251", "Topology"), meta: peers.length + t(" \u53F0\u5BF9\u7AEF\u673A\u5668", " peer machines"), lazy: true, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(MeshTopology, { peers, tasks, t, selfLabel: t("\u672C\u673A", "This machine") }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(FoldSectionWrap, { open: hubOpen, setOpen: setHubOpen, title: t("\u6C47\u70B9\u4E0E\u7EC4\u7F51\uFF08Hub\uFF09", "Hub and domain"), meta: t("\u516C\u7F51\u6C47\u70B9\u76EE\u5F55\u4E0E\u4E2D\u7EE7\u7EC4\u7F51", "Public hub directory and relay network"), children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(DomainPanel, { onPaired: load }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "dwm-footer", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { children: t("\u5FEB\u7167\u66F4\u65B0\u4E8E ", "Snapshot updated ") + (state.at ? fmtClock(state.at) : "\u2014") }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { children: "\xB7" }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { children: t("\u673A\u5668\u72B6\u6001\u5728\u6253\u5F00\u672C\u9875\u3001\u5207\u56DE\u9875\u9762\u6216\u70B9\u51FB\u300C\u5237\u65B0\u300D\u65F6\u91CD\u65B0\u63A2\u6D4B\u3002", "Machine status refreshes when opening this page, returning to the tab, or clicking Refresh.") }),
+      state.phase === "error" ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { style: { color: "var(--dsw-alias-state-error-primary)" }, children: t("\u6700\u8FD1\u5237\u65B0\u5931\u8D25\uFF1A", "Last refresh failed: ") + state.error }) : null
+    ] }),
+    pairsElement
+  ] });
+}
+function FoldSectionWrap({ open, setOpen, title, meta, lazy, children: children2 }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(FoldSection, { open, onToggle: setOpen, title, meta, lazy: lazy === true, children: children2 });
+}
+function MeshSectionRoot(props) {
+  var t = useT();
+  return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(TopoBoundary, { t, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(MeshSection, { ctx: props.ctx }) });
 }
 function apply(ctx) {
-  claimPairingLink();
-  claimHubLink();
+  ensureAppCss();
+  captureLandingFromUrl();
+  if (typeof window !== "undefined") {
+    ctx.effect(function() {
+      function onHash() {
+        captureLandingFromUrl();
+      }
+      window.addEventListener("hashchange", onHash);
+      window.addEventListener("popstate", onHash);
+      return function() {
+        window.removeEventListener("hashchange", onHash);
+        window.removeEventListener("popstate", onHash);
+      };
+    }, "mesh: landing link hash watch");
+  }
   ctx.slots.inject("settings.section", function() {
     return ctx.slots.register({
       name: "settings.section",
       id: "mesh",
       order: 25,
       label: function() {
-        return t("\u5DE5\u4F5C\u533A\u7F51\u683C", "Workspace mesh");
+        return translateNow("\u8DE8\u673A\u4E92\u8054", "Cross-machine mesh");
       }
     }, function(props) {
-      return jsx4.jsx(TopoBoundary, { t, children: jsx4.jsx(MeshSection, Object.assign({}, props, { ctx })) });
+      return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(MeshSectionRoot, { ...props, ctx });
     });
   });
-  if (typeof ctx.inject === "function") {
-    ctx.inject(["protonWorkspace"], function(scoped) {
-      scoped.effect(function() {
-        return scoped.protonWorkspace.addSource(createMeshWorkspaceSource());
-      }, "mesh: proton workspace source");
+  ctx.slots.inject("shell.overlay", function() {
+    return ctx.slots.register({
+      name: "shell.overlay",
+      id: "mesh.link-confirm",
+      order: 50
+    }, function() {
+      return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(LandingOverlay, {});
     });
-  }
+  });
 }
 /*! Bundled license information:
 

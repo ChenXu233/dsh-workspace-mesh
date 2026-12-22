@@ -40,7 +40,7 @@ headless 组合没有 web server，两组都不挂载，设置页显示「路由
 
 ## 1. GET /api/mesh/state
 
-只读快照。设置页在打开、切回本页或点「立即刷新」时读它，不按定时器轮询：这一条要扇出到每个对端（读注册表 + 读它的整份会话列表），空转的轮询等于替所有人反复买单。
+只读快照。设置页在打开、切回本页或点「刷新」时读它，不按定时器轮询：这一条要扇出到每个对端（读注册表 + 读它的整份会话列表），空转的轮询等于替所有人反复买单。
 
 ```text
 { ok: true, version: 1, plugin, generatedAt,
@@ -92,7 +92,7 @@ headless 组合没有 web server，两组都不挂载，设置页显示「路由
 
 ## 4. GET /api/mesh/session
 
-读远端会话的尾部（页面里的「会话历史」）。
+读远端会话的尾部（供直接读取对端会话尾部的客户端调用；远程会话页使用 §8–§11 的事件与实时帧路由）。
 
 ```text
 GET /api/mesh/session?nodeId=<peer>&sessionId=<id>&limit=50
@@ -228,7 +228,7 @@ POST /api/mesh/pair   { token } 或 { link }
   → { ok, peers, peer }
 ```
 
-链接形如 `<本机地址>/#mesh-pair=<base64url JSON>`，负载是 `{ v: 1, nodeId, url, secret }`。负载放在 `#` 后面而不是查询串：Web UI 对 `/?token=` 会 302 到 `/`，查询串会被丢掉，片段会跟着走。名片的传递是**粘贴**：另一台机器把整条链接（或其中的 token）交给自己的 `/api/mesh/pair`，写进自己的 `peers`（`secret` 是这一对端专用的），随后重建传输、立即生效。链接的 origin 是生成方，在浏览器里打开它只会加载生成方的页面，导入不会发生在打开者那台机器上。
+链接形如 `<本机地址>/#mesh-pair=<base64url JSON>`，负载是 `{ v: 1, nodeId, url, secret }`。负载放在 `#` 后面而不是查询串：Web UI 对 `/?token=` 会 302 到 `/`，查询串会被丢掉，片段会跟着走。名片的传递是**粘贴**：另一台机器把整条链接（或其中的 token）交给自己的 `/api/mesh/pair`，写进自己的 `peers`（`secret` 是这一对端专用的），随后重建传输、立即生效。链接的 origin 是生成方，在浏览器里打开它只会加载生成方的页面：页面先弹出确认对话框并立即清除地址栏参数，点「确认连接」后才写入本机配置；若链接地址指向当前本机自身，弹窗改为提供「复制连接名片」按钮供转发到另一台机器。跨机导入的主路径是粘贴。
 
 生成这一侧如果还没有 `meshSecret`，会当场生成并落盘——否则发出去的名片在对方那儿验不过。
 
@@ -362,7 +362,7 @@ POST /api/mesh/hub-adopt  { token } 或 { link }
   → { ok, hub, secret }
 ```
 
-`hub-link` 生成 `#mesh-hub=<base64url {v,url,secret,nodeId}>`：加入方打开它，页面把负载 POST 回 `hub-adopt`，本机写入 `hub` 与共享密钥并起 agent，不需要重启。
+`hub-link` 生成 `#mesh-hub=<base64url {v,url,secret,nodeId}>`：加入方打开含该片段的链接会看到确认对话框，点击「确认加入」后页面把负载 POST 回 `hub-adopt`，本机写入 `hub` 与共享密钥并起 agent，不需要重启。
 
 ## 16. 为什么不用原生 settings 管道
 

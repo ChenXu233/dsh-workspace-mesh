@@ -48,7 +48,7 @@ flowchart LR
 | **Stays out of execution** | Across the machine boundary only `session/*` and `workspace/*` calls travel. |
 | **Degrades, does not crash** | No peers? The plugin still loads; `mesh_dispatch` reports `unavailable` and the other three tools keep working. |
 | **Zero runtime dependencies** | Plain JSON Schema tool definitions; cordis services are probed at runtime instead of imported from the host (SPEC §9.4). |
-| **Optionally composes with 质子** | When `dsh-proton-workspace` is mounted, the browser half registers this mesh as one workspace source (`ctx.protonWorkspace.addSource`), so the shipped add-workspace flow can pick a remote workspace. Absent proton the injection never resolves and nothing else changes. |
+| **Optionally composes with 质子** | With `dsh-proton-workspace-remote-mesh` (`dsh-proton-workspace`) the sidebar adds a four-level `Remote workspaces` tree (`Remote workspaces` → machine → peer workspace → session) and opens peer sessions in a remote page bound to its shell session. When the proton adapter exposes `protonWorkspaceLayout`, the tree flows below the local workspace list in one continuous scroll area (`stacked`); otherwise it renders in the adapter's default bottom pane. Adding a remote workspace goes through that section (`DirectoryBrowser` on the peer, with a machine preset when opened from a machine row), not the hero workspace picker. Proton packages are optional at runtime: without them the local sidebar and composer stay unchanged. |
 
 ## Requirements
 
@@ -68,7 +68,7 @@ dsh plugin --profile web add dsh-workspace-mesh
 
 Installing mounts it: the package's bundle layer ships the `insert` row (`id: mesh` /
 `name: dsh-workspace-mesh`, see [cordis.patch.yml](./packages/remote-mesh/cordis.patch.yml)), so a
-restart brings up the four tools, the **Workspace mesh** settings section and the pairing-link handler.
+restart brings up the four tools, the **Cross-machine mesh** settings section and the pairing-link confirmation handler.
 
 Configuration is not baked in: the settings page and pairing/hub links write
 `$DSH_HOME/mesh-config.json`. A deploy script that needs entry-level defaults writes a **non-insert
@@ -94,8 +94,8 @@ session in that directory.
 
 ### 2. Pair: exchange one link
 
-On the **peer** (the machine tasks are dispatched to) open Settings → Workspace mesh → **Pair a machine**
-and create a link; on the **caller** paste it into the import box on the same page. Import writes that
+On the **peer** (the machine tasks are dispatched to) open Settings → Cross-machine mesh → **Add machine** → **Share my card**
+and copy the link; on the **caller** open **Add machine → Import card** and paste it. Import writes that
 one `peers[]` entry and rebuilds the transport — hot, no restart.
 
 The card carries the peer's URL and a secret for that one peer, not the rotating login token, so a peer
@@ -129,7 +129,7 @@ id when it can and falls back to the directory when it cannot.
 
 ### 4. Restart, look, dispatch
 
-Restart the host so the entry is applied, then open Settings → **Workspace mesh** (or read
+Restart the host so the entry is applied, then open Settings → **Cross-machine mesh** (or read
 `GET /api/mesh/state`): `transport.kind` should read `typert`.
 
 Ask the model for a dispatch, or call the tool yourself:
@@ -177,9 +177,8 @@ Error codes: `unavailable`, `unknown-node`, `invalid-target`, `denied`, `node-of
 
 ## Settings page
 
-The browser half registers one surface: Settings → **Workspace mesh**. Transport and peer state,
-workspace placement, the topology canvas, one-click pairing, the hub section and the live config form
-all live on that page. Remote workspaces are virtual there: nothing is copied, the loop still runs on
+The browser half registers Settings → **Cross-machine mesh** plus a confirmation dialog (`shell.overlay`) when a pairing or hub link is opened.
+Machine cards, pairing, and collapsible groups (advanced hot settings, workspace placement and task records, topology, hub) live on that page. Remote workspaces are virtual there: nothing is copied, the loop still runs on
 the owning machine.
 
 ```text
@@ -188,7 +187,7 @@ browser routes   behind the host's signed-cookie fence
   POST /api/mesh/config       validate + persist a config patch, apply the hot fields
   GET  /api/mesh/workspaces   this node's native workspaces, published to peers
   GET  /api/mesh/session      tail of a remote session
-  POST /api/mesh/dispatch     dispatch from the page — the same code path as the tool
+  POST /api/mesh/dispatch     HTTP dispatch endpoint — the same code path as the tool
 
 peer routes      below the fence, authenticated by the mesh token
   POST /api/mesh/handshake    HMAC → short-lived mesh token

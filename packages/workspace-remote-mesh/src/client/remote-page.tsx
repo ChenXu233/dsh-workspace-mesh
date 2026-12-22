@@ -1,25 +1,26 @@
 /**
- * The remote conversation page.
+ * Remote conversation page rendered through the official slots.
  *
- * Two seats of the shipped conversation are shadowed while a dispatch target is
- * set: the session header and the transcript area. Both draw the shipped entry
- * when no target is set, so this machine's conversation is byte-for-byte the
- * official one; with a target, the header names the peer and the transcript is
- * the peer Session's log assembled by the shipped Chat definitions.
- *
- * The composer is not touched: the shipped bar already routes its submit to the
- * peer (the adapter's tap), and its draft/machine is the one the page keeps.
+ * Header, transcript and frame shadow the shipped seats only while a dispatch
+ * target is bound to this seat's shell Session. Otherwise each seat renders
+ * the shipped entry untouched, so local Sessions keep their exact official UI.
  */
 import { Component, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 import type { Context } from '@deepseek-ai/cordis'
-import { IconGlobeOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
-import { clearDispatchTarget } from './dispatch-target'
+import {
+  Button, IconGlobeOutlineRegular, IconWarningOutlineRegular, StateDot, Tag, Tooltip,
+} from '@deepseek-ai/dsh-client-ui-primitives'
+import { clearDispatchTarget, useActiveRemoteTarget } from './dispatch-target'
 import type { DispatchTarget } from './dispatch-target'
 import { useRemoteChatView } from './remote-chat'
 import type { RemoteChatView } from './remote-chat'
-import { setShellSession, useRemotePageState } from './remote-session'
+import {
+  dismissComposerNotice, dismissSendFailure, refreshRemotePage, retryRemoteMessage,
+  setComposerNotice, setShellSession, useRemotePageState,
+} from './remote-session'
 import type { RemotePageState } from './remote-session'
+import { restoreTextToComposer } from './composer-bridge'
 import type { RemoteTranslate } from './locales'
 
 /** The slot registry slice this module reads. */
@@ -30,7 +31,7 @@ interface SlotSeat {
 /** One registration, as this module uses it. */
 interface StoredEntryLike {
   readonly component: unknown
-  readonly options?: { readonly id?: string; readonly key?: string; readonly priority?: number }
+  readonly options?: { readonly id?: string, readonly key?: string, readonly priority?: number }
   readonly store?: { create?: () => { getSnapshot(): unknown, subscribe(listener: () => void): () => void, actions?: Record<string, unknown> } }
   readonly locale?: string
   readonly children?: Record<string, unknown>
@@ -45,7 +46,6 @@ interface KitSources {
   scope?: { sessionId?: string | undefined }
   owner?: Record<string, unknown>
   hookContext?: unknown
-  /** Wrap the assembled kit before the entry receives it. */
   kitTap?: (kit: Record<string, unknown>) => Record<string, unknown>
 }
 
@@ -62,41 +62,21 @@ export interface ProtonOutlet {
 /** The proton service: entry drawing plus seat shadowing. */
 export interface ProtonSeat {
   entryFace(entry: StoredEntryLike, sources?: KitSources): ReactNode
+  renderEntry?(entry: StoredEntryLike, owner: Record<string, unknown>): ReactNode
   connect(outlets: readonly ProtonOutlet[], options?: { split?: unknown }): () => void
 }
 
-/**
- * Read the proton service without a hard package dependency (this bundle only
- * declares the runtime name; the composition may or may not carry proton).
- * @param ctx - client root context.
- * @returns the service, when the composition has one.
- */
 export function protonOf(ctx: Context): ProtonSeat | undefined {
   return (ctx as unknown as { proton?: ProtonSeat }).proton
 }
 
-/** User-facing copy the page adds on top of the shipped strings. */
-export interface RemotePageCopy {
-  readonly node: string
-  readonly workspace: string
-  readonly session: string
-  readonly back: string
-  readonly empty: string
-  readonly emptyHint: string
-  readonly running: string
-  readonly failed: string
-}
-
-/** Services and copy one page render needs. */
 export interface RemotePageContext {
   readonly ctx: Context
   readonly t: RemoteTranslate
 }
 
-/** Owner props the shipped seats hand their occupants. */
 type SeatOwner = Record<string, unknown>
 
-/** Standard (root-provided) props among a seat's occupant props. */
 export function standardOf(owner: SeatOwner): Record<string, unknown> {
   const standard: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(owner)) {
@@ -105,15 +85,6 @@ export function standardOf(owner: SeatOwner): Record<string, unknown> {
   return standard
 }
 
-/**
- * The render-site owner props of a seat, without the standard kit.
- *
- * A shadowing outlet receives the host's whole kit (hooks, translator, slot
- * faces) as its props; those belong in `standard`, not in the entry's owner
- * props — the owner props are spread last and would undo a kit tap.
- * @param owner - the outlet's props.
- * @returns the seat-specific props only.
- */
 export function seatPropsOf(owner: SeatOwner): Record<string, unknown> {
   const own: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(owner)) {
@@ -127,15 +98,6 @@ export function seatPropsOf(owner: SeatOwner): Record<string, unknown> {
 
 const storeInstances = new WeakMap<object, Map<string, { useStore: unknown, actions: unknown }>>()
 
-/**
- * Bind an entry's declared store exactly once per (entry, session).
- *
- * The host keeps one instance per scope; rebuilding it per render would reset
- * the transcript's fold state on every frame.
- * @param entry - the entry declaring the store.
- * @param sessionId - session scope the instance belongs to.
- * @returns `useStore` and `actions`, or undefined when the seat has no store.
- */
 export function storeSeat(entry: StoredEntryLike, sessionId?: string): { useStore: unknown, actions: unknown } | undefined {
   const decl = entry.store
   if (decl === undefined || typeof decl.create !== 'function') return undefined
@@ -171,7 +133,6 @@ export function storeSeat(entry: StoredEntryLike, sessionId?: string): { useStor
   return bound
 }
 
-/** Find one registered entry by slot and (for keyed/list seats) identity. */
 export function findEntry(ctx: Context, slot: string, id?: string): StoredEntryLike | undefined {
   const slots = (ctx as unknown as { slots?: SlotSeat }).slots
   const entries = slots?.entriesOfSlot(slot) ?? []
@@ -179,7 +140,6 @@ export function findEntry(ctx: Context, slot: string, id?: string): StoredEntryL
   return entries.find(entry => entry.options?.id === id)
 }
 
-/** Kit sources with this package's locale and store seats. */
 function sourcesFor(ctx: Context): Pick<KitSources, 'translate' | 'storeOf'> {
   const locale = (ctx as unknown as { locale?: { bind(namespace: string): unknown } }).locale
   return {
@@ -188,34 +148,23 @@ function sourcesFor(ctx: Context): Pick<KitSources, 'translate' | 'storeOf'> {
   }
 }
 
-/** Contain one page failure so the official conversation can take the seat back. */
 class PageBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   constructor(props: { children: ReactNode }) {
     super(props)
     this.state = { failed: false }
   }
-
   static getDerivedStateFromError(): { failed: boolean } {
     return { failed: true }
   }
-
   override componentDidCatch(error: unknown): void {
     console.error('[remote-mesh] remote page failed:', error)
   }
-
   override render(): ReactNode {
     if (this.state.failed) return null
     return this.props.children
   }
 }
 
-/**
- * Fold visibility for one row: the shipped flow hides folded rows with the
- * `hidden` attribute, and this page has no fold clock of its own.
- * @param hidden - desired visibility.
- * @param reveal - browser-find callback (unused here).
- * @returns the row ref.
- */
 function useGroupAction(hidden: boolean, reveal: () => void): { current: HTMLDivElement | null } {
   const ref = useRef<HTMLDivElement | null>(null)
   useLayoutEffect(() => {
@@ -227,11 +176,6 @@ function useGroupAction(hidden: boolean, reveal: () => void): { current: HTMLDiv
   return ref
 }
 
-/**
- * Hide or show one group header row.
- * @param ref - the header element.
- * @param hidden - desired visibility.
- */
 function useGroupHeaderAction(ref: { current: HTMLElement | null }, hidden: boolean): void {
   useLayoutEffect(() => {
     const element = ref.current
@@ -241,24 +185,15 @@ function useGroupHeaderAction(ref: { current: HTMLElement | null }, hidden: bool
   }, [ref, hidden])
 }
 
-/**
- * Draw the shipped entry this seat would have rendered.
- *
- * A component of its own on purpose: `entryFace` runs React hooks inline, so a
- * caller that sometimes draws an entry and sometimes does not would change its
- * own hook count between renders.
- * @param props.ctx - client root context.
- * @param props.entry - the shadowed registration.
- * @param props.owner - the seat's occupant props.
- * @returns the shipped content.
- */
+/** Draw the shipped entry this seat would have rendered. */
 export function ShippedSlot({ ctx, entry, owner }: {
   ctx: Context
-  entry: StoredEntryLike
+  entry: StoredEntryLike | undefined
   owner: SeatOwner
 }): ReactNode {
   const proton = protonOf(ctx)
-  if (proton === undefined) return null
+  if (proton === undefined || entry === undefined) return null
+  if (typeof proton.renderEntry === 'function') return proton.renderEntry(entry, owner)
   return proton.entryFace(entry, {
     ...sourcesFor(ctx),
     standard: standardOf(owner),
@@ -268,18 +203,9 @@ export function ShippedSlot({ ctx, entry, owner }: {
 }
 
 /**
- * Draw the shipped conversation frame for one seat.
- *
- * While a dispatch target is set the frame must NOT stay in its blank-session
- * hero posture: the local Session has no turns (every message goes to the peer),
- * so the shipped hero would keep the welcome block and a centered composer
- * under the remote transcript forever. Presenting the Session as no longer
- * blank is the one input that decides it — the frame then docks the composer
- * exactly as on a conversation that has started.
- * @param props.ctx - client root context.
- * @param props.entry - the shadowed main-conversation registration.
- * @param props.owner - the seat's occupant props.
- * @returns the shipped conversation frame.
+ * Draw the shipped conversation frame for one seat. While this seat owns a
+ * remote target, present the frame as non-blank so the composer docks at the
+ * bottom instead of rendering the hero welcome layout.
  */
 export function ShippedConversation({ ctx, entry, owner }: {
   ctx: Context
@@ -287,11 +213,8 @@ export function ShippedConversation({ ctx, entry, owner }: {
   owner: SeatOwner
 }): ReactNode {
   const proton = protonOf(ctx)
-  const state = useRemotePageState()
-  const active = state.target !== undefined
-  // The kit (and the tap inside it) is memoized per registration identity, so a
-  // mode switch has to hand it a new identity: otherwise the posture flip never
-  // reaches the frame.
+  const activeTarget = useActiveRemoteTarget(typeof owner.sessionId === 'string' ? owner.sessionId : undefined)
+  const active = activeTarget !== undefined
   const seat = useMemo(() => (active ? { ...entry } : entry), [active, entry])
   if (proton === undefined) return null
   return proton.entryFace(seat, {
@@ -300,7 +223,6 @@ export function ShippedConversation({ ctx, entry, owner }: {
     scope: { sessionId: typeof owner.sessionId === 'string' ? owner.sessionId : undefined },
     owner: seatPropsOf(owner),
     kitTap: (kit: Record<string, unknown>) => {
-      // No target: this machine's page, untouched.
       if (!active) return kit
       const actual = kit['useSession'] as ((selector: (snapshot: unknown) => unknown) => unknown) | undefined
       const useSession = actual === undefined
@@ -315,81 +237,204 @@ export function ShippedConversation({ ctx, entry, owner }: {
   })
 }
 
-/** One small header line naming the machine, workspace and Session. */
+/** Composer model/permission/plan seats: read-only remote note or shipped control. */
+export function RemoteInputControl({ ctx, entry, owner, kind, t }: {
+  ctx: Context
+  entry: StoredEntryLike
+  owner: SeatOwner
+  kind: 'model' | 'permission' | 'plan'
+  t: RemoteTranslate
+}): ReactNode {
+  const target = useActiveRemoteTarget(typeof owner.sessionId === 'string' ? owner.sessionId : undefined)
+  if (target === undefined) return <ShippedSlot ctx={ctx} entry={entry} owner={owner} />
+  if (kind === 'plan') return null
+  return (
+    <Tooltip label={t('composer.remoteControlHint')} side="top" delayMs={300}>
+      <span>
+        <Tag tone="outline">{kind === 'model' ? t('composer.model') : t('composer.permission')}</Tag>
+      </span>
+    </Tooltip>
+  )
+}
+
+function pad(n: number): string { return n < 10 ? '0' + n : String(n) }
+function clockLabel(ms: number): string {
+  const d = new Date(ms)
+  return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds())
+}
+
+function peerTag(tone: 'success' | 'danger' | 'neutral' | 'warning', label: string): ReactNode {
+  return <Tag tone={tone}>{label}</Tag>
+}
+
+/** Header naming the target workspace, machine and connection state. */
 export function RemoteSessionHeader({ ctx, owner, t, shipped }: RemotePageContext & { owner: SeatOwner, shipped: StoredEntryLike }): ReactNode {
+  const activeTarget = useActiveRemoteTarget(typeof owner.sessionId === 'string' ? owner.sessionId : undefined)
   const state = useRemotePageState()
-  const target = state.target
-  if (target === undefined) return <ShippedSlot ctx={ctx} entry={shipped} owner={owner} />
+  if (activeTarget === undefined) return <ShippedSlot ctx={ctx} entry={shipped} owner={owner} />
+  const target = state.target ?? activeTarget
   return (
     <div data-remote-session-header="" style={HEADER}>
-      <span style={HEADER_ICON}><IconGlobeOutlineRegular size={14} /></span>
-      <span style={HEADER_MAIN} title={`${target.nodeLabel} · ${target.title}`}>
-        <span style={HEADER_TITLE}>{target.nodeLabel} · {target.title}</span>
-        <span style={HEADER_PATH}>{target.remotePath}</span>
-        {state.sessionId === undefined ? null : (
-          <span style={HEADER_PATH}>session {state.sessionId.slice(0, 12)}</span>
-        )}
+      <span style={HEADER_ICON}><IconGlobeOutlineRegular size={15} /></span>
+      <span style={HEADER_MAIN} title={`${target.nodeLabel} · ${target.title} · ${target.remotePath}`}>
+        <span style={HEADER_TITLE}>{target.title === '' ? target.workspaceId : target.title}</span>
+        <span style={HEADER_PATH}>{target.nodeLabel} · {target.remotePath}</span>
       </span>
-      {state.phase === 'error' ? <span style={HEADER_ERROR}>{t('page.failed')}</span> : null}
-      {state.running ? <span style={HEADER_RUNNING}>{t('page.running')}</span> : null}
-      <button type="button" style={HEADER_BACK} onClick={() => { clearDispatchTarget() }}>
-        {t('page.back')}
-      </button>
+      <span style={HEADER_TAGS}>
+        {state.sessionId === undefined
+          ? peerTag('neutral', t('page.newSession'))
+          : state.phase === 'error'
+            ? peerTag('danger', t('page.failed'))
+            : state.phase === 'opening' || state.lastSyncedAt === undefined
+              ? peerTag('neutral', t('page.connecting'))
+              : peerTag('success', t('page.online'))}
+        {state.running ? (
+          <span style={HEADER_RUNNING}>
+            <StateDot state="ongoing" size={12} />
+            <span>{t('page.running')}</span>
+          </span>
+        ) : null}
+      </span>
+      <span style={HEADER_BACK}>
+        <Button variant="ghost" size="sm" onClick={() => { clearDispatchTarget() }}>{t('page.back')}</Button>
+      </span>
     </div>
   )
 }
 
-/** The transcript: the peer Session's events drawn by the shipped Chat flow. */
+const EMPTY_EVENTS: readonly never[] = []
+const EMPTY_LIVE: readonly never[] = []
+
+/** The transcript: peer Session's events drawn by the shipped Chat flow. */
 export function RemoteTranscript({ ctx, owner, t, shipped }: RemotePageContext & { owner: SeatOwner, shipped: StoredEntryLike }): ReactNode {
+  const activeTarget = useActiveRemoteTarget(typeof owner.sessionId === 'string' ? owner.sessionId : undefined)
   const state = useRemotePageState()
   const flow = useMemo(() => findEntry(ctx, 'conversation.chat.flow'), [ctx])
-  // The page runs inside a local (blank) Session. While it does, that Session
-  // is a shell, not a conversation on this machine: publish it so the workspace
-  // list can leave it out.
   const useSession = owner.useSession as ((selector: (snapshot: unknown) => unknown) => unknown) | undefined
   const blank = useSession === undefined
     ? undefined
-    : useSession((snapshot) => (snapshot as { blank?: boolean } | undefined)?.blank)
+    : useSession(snapshot => (snapshot as { blank?: boolean } | undefined)?.blank)
   const shellId = typeof owner.sessionId === 'string' ? owner.sessionId : undefined
+  const active = activeTarget !== undefined
   useEffect(() => {
-    setShellSession(state.target !== undefined && blank === true ? shellId : undefined)
-  }, [state.target !== undefined, blank, shellId])
+    setShellSession(active && (blank === true || shellId === state.target?.shellSessionId) ? shellId : undefined)
+  }, [active, blank, shellId, state.target?.shellSessionId])
   useEffect(() => () => { setShellSession(undefined) }, [])
-  const view = useRemoteChatView(ctx, state.events, state.live, state.hasMore)
-  const snapshot = view.snapshot()
-  const columnRef = useRef<HTMLDivElement | null>(null)
 
-  // Follow the tail: the enclosing scrollport belongs to the shipped layout,
-  // so the page only asks it to stay at the bottom when the reader already is.
+  const target = activeTarget
+  const sessionKey = target === undefined ? 'local' : `${target.nodeId}/${target.workspaceId}/${state.sessionId ?? 'draft'}/${String(target.viewNonce ?? 0)}`
+  const view = useRemoteChatView(
+    ctx,
+    active ? state.events : EMPTY_EVENTS,
+    active ? state.live : EMPTY_LIVE,
+    active ? state.hasMore : false,
+    sessionKey,
+  )
+
+  const columnRef = useRef<HTMLDivElement | null>(null)
   const revision = state.revision
   useEffect(() => {
+    if (!active) return
     const node = columnRef.current
     if (node === null) return
     const scroller = node.closest('[data-conversation-scroll]') as HTMLElement | null
     if (scroller === null) return
     const distance = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight
-    if (distance < 160 || revision === 0) {
-      scroller.scrollTop = scroller.scrollHeight
-    }
-  }, [revision])
+    if (distance < 160 || revision === 0) scroller.scrollTop = scroller.scrollHeight
+  }, [revision, active])
 
-  if (state.target === undefined) return <ShippedSlot ctx={ctx} entry={shipped} owner={owner} />
+  if (!active || target === undefined) return <ShippedSlot ctx={ctx} entry={shipped} owner={owner} />
 
+  const snapshot = view.snapshot()
   const order = snapshot?.order ?? []
-  const content = flow === undefined || order.length === 0
-    ? (
+  let body: ReactNode
+  if (order.length > 0 && flow !== undefined) {
+    body = <FlowSlot ctx={ctx} flow={flow} view={view} owner={owner} state={state} t={t} />
+  } else if (state.sessionId === undefined) {
+    body = (
       <div style={EMPTY}>
-        <div style={EMPTY_TITLE}>{t('page.empty')}</div>
-        <div style={EMPTY_HINT}>{t('page.emptyHint')}</div>
+        <div style={EMPTY_TITLE}>{t('page.newSession')}</div>
+        <div style={EMPTY_HINT}>{t('page.newSessionHint', { node: target.nodeLabel, name: target.title })}</div>
       </div>
     )
-    : <FlowSlot ctx={ctx} flow={flow} view={view} owner={owner} state={state} />
+  } else if (state.lastSyncedAt === undefined && state.phase !== 'error') {
+    body = (
+      <div style={EMPTY} role="status">
+        <StateDot state="ongoing" size={14} />
+        <div style={EMPTY_TITLE}>{t('page.loading')}</div>
+        <div style={EMPTY_HINT}>{t('page.loadingHint', { node: target.nodeLabel })}</div>
+      </div>
+    )
+  } else if (state.lastSyncedAt !== undefined || state.phase !== 'error') {
+    body = (
+      <div style={EMPTY}>
+        <div style={EMPTY_TITLE}>{t('page.empty')}</div>
+        <div style={EMPTY_HINT}>{t('page.emptyHint', { node: target.nodeLabel })}</div>
+      </div>
+    )
+  } else {
+    body = null
+  }
 
   return (
     <PageBoundary>
       <div data-remote-transcript="" style={TRANSCRIPT}>
         <div ref={columnRef} style={COLUMN}>
-          {content}
+          {state.phase === 'error' ? (
+            <div style={SYNC_BOX} role="status" data-remote-sync-error="">
+              <div style={SYNC_HEAD}>
+                <IconWarningOutlineRegular size={15} />
+                <span>{t('page.syncInterrupted', { node: target.nodeLabel })}</span>
+              </div>
+              <div style={SYNC_TEXT}>
+                {(state.lastSyncedAt !== undefined ? t('page.syncLastAt', { time: clockLabel(state.lastSyncedAt) }) + ' · ' : '') + t('page.syncDetail')}
+              </div>
+              {state.error ? <div style={SYNC_REASON}>{state.error}</div> : null}
+              <div><Button variant="outline" size="sm" onClick={() => { refreshRemotePage() }}>{t('page.retryNow')}</Button></div>
+            </div>
+          ) : null}
+          {body}
+          {state.sendFailure !== undefined ? (
+            <div style={SEND_BOX} role="alert" data-remote-send-error="">
+              <div style={SEND_HEAD}>
+                <span style={{ display: 'inline-flex', flex: 'none', marginTop: 2 }}><IconWarningOutlineRegular size={15} /></span>
+                <span>{t('send.failedTitle')}</span>
+              </div>
+              <div style={SEND_DETAIL}>{state.sendFailure.message}</div>
+              <div style={SEND_PREVIEW}>{state.sendFailure.text}</div>
+              <div style={SEND_DETAIL}>{t('send.hint')}</div>
+              <div style={SEND_ACTIONS}>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  disabled={state.sendFailure.retrying || state.sending}
+                  onClick={() => { void retryRemoteMessage() }}
+                  data-send-retry=""
+                >
+                  {state.sendFailure.retrying ? t('send.retrying') : t('send.retry')}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    if (restoreTextToComposer(state.sendFailure?.text ?? '')) dismissSendFailure()
+                  }}
+                  data-send-restore=""
+                >
+                  {t('send.restore')}
+                </Button>
+                <Button variant="ghost" size="sm" onClick={() => { dismissSendFailure() }} data-send-dismiss="">
+                  {t('send.dismiss')}
+                </Button>
+              </div>
+            </div>
+          ) : null}
+          {state.composerNotice !== undefined ? (
+            <div style={NOTICE_BOX} role="status" data-remote-composer-notice="">
+              <div style={NOTICE_TEXT}>{state.composerNotice}</div>
+              <Button variant="ghost" size="sm" onClick={() => { dismissComposerNotice() }}>{t('composer.dismissNotice')}</Button>
+            </div>
+          ) : null}
         </div>
       </div>
     </PageBoundary>
@@ -397,20 +442,21 @@ export function RemoteTranscript({ ctx, owner, t, shipped }: RemotePageContext &
 }
 
 /** Draw the shipped Chat flow over the page's assembled snapshot. */
-function FlowSlot({ ctx, flow, view, owner, state }: {
+function FlowSlot({ ctx, flow, view, owner, state, t }: {
   ctx: Context
   flow: StoredEntryLike
   view: RemoteChatView
   owner: SeatOwner
   state: RemotePageState
+  t: RemoteTranslate
 }): ReactNode {
   const proton = protonOf(ctx)
+  const target = state.target
   if (proton === undefined) return null
   const snapshot = view.snapshot()
   const order = snapshot?.order ?? []
   const entries = order.map(key => ({ kind: 'node' as const, key }))
   const noop = (): void => {}
-  const target = state.target
   const localUseSession = owner.useSession as ((selector: (snapshot: unknown) => unknown) => unknown) | undefined
   const running = state.running
   const useSession = localUseSession === undefined
@@ -419,6 +465,14 @@ function FlowSlot({ ctx, flow, view, owner, state }: {
       ...(localUseSession(value => value) as Record<string, unknown> | undefined),
       running,
     })
+  const nodeLabel = target?.nodeLabel ?? ''
+  const openRemoteFile = (arg: unknown): Promise<void> => {
+    let path = ''
+    if (typeof arg === 'string') path = arg
+    else if (arg !== null && typeof arg === 'object' && typeof (arg as { path?: unknown }).path === 'string') path = (arg as { path: string }).path
+    if (path !== '') setComposerNotice(t('page.remoteFileNotice', { node: nodeLabel, path }))
+    return Promise.resolve()
+  }
   return proton.entryFace(flow, {
     ...sourcesFor(ctx),
     standard: { ...standardOf(owner), useSession },
@@ -432,111 +486,71 @@ function FlowSlot({ ctx, flow, view, owner, state }: {
       lastInputTurn: undefined,
       deferCollapse: false,
       cwd: target?.remotePath,
-      openFile: async () => undefined,
+      openFile: openRemoteFile,
       inspectCall: undefined,
       forkAt: noop,
       loadImage: () => Promise.resolve(''),
-      // Slot-level hooks the host would bind when *it* renders this child: the
-      // seat declaration carries them, and drawing the entry directly skips
-      // that binding, so the page supplies equivalent ones.
       useGroupAction,
       useGroupHeaderAction,
     },
   })
 }
 
-const TRANSCRIPT: React.CSSProperties = {
-  display: 'flex',
-  flex: 1,
-  minHeight: 0,
-  flexDirection: 'column',
-  paddingTop: 16,
-}
-
+const TRANSCRIPT: React.CSSProperties = { display: 'flex', flex: 1, minHeight: 0, flexDirection: 'column', paddingTop: 16 }
 const COLUMN: React.CSSProperties = {
-  display: 'flex',
-  flexDirection: 'column',
-  width: '100%',
-  maxWidth: 'var(--dsh-chat-content-width, 760px)',
-  margin: '0 auto',
-  paddingBottom: 24,
+  display: 'flex', flexDirection: 'column', width: '100%', maxWidth: 'var(--dsh-chat-content-width, 760px)',
+  margin: '0 auto', paddingBottom: 24, gap: 12,
 }
-
 const EMPTY: React.CSSProperties = {
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 6,
-  alignItems: 'center',
-  justifyContent: 'center',
-  padding: '72px 24px',
-  textAlign: 'center',
+  display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center', justifyContent: 'center',
+  padding: '72px 24px', textAlign: 'center',
 }
-
-const EMPTY_TITLE: React.CSSProperties = {
-  fontSize: 14,
-  color: 'var(--dsw-alias-label-secondary)',
-}
-
-const EMPTY_HINT: React.CSSProperties = {
-  fontSize: 12,
-  color: 'var(--dsw-alias-label-tertiary)',
-}
-
-const HEADER: React.CSSProperties = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: 8,
-  minWidth: 0,
-  padding: '6px 0',
-}
-
-const HEADER_ICON: React.CSSProperties = {
-  display: 'inline-flex',
-  color: 'var(--dsw-alias-label-tertiary)',
-}
-
-const HEADER_MAIN: React.CSSProperties = {
-  display: 'flex',
-  alignItems: 'baseline',
-  gap: 8,
-  minWidth: 0,
-  overflow: 'hidden',
-}
-
+const EMPTY_TITLE: React.CSSProperties = { fontSize: 14, color: 'var(--dsw-alias-label-secondary)' }
+const EMPTY_HINT: React.CSSProperties = { fontSize: 12, color: 'var(--dsw-alias-label-secondary)', maxWidth: 480 }
+const HEADER: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, padding: '6px 0' }
+const HEADER_ICON: React.CSSProperties = { display: 'inline-flex', flex: 'none', color: 'var(--dsw-alias-label-tertiary)' }
+const HEADER_MAIN: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 1, minWidth: 0 }
 const HEADER_TITLE: React.CSSProperties = {
-  fontSize: 13,
-  fontWeight: 600,
-  color: 'var(--dsw-alias-label-primary)',
-  whiteSpace: 'nowrap',
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
+  fontSize: 14, fontWeight: 500, lineHeight: '20px', color: 'var(--dsw-alias-label-primary)',
+  whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
 }
-
 const HEADER_PATH: React.CSSProperties = {
-  fontSize: 12,
-  color: 'var(--dsw-alias-label-tertiary)',
-  whiteSpace: 'nowrap',
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
+  fontSize: 12, lineHeight: '16px', color: 'var(--dsw-alias-label-tertiary)',
+  whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
 }
-
+const HEADER_TAGS: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 6, flex: 'none', marginLeft: 'auto' }
 const HEADER_RUNNING: React.CSSProperties = {
-  fontSize: 12,
-  color: 'var(--dsw-alias-label-secondary)',
+  display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, color: 'var(--dsw-alias-label-secondary)',
 }
-
-const HEADER_ERROR: React.CSSProperties = {
-  fontSize: 12,
-  color: 'var(--dsw-alias-status-error, #d14343)',
+const HEADER_BACK: React.CSSProperties = { flex: 'none' }
+const SYNC_BOX: React.CSSProperties = {
+  display: 'flex', flexDirection: 'column', gap: 8, padding: 12, borderRadius: 'var(--dsw-radius-lg)',
+  border: '0.5px solid color-mix(in srgb, var(--dsw-alias-state-warn-primary) 40%, transparent)',
+  background: 'var(--dsw-alias-state-warn-tertiary)', marginBottom: 8,
 }
-
-const HEADER_BACK: React.CSSProperties = {
-  marginLeft: 'auto',
-  border: 'none',
-  background: 'transparent',
-  color: 'var(--dsw-alias-label-secondary)',
-  cursor: 'pointer',
-  fontSize: 12,
-  padding: '2px 6px',
-  borderRadius: 6,
+const SYNC_HEAD: React.CSSProperties = {
+  display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, lineHeight: '20px', fontWeight: 500,
+  color: 'var(--dsw-alias-label-primary)',
 }
+const SYNC_TEXT: React.CSSProperties = { fontSize: 13, lineHeight: '20px', color: 'var(--dsw-alias-label-secondary)' }
+const SYNC_REASON: React.CSSProperties = { fontSize: 12, lineHeight: '18px', color: 'var(--dsw-alias-label-tertiary)', overflowWrap: 'anywhere' }
+const SEND_BOX: React.CSSProperties = {
+  display: 'flex', flexDirection: 'column', gap: 10, padding: 12, borderRadius: 'var(--dsw-radius-md)',
+  background: 'color-mix(in srgb, var(--dsw-alias-state-error-primary) 10%, transparent)',
+}
+const SEND_HEAD: React.CSSProperties = {
+  display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13, lineHeight: '20px', fontWeight: 500,
+  color: 'var(--dsw-alias-state-error-primary)',
+}
+const SEND_DETAIL: React.CSSProperties = { fontSize: 12, lineHeight: '18px', color: 'var(--dsw-alias-label-secondary)', overflowWrap: 'anywhere' }
+const SEND_PREVIEW: React.CSSProperties = {
+  padding: '8px 10px', borderRadius: 'var(--dsw-radius-sm)', background: 'var(--dsw-alias-bg-module-platform)',
+  fontSize: 13, lineHeight: '20px', color: 'var(--dsw-alias-label-primary)', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere',
+}
+const SEND_ACTIONS: React.CSSProperties = { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8 }
+const NOTICE_BOX: React.CSSProperties = {
+  display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8,
+  padding: '10px 12px', borderRadius: 'var(--dsw-radius-md)', border: '0.5px solid var(--dsw-alias-border-l2)',
+  background: 'var(--dsw-alias-bg-layer-1)',
+}
+const NOTICE_TEXT: React.CSSProperties = { fontSize: 12, lineHeight: '18px', color: 'var(--dsw-alias-label-secondary)', flex: 1, minWidth: 0 }

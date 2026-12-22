@@ -43,7 +43,7 @@ pwsh <pack>/scripts/sync-plugin.ps1 -Plugin dsh-workspace-mesh
 - 容器日志出现 `[dev] linked: dsh-workspace-mesh`
 - 容器日志出现 `[mesh] registered mesh_list_nodes / mesh_status / mesh_dispatch / mesh_task_status`
 - 容器日志出现 `[mesh] settings page route mounted at /api/mesh/state`
-- 浏览器打开日志末尾的 `?token=` 地址 → 设置 → 「工作区网格」
+- 浏览器打开日志末尾的 `?token=` 地址 → 设置 → 「跨机互联」
 - 新会话里让模型调 `mesh_list_nodes`：出现工具调用卡片，返回的 roster 与 `assignment.yml` 一致
 
 前三条对应「插件加载了」，后两条对应「模型看得见工具」——这是两件事，别只看前三条就宣布成功。
@@ -57,20 +57,27 @@ pwsh <pack>/scripts/sync-plugin.ps1 -Plugin dsh-workspace-mesh
 
 ### 1.5 侧栏工作区：三个质子包 + 一个区段包
 
-侧栏工作区座位由质子托管，组合里要挂四个 dev-plugin 目录：
+侧栏工作区座位由质子适配包托管，组合里通常挂四个 dev-plugin 目录：
 
 | 目录 | 包 | 作用 |
 | --- | --- | --- |
-| `dsh-proton` | `dsh-proton` | 通用 region / 条目 / 影子 / entry face / 分栏 |
-| `dsh-proton-adapter-dsh` | `dsh-proton-adapter-dsh` | 唯一的 DSH slot 键与子槽契约、分栏比例 store |
-| `dsh-proton-workspace` | `dsh-proton-workspace` | 官方工作区 entry 的 kit、区段入口 |
-| `dsh-proton-workspace-remote-mesh` | 本仓库的区段包 | 「远程工作区」一节 |
+| `dsh-proton` | `dsh-proton` | 通用 region / 条目 / 影子 / entry face / 分栏与非分栏 RegionHost |
+| `dsh-proton-adapter-dsh` | `dsh-proton-adapter-dsh` | 唯一的 DSH slot 键与子槽契约、`protonWorkspaceLayout` 布局申请服务、分栏比例 store |
+| `dsh-proton-workspace` | `dsh-proton-workspace` | 官方工作区 entry 的 kit、`addSection` 区段入口 |
+| `dsh-proton-workspace-remote-mesh` | 本仓库的区段包 | 「远程工作区 → 机器 → 工作区 → 会话」四级树与远程会话页 |
 
-**官方 `ui-workspace` 不要停用**：它仍是被渲染的组件，质子只是在它外面占座。profile patch 里保留官方的 `- id: ui-workspace`，另外 `insert` 上面四个包。
+**官方 `ui-workspace` 不要停用**：它仍是被渲染的组件，质子只是在它外面占座。profile patch 里保留官方的 `- id: ui-workspace`，另外挂上面四个包。
+
+`wrm` 区段包对质子做运行期可选探测（导出的 `inject` 只含官方服务，质子相关服务放进 `ctx.inject`）：
+- 适配包提供 `protonWorkspaceLayout` 服务时，`wrm` 自动申请 `'stacked'`：官方工作区列表与四级远程树在侧栏自带的同一根滚动条（`data-sidebar-scrollport`）里连续向下排列；卸载区段包或释放申请后恢复适配器默认分栏。
+- 适配包没有 `protonWorkspaceLayout` 服务（未升级的旧版）时，`wrm` 自动回落适配器默认的分栏下栏，四级树与添加、新建会话功能照常可用。
+- 不装质子时，只装本仓库区段包不会报错或劫持输入：侧栏与本机发送完全保持官方行为。
+
+要用本机构建的新版适配包联调 `stacked`，先在 `dsh-proton` 检出里构建适配包（如 `pnpm --filter dsh-proton-adapter-dsh build`），再把本地包目录链接进 profile（`dsh plugin --profile <profile> add link:<本地 dsh-proton 检出>/packages/adapter-dsh`，或先 `pnpm pack` 后 `add file:<tgz>`）。`wrm` 侧没有写死 `protonWorkspaceLayout` 的版本依赖，仓库自身 CI 仍只依赖 npm 上的开发版本即可通过。
 
 改 vendor 的姿势固定三步：改 `vendor/ui-workspace/**` → `git diff` 落到 `packages/workspace-remote-mesh/patches/<主题>.patch` → `git checkout -- packages/workspace-remote-mesh/vendor`。构建与 typecheck 走 `scripts/with-vendor-patches.mjs`，补丁套不上会直接失败。vendor 只用于**远程段的行组件**（`Rows.tsx` 的 `RemoteProjectRowItem` 变体）与其 CSS，官方段与官方 `ProjectRowItem` 不经过它。
 
-远程段只读 `assignment.yml` 与 `/api/mesh/state` 的 `peers[].workspaces`，不创建本地记录、不写目录。
+远程段只读 `/api/mesh/state` 的 `peers[].workspaces`（与 `useRemoteNodes()` 机器列表），不创建本地记录、不写目录。
 
 ## 2. 别人要用同一种方式
 

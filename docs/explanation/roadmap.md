@@ -25,7 +25,7 @@
 | 传输接缝 + mock 适配器 | `src/transport/` | `test/transport.test.ts`；`pairing` / `loopback` 已删除（[decisions](decisions.md) D12） |
 | 跨机传输 TypertTransport | `src/transport/typert.ts` | `test/typert.test.ts`；阿里云 → 腾讯云实测 `mesh_dispatch` 拿到真实回复（4.4s） |
 | 模型可见的工具面（真机） | — | 云端实例里模型调用 `mesh_list_nodes`，返回 `transport.kind = "typert"` |
-| 浏览器直发 + 侧栏「工作区网格」面板 | `src/api/dispatch.ts`、`client/client.js` | `test/dispatch-route.test.ts` |
+| 设置页「跨机互联」与侧栏「远程工作区」会话入口 | `src/api/dispatch.ts`、`client/client.js`、`packages/workspace-remote-mesh/src/client/` | `test/dispatch-route.test.ts`、`packages/workspace-remote-mesh/test/remote-rules.test.ts` |
 | 自愈凭据（HMAC 握手 + 中继执行） | `src/api/handshake.ts`、`src/api/relay.ts`、`src/transport/typert.ts` | `test/relay-route.test.ts`、`test/typert.test.ts`；调用方配置里故意留过期登录 token，实测跨机 dispatch 拿到回复（新会话 12.4s、续会话 7.2s） |
 | 远端会话历史（只读） | `src/api/session.ts`、`client/client.js` | `test/session-route.test.ts`；实测跨机读到一个会话的 4 条消息（3 user + 1 assistant） |
 | 对端原生工作区与会话列表 | `src/api/workspaces.ts`、`src/transport/typert.ts` | `test/workspaces-route.test.ts`、`test/typert.test.ts`；实测对端 18 个会话全部可见（12 + 4 + 2 三组），续用其中一个 3.2s 拿到回复 |

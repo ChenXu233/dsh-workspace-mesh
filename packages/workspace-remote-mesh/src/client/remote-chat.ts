@@ -207,13 +207,15 @@ export function useRemoteChatView(
   events: readonly RemoteEvent[],
   live: readonly LiveEntry[],
   hasMore: boolean,
+  sessionKey?: string,
 ): RemoteChatView {
-  const view = useMemo(() => createRemoteChatView(ctx), [ctx])
+  // One assembler per peer Session/draft identity so switching to an empty
+  // conversation never shows the previous session's published snapshot.
+  const view = useMemo(() => createRemoteChatView(ctx), [ctx, sessionKey])
   useEffect(() => () => { view.dispose() }, [view])
   useEffect(() => {
-    // An empty window is a blank page, not an assembly: replaceWindow would
-    // clear whatever the view already published.
-    if (events.length === 0) return
+    // An empty window is a real state (fresh session or cleared log): replaceWindow
+    // clears the assembler and publishes the empty snapshot.
     view.replace(events, live, hasMore)
   }, [view, events, live, hasMore])
   return view

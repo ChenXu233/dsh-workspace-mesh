@@ -1,0 +1,111 @@
+diff --git a/packages/workspace-remote-mesh/vendor/ui-directory-picker-browse/src/client/DirectoryBrowser.module.css b/packages/workspace-remote-mesh/vendor/ui-directory-picker-browse/src/client/DirectoryBrowser.module.css
+index 438e868..320bf38 100644
+--- a/packages/workspace-remote-mesh/vendor/ui-directory-picker-browse/src/client/DirectoryBrowser.module.css
++++ b/packages/workspace-remote-mesh/vendor/ui-directory-picker-browse/src/client/DirectoryBrowser.module.css
+@@ -453,3 +453,26 @@
+   gap: 8px;
+   margin-top: 8px;
+ }
++
++/* Owner context bands for remote workspace creation. */
++.dialogWithContext.dialog {
++  height: min(660px, calc(100dvh - 32px));
++}
++
++.contextTop {
++  flex: none;
++  display: flex;
++  flex-direction: column;
++  gap: 8px;
++  padding: 10px 24px;
++  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
++}
++
++.contextBottom {
++  flex: none;
++  display: flex;
++  flex-direction: column;
++  gap: 8px;
++  padding: 10px 24px;
++  border-top: 0.5px solid var(--dsw-alias-border-l2);
++}
+diff --git a/packages/workspace-remote-mesh/vendor/ui-directory-picker-browse/src/client/DirectoryBrowser.tsx b/packages/workspace-remote-mesh/vendor/ui-directory-picker-browse/src/client/DirectoryBrowser.tsx
+index c83f13b..ac33b2b 100644
+--- a/packages/workspace-remote-mesh/vendor/ui-directory-picker-browse/src/client/DirectoryBrowser.tsx
++++ b/packages/workspace-remote-mesh/vendor/ui-directory-picker-browse/src/client/DirectoryBrowser.tsx
+@@ -35,6 +35,7 @@
+  * them.
+  */
+ import { useCallback, useEffect, useRef, useState } from 'react'
++import type { ReactNode } from 'react'
+ import clsx from 'clsx'
+ import {
+   Button, IconCheckOutlineRegular, IconChevronRightOutlineRegular, IconEditOutlineRegular, IconFolderCloseRegular, IconFolderOpenRegular,
+@@ -132,7 +133,16 @@ export interface DirectoryBrowserProps {
+   /** The owner's confirm is in flight: Open disables, the view freezes. */
+   busy: boolean
+   /** Localized copy of the dialog. */
++  /** Localized copy of the dialog. */
+   labels: DirectoryBrowserLabels
++  /** Persistent owner context band rendered between the header and the Miller view. */
++  readonly contextHeader?: ReactNode | undefined
++  /** Owner summary band rendered between the Miller view and the footer action bar. */
++  readonly contextFooter?: ReactNode | undefined
++  /** Extra owner gate on the primary Open button. */
++  readonly confirmDisabled?: boolean | undefined
++  /** Reports the live Open target (`selected?.path ?? parent?.path`) as navigation moves. */
++  readonly onTargetPathChange?: ((path: string | null) => void) | undefined
+ }
+ 
+ /** Failure text from the owner's directory operation. */
+@@ -338,7 +348,7 @@ function LevelColumn({ entries, selectedPath, busy, onPick, showHidden, filterPr
+  * @param props - owner-controlled browser props.
+  * @returns the dialog element (null while closed, via Modal).
+  */
+-export function DirectoryBrowser({ open, listDirectory, create, onOpen, onClose, busy, labels }: DirectoryBrowserProps) {
++export function DirectoryBrowser({ open, listDirectory, create, onOpen, onClose, busy, labels, contextHeader, contextFooter, confirmDisabled = false, onTargetPathChange }: DirectoryBrowserProps) {
+   // Miller state: the listed level, the selected row in it, and the selected
+   // folder's own listing (the right column; null while nothing is selected).
+   const [parent, setParent] = useState<DirectoryBrowserListing | null>(null)
+@@ -669,6 +679,7 @@ export function DirectoryBrowser({ open, listDirectory, create, onOpen, onClose,
+ 
+   /** The folder a create or Open acts on: the selection, else the listed level. */
+   const targetPath = selected?.path ?? parent?.path ?? null
++  useEffect(() => { onTargetPathChange?.(targetPath) }, [targetPath, onTargetPathChange])
+ 
+   const openTarget = useCallback((): void => {
+     /* v8 ignore next -- narrowing guard: Open disables while no target exists. */
+@@ -854,7 +865,7 @@ export function DirectoryBrowser({ open, listDirectory, create, onOpen, onClose,
+       // confirmation to land after an apparent cancel.
+       onClose={dismissFlow}
+       title={labels.title}
+-      className={clsx(css.dialog)}
++      className={clsx(css.dialog, (contextHeader !== undefined || contextFooter !== undefined) && css.dialogWithContext)}
+       headless
+     >
+       {/* Path-edit cancellation is observed at the card scope, not the
+@@ -1008,6 +1019,7 @@ export function DirectoryBrowser({ open, listDirectory, create, onOpen, onClose,
+               )}
+           </div>
+         </div>
++        {contextHeader !== undefined ? <div className={css.contextTop}>{contextHeader}</div> : null}
+         <div className={css.content}>
+           <div className={css.millerRow} ref={millerRowRef}>
+             {parent !== null && (
+@@ -1046,6 +1058,7 @@ export function DirectoryBrowser({ open, listDirectory, create, onOpen, onClose,
+           && <div className={css.status} role="status">{labels.truncated}</div>}
+           {error !== null && <div className={css.error} role="alert">{error}</div>}
+         </div>
++        {contextFooter !== undefined ? <div className={css.contextBottom}>{contextFooter}</div> : null}
+         <div className={css.footerBar}>
+           {create === undefined ? null : (
+             <Button
+@@ -1079,7 +1092,7 @@ export function DirectoryBrowser({ open, listDirectory, create, onOpen, onClose,
+           <Button
+             variant="primary"
+             className={clsx(css.footerAction)}
+-            disabled={targetPath === null || loading || parentInert || draftPending}
++            disabled={targetPath === null || loading || parentInert || draftPending || confirmDisabled}
+             onClick={openTarget}
+           >
+             {labels.open}

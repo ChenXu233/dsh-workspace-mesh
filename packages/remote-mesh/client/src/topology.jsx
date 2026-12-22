@@ -121,8 +121,8 @@ var CENTRE_PIN = {
 /** Shape of a node: fill and stroke by layer and liveness. */
 function nodePaint(kind, status) {
   if (kind === "self") return { fill: "var(--dsw-alias-state-business-primary,#4c8dff)", stroke: "none", width: 0 };
-  if (kind === "peer" && status === "online") return { fill: "var(--dsw-alias-state-success,#3fb950)", stroke: "none", width: 0 };
-  if (kind === "peer" && status === "offline") return { fill: "none", stroke: "var(--dsw-alias-state-danger,#f85149)", width: 1.2 };
+  if (kind === "peer" && status === "online") return { fill: "var(--dsw-alias-state-success-primary)", stroke: "none", width: 0 };
+  if (kind === "peer" && status === "offline") return { fill: "none", stroke: "var(--dsw-alias-state-error-primary)", width: 1.2 };
   if (kind === "peer") return { fill: "none", stroke: "var(--dsw-alias-label-tertiary,#8b8b93)", width: 1.2 };
   return { fill: "var(--dsw-alias-label-tertiary,#8b8b93)", stroke: "none", width: 0 };
 }
@@ -274,8 +274,9 @@ function TopologyCanvas(props) {
   }, [ensureLoop]);
 
   React.useEffect(function () {
-    var layout = createForceLayout(graph, { width: CANVAS_WIDTH, height: CANVAS_HEIGHT });
+    var layout = createForceLayout(graph, { width: CANVAS_WIDTH, height: CANVAS_HEIGHT, pinned: initial.pins || {} });
     layoutRef.current = layout;
+    pinsRef.current = layout.pinned();
     setPositions(layout.positions());
     fittedRef.current = false;
     settlingRef.current = true;
@@ -362,7 +363,7 @@ function TopologyCanvas(props) {
         selectable: false,
         focusable: false,
         style: {
-          stroke: edge.tone === "offline" ? "var(--dsw-alias-state-danger, #f85149)" : "var(--dsw-alias-label-tertiary, #8b8b93)",
+          stroke: edge.tone === "offline" ? "var(--dsw-alias-state-error-primary)" : "var(--dsw-alias-label-tertiary, #8b8b93)",
           strokeWidth: hub ? 1.1 : 1,
           strokeDasharray: edge.dashed ? "2 3" : undefined,
           strokeLinecap: "round",
@@ -389,11 +390,10 @@ function TopologyCanvas(props) {
     var layout = layoutRef.current;
     if (layout === null) return;
     draggingRef.current = false;
-    // Let go means let go: the node keeps moving under the same forces, so a
-    // previous drag never freezes part of the graph.
-    layout.releaseAll();
+    // Keep the dragged position pinned until the user asks for a fresh layout.
+    pinsRef.current = layout.pinned();
     persist();
-    stir(0.5);
+    stir(0.25);
   }
 
   function relayout() {
@@ -421,7 +421,6 @@ function TopologyCanvas(props) {
       nodesConnectable: false,
       elementsSelectable: false,
       panOnScroll: false,
-      proOptions: { hideAttribution: true },
       onInit: function (instance) { flowRef.current = instance; },
       onMoveEnd: function (event, viewport) {
         // Only a user gesture is worth remembering: fitView passes no event, and
@@ -444,10 +443,10 @@ function TopologyCanvas(props) {
       ]
     }),
     jsx.jsx("div", { className: "dwm-topo-legend", children: [
-      jsx.jsx("span", { className: "dwm-topo-key", "data-tone": "self", children: t("本机", "this node") }),
-      jsx.jsx("span", { className: "dwm-topo-key", "data-tone": "online", children: t("在线", "online") }),
-      jsx.jsx("span", { className: "dwm-topo-key", "data-tone": "unknown", children: t("未知", "unknown") }),
-      jsx.jsx("span", { className: "dwm-topo-key", "data-tone": "offline", children: t("离线", "offline") })
+      legendItem("self", "online", t("本机", "This machine")),
+      legendItem("peer", "online", t("在线", "Online")),
+      legendItem("peer", "unknown", t("未知", "Unknown")),
+      legendItem("peer", "offline", t("离线", "Offline"))
     ] }),
     jsx.jsxs("div", { className: "dwm-topo-toolbar", children: [
       jsx.jsx("button", {
@@ -470,19 +469,83 @@ function TopologyCanvas(props) {
       jsx.jsxs("div", { className: "dwm-topo-inspector-head", children: [
         jsx.jsx("span", { className: "dwm-topo-inspector-dot", "data-tone": selectedNode.status, "data-kind": selectedNode.kind }),
         jsx.jsx("strong", { children: selectedNode.label }),
-        jsx.jsx("span", { className: "dwm-topo-inspector-kind", children: selectedNode.kind + " · " + selectedNode.status })
+        jsx.jsx("span", { className: "dwm-topo-inspector-kind", children: inspectorKindLabel(selectedNode.kind, t) + " · " + statusLabel(selectedNode.status, t) })
       ] }),
-      selectedNode.sublabel === "" ? null : jsx.jsx("div", { className: "dwm-topo-inspector-sub", children: selectedNode.sublabel }),
+      selectedNode.sublabel === "" ? null : jsx.jsx("div", { className: "dwm-topo-inspector-sub", children: shortStatusSub(selectedNode, t) }),
       selectedNode.detail.length === 0 ? null : jsx.jsx("dl", { className: "dwm-topo-inspector-rows", children: selectedNode.detail.map(function (row) {
         return jsx.jsxs("div", { children: [
-          jsx.jsx("dt", { children: row[0] }),
-          jsx.jsx("dd", { children: row[1] })
+          jsx.jsx("dt", { children: detailKeyLabel(row[0], t) }),
+          jsx.jsx("dd", { children: detailValueLabel(row[0], row[1], t) })
         ] }, row[0]);
       }) })
     ] })
   ] });
 }
 
+function legendItem(kind, status, label) {
+  var paint = nodePaint(kind, status);
+  return jsx.jsxs("span", { className: "dwm-topo-key", children: [
+    jsx.jsx("svg", { width: 10, height: 10, viewBox: "0 0 10 10", "aria-hidden": "true", children:
+      jsx.jsx("circle", { cx: 5, cy: 5, r: 3.8, fill: paint.fill, stroke: paint.stroke, strokeWidth: paint.width ? 1.4 : 0 })
+    }), label
+  ] });
+}
+
+function inspectorKindLabel(kind, t) {
+  if (kind === "self") return t("本机", "This machine");
+  if (kind === "peer") return t("机器", "Machine");
+  if (kind === "workspace") return t("工作区", "Workspace");
+  return t("任务", "Task");
+}
+
+function statusLabel(status, t) {
+  if (status === "online") return t("在线", "Online");
+  if (status === "offline") return t("离线", "Offline");
+  if (status === "unknown") return t("未知", "Unknown");
+  if (status === "queued") return t("排队中", "Queued");
+  if (status === "dispatched") return t("已派发", "Dispatched");
+  if (status === "running") return t("运行中", "Running");
+  if (status === "done") return t("已完成", "Done");
+  if (status === "failed") return t("失败", "Failed");
+  if (status === "expired") return t("已超时", "Expired");
+  return String(status || "—");
+}
+
+function detailKeyLabel(key, t) {
+  var map = {
+    endpoint: t("地址", "Endpoint"), status: t("状态", "Status"), source: t("来源", "Source"),
+    "last seen": t("最近在线", "Last seen"), owner: t("所属机器", "Machine"), workspace: t("工作区标识", "Workspace ID"),
+    path: t("目录", "Path"), sessions: t("会话数", "Sessions"), "seen by": t("信息来源", "Source"),
+    state: t("状态", "State"), target: t("目标", "Target")
+  };
+  return map[key] || key;
+}
+
+function detailValueLabel(key, value, t) {
+  if (key === "last seen") {
+    var ms = Number(value);
+    if (Number.isFinite(ms) && ms > 0) {
+      var d = new Date(ms);
+      var pad = function (x) { return x < 10 ? "0" + x : String(x); };
+      return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+    }
+  }
+  if (key === "status" || key === "state") return statusLabel(value, t);
+  if (key === "seen by") {
+    if (value === "transport") return t("传输回执", "Transport receipt");
+    if (value === "assignment only") return t("归属配置文件", "Assignment file");
+  }
+  if (key === "source") {
+    if (value === "传输回执") return t("传输回执", "Transport receipt");
+    if (value === "两者") return t("配置与回执", "Config and receipt");
+  }
+  return value;
+}
+
+function shortStatusSub(node, t) {
+  if (node.sublabel === "online" || node.sublabel === "offline" || node.sublabel === "unknown") return statusLabel(node.sublabel, t);
+  return node.sublabel;
+}
 /** Settings card: header, canvas, and the honesty notes under it. */
 export function MeshTopology(props) {
   var t = props.t;
@@ -502,13 +565,15 @@ export function MeshTopology(props) {
 
   var signature = React.useMemo(function () { return signatureOf(graph); }, [graph]);
   var empty = graph.nodes.length <= 1;
+  var peerCount = graph.nodes.filter(function (n) { return n.kind === "peer"; }).length;
+  var wsCount = graph.nodes.filter(function (n) { return n.kind === "workspace"; }).length;
 
   return jsx.jsxs("div", { className: "dwm-form", children: [
     jsx.jsxs("div", { className: "dwm-topo-head", children: [
-      jsx.jsx("h3", { className: "dwm-h3", children: t("互联拓扑", "Connectivity topology") }),
+      jsx.jsx("h3", { className: "dwm-h3", children: t("互联拓扑", "Topology") }),
       empty ? null : jsx.jsx("span", { className: "dwm-topo-count", children: t(
-        (graph.nodes.length - 1) + " 个节点 · " + graph.edges.length + " 条连接",
-        (graph.nodes.length - 1) + " nodes · " + graph.edges.length + " links"
+        peerCount + " 台对端机器 · " + wsCount + " 个工作区",
+        peerCount + " peer machines · " + wsCount + " workspaces"
       ) })
     ] }),
     empty
@@ -521,11 +586,11 @@ export function MeshTopology(props) {
         onToggleTasks: function () { setShowTasks(!showTasks); }
       }) }),
     empty ? null : jsx.jsx("p", { className: "dwm-note", children: t(
-      "位置由力导向布局算出，不是手工摆的：本机居中，对端在外圈，工作区挂在其所属对端下，进行中的任务再外一层。拖动一个节点时它会带着周围一起动，松手后整张图继续按受力收敛；滚轮缩放，空白处拖动平移。",
-      "Positions come from a force layout, not hand-placed rows: this node in the middle, peers on a ring, workspaces under their owner, live tasks one layer out. Dragging one node pulls its neighbours with it, and the graph keeps settling after you let go; wheel to zoom, drag the blank area to pan."
+      "本机居中，对端机器在外圈，工作区挂在其所属机器下，进行中的任务在最外层。拖动的位置会固定保存，点「重置布局」恢复自动排布；滚轮缩放，空白处拖动平移。",
+      "This machine sits at the centre, peer machines on a ring, workspaces under their owner, and live tasks on the outer ring. Dragged positions are pinned and saved; click Reset layout for automatic placement. Wheel to zoom, drag the blank area to pan."
     ) }),
     graph.orphanTasks > 0 ? jsx.jsx("p", { className: "dwm-note", "data-tone": "warn", children: t(
-      "另有 " + graph.orphanTasks + " 个进行中任务的目标不在当前 roster 里，图上不画（不伪造节点）。",
+      "另有 " + graph.orphanTasks + " 个进行中任务的目标不在当前节点列表中，已计入统计。",
       graph.orphanTasks + " live task(s) target a node outside the roster; they are counted, not drawn as invented nodes."
     ) }) : null
   ] });
@@ -538,7 +603,6 @@ export var TOPOLOGY_CSS =
   ".dwm-topo-canvas{position:relative;width:100%;height:320px;border-radius:8px;overflow:hidden;border:.5px solid var(--dsw-alias-border-l2);background:transparent}" +
   ".dwm-topo-canvas .react-flow{background:transparent}" +
   ".dwm-topo-canvas .react-flow__background{opacity:.45}" +
-  ".dwm-topo-canvas .react-flow__attribution{display:none}" +
   ".dwm-topo-canvas .react-flow__node{font:inherit}" +
   ".dwm-topon{position:relative;display:flex;align-items:center;justify-content:center;cursor:grab;transition:opacity .12s ease}" +
   // the dot is 6–22px wide; the halo is what the pointer actually grabs
@@ -546,7 +610,7 @@ export var TOPOLOGY_CSS =
   ".dwm-topon[data-dim=1]{opacity:.25}" +
   ".dwm-topon-dot{display:block;overflow:visible;transition:transform .12s ease}" +
   ".dwm-topon-label{position:absolute;white-space:nowrap;pointer-events:none;font-size:11px;line-height:15px;" +
-  "color:var(--dsw-alias-label-secondary,#c3c3ca);text-shadow:0 1px 2px rgba(0,0,0,.55);max-width:140px;overflow:hidden;text-overflow:ellipsis}" +
+  "color:var(--dsw-alias-label-secondary);background:color-mix(in srgb,var(--dsw-alias-bg-base) 82%,transparent);border-radius:3px;padding:0 3px;max-width:140px;overflow:hidden;text-overflow:ellipsis}" +
   ".dwm-topon[data-labelpos=right] .dwm-topon-label{left:100%;margin-left:8px;top:50%;transform:translateY(-50%)}" +
   ".dwm-topon[data-labelpos=left] .dwm-topon-label{right:100%;margin-right:8px;top:50%;transform:translateY(-50%);text-align:right}" +
   ".dwm-topon[data-labelpos=top] .dwm-topon-label{bottom:100%;margin-bottom:6px;left:50%;transform:translateX(-50%)}" +
@@ -558,10 +622,7 @@ export var TOPOLOGY_CSS =
   ".dwm-topon-handle{position:absolute;top:50%;left:50%;width:1px;height:1px;min-width:0;min-height:0;border:0;background:transparent;opacity:0;transform:translate(-50%,-50%);pointer-events:none}" +
   ".dwm-topo-legend{position:absolute;left:10px;top:9px;display:flex;gap:12px;align-items:center;pointer-events:none;z-index:5}" +
   ".dwm-topo-key{display:inline-flex;align-items:center;gap:5px;font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary)}" +
-  ".dwm-topo-key:before{content:\"\";width:5px;height:5px;border-radius:999px;background:var(--dsw-alias-label-tertiary)}" +
-  ".dwm-topo-key[data-tone=self]:before{background:var(--dsw-alias-state-business-primary,#4c8dff)}" +
-  ".dwm-topo-key[data-tone=online]:before{background:var(--dsw-alias-state-success,#3fb950)}" +
-  ".dwm-topo-key[data-tone=offline]:before{background:var(--dsw-alias-state-danger,#f85149)}" +
+
   ".dwm-topo-toolbar{position:absolute;right:9px;top:8px;display:flex;gap:6px;z-index:5}" +
   ".dwm-topo-tool{font:inherit;font-size:11px;line-height:16px;padding:2px 8px;border-radius:6px;cursor:pointer;" +
   "color:var(--dsw-alias-label-tertiary);background:transparent;border:.5px solid var(--dsw-alias-border-l2);transition:color .15s ease,border-color .15s ease}" +
@@ -569,11 +630,11 @@ export var TOPOLOGY_CSS =
   ".dwm-topo-tool[data-on=1]{color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-label-tertiary)}" +
   ".dwm-topo-settling{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:11px;color:var(--dsw-alias-label-tertiary);pointer-events:none;z-index:5}" +
   ".dwm-topo-inspector{position:absolute;left:9px;bottom:9px;max-width:280px;z-index:6;display:flex;flex-direction:column;gap:3px;" +
-  "padding:8px 10px;border-radius:8px;border:.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-secondary,#1b1b20)}" +
+  "padding:8px 10px;border-radius:8px;border:.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-settings-card-fill,var(--dsw-alias-bg-layer-2))}" +
   ".dwm-topo-inspector-head{display:flex;align-items:center;gap:7px;font-size:12px}" +
   ".dwm-topo-inspector-dot{width:6px;height:6px;border-radius:999px;background:var(--dsw-alias-label-tertiary);flex:0 0 auto}" +
-  ".dwm-topo-inspector-dot[data-tone=online]{background:var(--dsw-alias-state-success,#3fb950)}" +
-  ".dwm-topo-inspector-dot[data-tone=offline]{background:var(--dsw-alias-state-danger,#f85149)}" +
+  ".dwm-topo-inspector-dot[data-tone=online]{background:var(--dsw-alias-state-success-primary)}" +
+  ".dwm-topo-inspector-dot[data-tone=offline]{background:var(--dsw-alias-state-error-primary)}" +
   ".dwm-topo-inspector-dot[data-kind=self]{background:var(--dsw-alias-state-business-primary,#4c8dff)}" +
   ".dwm-topo-inspector-kind{margin-left:auto;font-size:10px;color:var(--dsw-alias-label-tertiary)}" +
   ".dwm-topo-inspector-sub{font-size:11px;color:var(--dsw-alias-label-tertiary);word-break:break-all}" +
@@ -583,7 +644,7 @@ export var TOPOLOGY_CSS =
   ".dwm-topo-inspector-rows dd{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-all}" +
   ".dwm-topo-canvas .react-flow__controls{border-radius:6px;overflow:hidden;box-shadow:none;border:.5px solid var(--dsw-alias-border-l2);background:transparent}" +
   ".dwm-topo-canvas .react-flow__controls-button{width:22px;height:22px;background:transparent;border:0;border-bottom:.5px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-tertiary)}" +
-  ".dwm-topo-canvas .react-flow__controls-button:hover{background:var(--dsw-alias-bg-secondary);color:var(--dsw-alias-label-primary)}" +
+  ".dwm-topo-canvas .react-flow__controls-button:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}" +
   ".dwm-topo-canvas .react-flow__controls-button svg{fill:currentColor;max-width:10px;max-height:10px}" +
   ".dwm-topo-fallback{display:flex;flex-direction:column;gap:8px;align-items:flex-start}";
 

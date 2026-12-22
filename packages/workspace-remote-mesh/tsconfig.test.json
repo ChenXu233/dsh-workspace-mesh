@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "allowImportingTsExtensions": false,
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "rootDir": ".",
+    "outDir": "lib-test",
+    "types": ["node"]
+  },
+  "include": ["src/client/remote-rules.ts", "src/client/remote-tree.ts", "test/*.test.ts"]
+}
