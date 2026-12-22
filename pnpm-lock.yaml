@@ -156,11 +156,11 @@ importers:
         specifier: ^2.0.0
         version: 2.1.1
       dsh-proton-adapter-dsh:
-        specifier: ^0.1.4
-        version: 0.1.4(@deepseek-ai/cordis@4.2.0)(@deepseek-ai/dsh-client-store@0.3.0-rc.1(@deepseek-ai/cordis@4.2.0))(react@19.3.1)
+        specifier: ^0.1.9
+        version: 0.1.9(@deepseek-ai/cordis@4.2.0)(@deepseek-ai/dsh-client-store@0.3.0-rc.1(@deepseek-ai/cordis@4.2.0))(react@19.3.1)
       dsh-proton-workspace:
-        specifier: ^0.1.4
-        version: 0.1.4(@deepseek-ai/cordis@4.2.0)(@deepseek-ai/dsh-client-store@0.3.0-rc.1(@deepseek-ai/cordis@4.2.0))(react@19.3.1)
+        specifier: ^0.1.9
+        version: 0.1.9(@deepseek-ai/cordis@4.2.0)(@deepseek-ai/dsh-client-store@0.3.0-rc.1(@deepseek-ai/cordis@4.2.0))(react@19.3.1)
       lightningcss:
         specifier: ^1.33.0
         version: 1.33.0
@@ -1416,28 +1416,28 @@ packages:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
     engines: {node: '>=8'}
 
-  dsh-proton-adapter-dsh@0.1.4:
-    resolution: {integrity: sha512-uaekOMWe4vq2bGz+l0IZe4eqOrk1CaDCFVANG1XamYjJeq4kAnSsRqlAcRHWXcl9aqO92qk8UMw3gZ0JBEoLdA==}
+  dsh-proton-adapter-dsh@0.1.9:
+    resolution: {integrity: sha512-f32zG5goneff2OXZuaeA0+0WbpPJOien+nuDy1FXI8jP0CE5BWdqPsvvpJyeOOqfLMFPa4AYht/k62b/1Yd3SA==}
     engines: {node: '>=20'}
     peerDependencies:
-      '@deepseek-ai/cordis': ^4.0.5
-      '@deepseek-ai/dsh-client-store': ^0.2.2-rc.1
-      react: ^18.2.0
+      '@deepseek-ai/cordis': ^4.1.0
+      '@deepseek-ai/dsh-client-store': ^0.3.0-rc.1
+      react: ^19.3.1
 
-  dsh-proton-workspace@0.1.4:
-    resolution: {integrity: sha512-2ktkb3R6PeDwCZZwInI7/UX/vLUJW7g2PdlBrkbj9dharlXvyOV7+eEnJ6Eezw+EHijhc1sRpK7Y8lKK7S6k5Q==}
+  dsh-proton-workspace@0.1.9:
+    resolution: {integrity: sha512-DHTMCJCAiNKQBK/OKLOv6bKjX0o5iC+yeRa3+7KhAcEiBJSs0QyX5A6soU7oXliv23qwSbKxBttBARjF68xDoA==}
     engines: {node: '>=20'}
     peerDependencies:
-      '@deepseek-ai/cordis': ^4.0.5
-      react: ^18.2.0
+      '@deepseek-ai/cordis': ^4.1.0
+      react: ^19.3.1
 
-  dsh-proton@0.1.4:
-    resolution: {integrity: sha512-bSlQXVBGUBkuLBoQQVSx/QJmmyOux2TsPn9sfQH/zRGqvwLuKchozkLfWsaVX/u1EeMeuQZVUseetL0NN0siNA==}
+  dsh-proton@0.1.9:
+    resolution: {integrity: sha512-PBOtxzQE9ncePqvWsARRfqEbPj0tfK3Q6Gst/WUuP64DKE6YKG+604CHl0hW2cYK4ZlnVnhacDUIDEHYwtlSSA==}
     engines: {node: '>=20'}
     peerDependencies:
-      '@deepseek-ai/cordis': ^4.0.5
-      '@deepseek-ai/dsh-client-store': ^0.2.2-rc.1
-      react: ^18.2.0
+      '@deepseek-ai/cordis': ^4.1.0
+      '@deepseek-ai/dsh-client-store': ^0.3.0-rc.1
+      react: ^19.3.1
 
   dts-resolver@3.0.0:
     resolution: {integrity: sha512-1T1f+z+4tl9XD+m+0HBgWoL/nm0bOIffyWaUuUSBlFg/86IWvfx+wjNaO/ybU0AJzG9/Mi5hBUgGV6zCmWEN7Q==}
@@ -2947,23 +2947,23 @@ snapshots:
 
   detect-libc@2.1.2: {}
 
-  dsh-proton-adapter-dsh@0.1.4(@deepseek-ai/cordis@4.2.0)(@deepseek-ai/dsh-client-store@0.3.0-rc.1(@deepseek-ai/cordis@4.2.0))(react@19.3.1):
+  dsh-proton-adapter-dsh@0.1.9(@deepseek-ai/cordis@4.2.0)(@deepseek-ai/dsh-client-store@0.3.0-rc.1(@deepseek-ai/cordis@4.2.0))(react@19.3.1):
     dependencies:
       '@deepseek-ai/cordis': 4.2.0(@deepseek-ai/cordis-plugin-include@1.2.0)(@deepseek-ai/cordis-plugin-loader@1.2.0)
       '@deepseek-ai/dsh-client-store': 0.3.0-rc.1(@deepseek-ai/cordis@4.2.0)
-      dsh-proton: 0.1.4(@deepseek-ai/cordis@4.2.0)(@deepseek-ai/dsh-client-store@0.3.0-rc.1(@deepseek-ai/cordis@4.2.0))(react@19.3.1)
+      dsh-proton: 0.1.9(@deepseek-ai/cordis@4.2.0)(@deepseek-ai/dsh-client-store@0.3.0-rc.1(@deepseek-ai/cordis@4.2.0))(react@19.3.1)
       react: 19.3.1
 
-  dsh-proton-workspace@0.1.4(@deepseek-ai/cordis@4.2.0)(@deepseek-ai/dsh-client-store@0.3.0-rc.1(@deepseek-ai/cordis@4.2.0))(react@19.3.1):
+  dsh-proton-workspace@0.1.9(@deepseek-ai/cordis@4.2.0)(@deepseek-ai/dsh-client-store@0.3.0-rc.1(@deepseek-ai/cordis@4.2.0))(react@19.3.1):
     dependencies:
       '@deepseek-ai/cordis': 4.2.0(@deepseek-ai/cordis-plugin-include@1.2.0)(@deepseek-ai/cordis-plugin-loader@1.2.0)
-      dsh-proton: 0.1.4(@deepseek-ai/cordis@4.2.0)(@deepseek-ai/dsh-client-store@0.3.0-rc.1(@deepseek-ai/cordis@4.2.0))(react@19.3.1)
-      dsh-proton-adapter-dsh: 0.1.4(@deepseek-ai/cordis@4.2.0)(@deepseek-ai/dsh-client-store@0.3.0-rc.1(@deepseek-ai/cordis@4.2.0))(react@19.3.1)
+      dsh-proton: 0.1.9(@deepseek-ai/cordis@4.2.0)(@deepseek-ai/dsh-client-store@0.3.0-rc.1(@deepseek-ai/cordis@4.2.0))(react@19.3.1)
+      dsh-proton-adapter-dsh: 0.1.9(@deepseek-ai/cordis@4.2.0)(@deepseek-ai/dsh-client-store@0.3.0-rc.1(@deepseek-ai/cordis@4.2.0))(react@19.3.1)
       react: 19.3.1
     transitivePeerDependencies:
       - '@deepseek-ai/dsh-client-store'
 
-  dsh-proton@0.1.4(@deepseek-ai/cordis@4.2.0)(@deepseek-ai/dsh-client-store@0.3.0-rc.1(@deepseek-ai/cordis@4.2.0))(react@19.3.1):
+  dsh-proton@0.1.9(@deepseek-ai/cordis@4.2.0)(@deepseek-ai/dsh-client-store@0.3.0-rc.1(@deepseek-ai/cordis@4.2.0))(react@19.3.1):
     dependencies:
       '@deepseek-ai/cordis': 4.2.0(@deepseek-ai/cordis-plugin-include@1.2.0)(@deepseek-ai/cordis-plugin-loader@1.2.0)
       '@deepseek-ai/dsh-client-store': 0.3.0-rc.1(@deepseek-ai/cordis@4.2.0)

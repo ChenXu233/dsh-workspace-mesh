@@ -1,6 +1,6 @@
 {
   "name": "dsh-proton-workspace-remote-mesh",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "侧栏「远程工作区」段：由质子托管的区段条目，只画对端的工作区",
   "type": "module",
   "license": "Apache-2.0",
@@ -27,7 +27,8 @@
   ],
   "scripts": {
     "build": "node scripts/with-vendor-patches.mjs ../../node_modules/tsdown/dist/run.mjs",
-    "typecheck": "node scripts/with-vendor-patches.mjs ../../node_modules/typescript/bin/tsc -p tsconfig.json"
+    "typecheck": "node scripts/with-vendor-patches.mjs ../../node_modules/typescript/bin/tsc -p tsconfig.json",
+    "test": "tsc -p tsconfig.test.json && node --test \"lib-test/test/*.test.js\""
   },
   "dsh": {
     "bundle": {
@@ -93,8 +94,8 @@
     "@deepseek-ai/dsh-util-workspace-path": "0.3.0-rc.1",
     "@deepseek-ai/schemastery": "3.20.0",
     "clsx": "^2.0.0",
-    "dsh-proton-adapter-dsh": "^0.1.4",
-    "dsh-proton-workspace": "^0.1.4",
+    "dsh-proton-adapter-dsh": "^0.1.9",
+    "dsh-proton-workspace": "^0.1.9",
     "lightningcss": "^1.33.0",
     "react": "^19.3.1"
   },
