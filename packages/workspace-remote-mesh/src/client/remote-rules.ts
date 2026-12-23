@@ -77,6 +77,32 @@ export function shouldClearTargetForShell(
   return currentShellSessionId !== undefined && currentShellSessionId !== target.shellSessionId
 }
 
+/** Proton service slice needed to draw one shadowed entry. */
+export interface ShippedSeatDrawer<E, S> {
+  entryFace?(entry: E, sources?: S): unknown
+  renderEntry?(entry: E, owner: Record<string, unknown>): unknown
+}
+
+/**
+ * Draw a shadowed slot's shipped entry.
+ *
+ * Prefer proton's entryFace, which assembles locale, store and child-slot sources
+ * for any StoredEntry. renderEntry falls back to a plain-shape renderer that
+ * rejects entries carrying children or locale — which real host seats declare.
+ * renderEntry remains only as a fallback for proton builds without entryFace.
+ */
+export function drawShippedEntry<E, S extends Record<string, unknown> | undefined>(
+  proton: ShippedSeatDrawer<E, S> | undefined,
+  entry: E | undefined,
+  owner: Record<string, unknown>,
+  sources: S,
+): unknown {
+  if (proton === undefined || entry === undefined) return null
+  if (typeof proton.entryFace === 'function') return proton.entryFace(entry, sources)
+  if (typeof proton.renderEntry === 'function') return proton.renderEntry(entry, owner)
+  return null
+}
+
 /** Append a failed message back into the draft without losing newer text. */
 export function mergeDraftText(currentDraft: string, failedText: string): string {
   const trimmedEnd = currentDraft.replace(/\s+$/u, '')

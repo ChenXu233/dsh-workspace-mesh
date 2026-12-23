@@ -21,6 +21,7 @@ import {
 } from './remote-session'
 import type { RemotePageState } from './remote-session'
 import { restoreTextToComposer } from './composer-bridge'
+import { drawShippedEntry } from './remote-rules'
 import type { RemoteTranslate } from './locales'
 
 /** The slot registry slice this module reads. */
@@ -192,14 +193,12 @@ export function ShippedSlot({ ctx, entry, owner }: {
   owner: SeatOwner
 }): ReactNode {
   const proton = protonOf(ctx)
-  if (proton === undefined || entry === undefined) return null
-  if (typeof proton.renderEntry === 'function') return proton.renderEntry(entry, owner)
-  return proton.entryFace(entry, {
+  return drawShippedEntry(proton, entry, seatPropsOf(owner), {
     ...sourcesFor(ctx),
     standard: standardOf(owner),
     scope: { sessionId: typeof owner.sessionId === 'string' ? owner.sessionId : undefined },
     owner: seatPropsOf(owner),
-  })
+  }) as ReactNode
 }
 
 /**
