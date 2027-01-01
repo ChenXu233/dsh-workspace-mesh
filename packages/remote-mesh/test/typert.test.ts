@@ -29,6 +29,10 @@ interface FakePeerOptions {
   listBadGateway?: number
   /** session/page answers the host's "session/not-found" envelope. */
   pageNotFound?: boolean
+  /** HTTP status for GET /api/mesh/workspaces (e.g. 404 on a peer without the mesh plugin). */
+  workspacesHttpStatus?: number
+  /** Relay ops the peer's relay whitelist rejects with HTTP 400 (older mesh version). */
+  relayUnsupportedOps?: readonly string[]
 }
 
 function fakePeer(options: FakePeerOptions = {}) {
@@ -41,6 +45,7 @@ function fakePeer(options: FakePeerOptions = {}) {
   let relayPromptResets = options.relayPromptResets ?? 0
   let listBadGateway = options.listBadGateway ?? 0
   const relayOps: string[] = []
+  let workspacesRequests = 0
   const token = options.token ?? 'tok'
   const fetchImpl = (async (input: string | URL | Request, init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
@@ -64,6 +69,9 @@ function fakePeer(options: FakePeerOptions = {}) {
       const body = JSON.parse(String(init?.body ?? '{}')) as { token?: string; op?: string; args?: Record<string, unknown> }
       if (body.token !== 'mesh-token') return new Response('', { status: 401 })
       relayOps.push(String(body.op))
+      if (options.relayUnsupportedOps?.includes(String(body.op))) {
+        return new Response(JSON.stringify({ ok: false, error: 'op must be one of list | create | prompt | page' }), { status: 400 })
+      }
       if (body.op === 'list' && relayListResets > 0) {
         relayListResets -= 1
         throw new TypeError('fetch failed')
@@ -85,8 +93,12 @@ function fakePeer(options: FakePeerOptions = {}) {
       return new Response(JSON.stringify({ ok: false, error: 'unsupported op' }), { status: 200 })
     }
     if (url.endsWith('/api/mesh/workspaces')) {
+      workspacesRequests += 1
       const cookieHeader = String((init?.headers as Record<string, string> | undefined)?.cookie ?? '')
       if (!issuedCookie || !cookieHeader.includes('dsh-auth')) return new Response('', { status: 401 })
+      if (options.workspacesHttpStatus !== undefined) {
+        return new Response('route not found', { status: options.workspacesHttpStatus })
+      }
       return new Response(JSON.stringify({ ok: true, workspaces: options.nativeWorkspaces ?? [] }), { status: 200 })
     }
     const method = url.split('/api/')[1] ?? ''
@@ -135,6 +147,7 @@ function fakePeer(options: FakePeerOptions = {}) {
     calls,
     relayOps,
     connectAttempts: () => connectAttempts,
+    workspacesRequests: () => workspacesRequests,
     advanceTo(next: number) { cursor = next },
   }
 }
@@ -169,7 +182,10 @@ test('listNodes falls back to assignment aliases when the peer cannot report its
     workspacesPath: '/api/mesh/nonexistent',
   })
   const nodes = await transport.listNodes()
-  assert.deepEqual(nodes[0]?.workspaces.map((w) => [w.workspaceId, w.path]), [['ws-a', '/data/ws-a']])
+  // Native session/list answers: that receipt proves the peer is online; assignment
+  // aliases stay first and the cwd-less session s1 lands in its cwd: bucket.
+  assert.equal(nodes[0]?.online, true)
+  assert.deepEqual(nodes[0]?.workspaces.map((w) => [w.workspaceId, w.path]), [['ws-a', '/data/ws-a'], ['cwd:', '']])
 })
 
 test('listNodes marks the peer offline when the call fails, instead of throwing', async () => {
@@ -565,4 +581,104 @@ test('a hub peer whose address answers is served directly', async () => {
   })
   await transport.listWorkspaces('b')
   assert.equal(attempts.includes('hub'), false)
+})
+
+test('token peer without the mesh workspaces route (404) stays online and never cools down over repeated refreshes', async () => {
+  let clock = 10_000
+  const peer = fakePeer({
+    workspacesHttpStatus: 404,
+    sessions: [
+      { sessionId: 's1', cwd: '/data/ws-a', updatedAt: 20, projections: { values: { title: 'In ws-a' } } },
+      { sessionId: 's2', cwd: '/srv/other', updatedAt: 30 },
+    ],
+  })
+  const transport = createTypertTransport({
+    peers,
+    fetchImpl: peer.fetchImpl,
+    failureCooldownMs: 60_000,
+    now: () => clock,
+    listAssigned: () => [{ workspaceId: 'ws-a', cwd: '/data/ws-a' }],
+    resolveWorkspace: (id) => (id === 'ws-a' ? { nodeId: 'peer-a', cwd: '/data/ws-a' } : undefined),
+  })
+
+  for (let i = 0; i < 5; i += 1) {
+    clock += 5_000
+    const nodes = await transport.listNodes()
+    assert.equal(nodes[0]?.online, true, 'refresh ' + String(i) + ' has native session/list receipt')
+    const summary = nodes[0]?.workspaces
+    assert.ok(summary !== undefined)
+    assert.equal(summary[0]?.workspaceId, 'ws-a')
+    assert.deepEqual(summary[0]?.sessions.map(s => s.sessionId), ['s1'], 'session in matching cwd joins the assignment alias')
+    const pseudo = summary.find(w => w.workspaceId === 'cwd:/srv/other')
+    assert.ok(pseudo !== undefined, 'other remote cwd directories stay visible as cwd: groups')
+    assert.deepEqual(pseudo?.sessions.map(s => s.sessionId), ['s2'])
+  }
+  assert.equal(peer.workspacesRequests(), 1, 'missing workspaces route is probed once and then cached as unsupported')
+
+  // Native RPC calls still go through during what used to become cooldown windows.
+  assert.equal(await transport.createSession('peer-a', 'ws-a'), 'session-new')
+  assert.equal(await transport.createSession('peer-a', 'cwd:/srv/other'), 'session-new')
+  await transport.prompt('peer-a', 'session-new', 'hello remote')
+  const creates = peer.calls.filter(c => c.method === 'session/create').map(c => c.args)
+  assert.deepEqual(creates[0], { request: { cwd: '/data/ws-a' } }, 'assignment alias creates by cwd, never as a fake native workspaceId')
+  assert.deepEqual(creates[1], { request: { cwd: '/srv/other' } }, 'cwd: pseudo group creates by its directory')
+  assert.equal(peer.workspacesRequests(), 1, 'dispatch does not re-probe the missing route either')
+  const ws = await transport.listWorkspaces('peer-a')
+  assert.ok(ws.some(w => w.workspaceId === 'ws-a'))
+})
+
+test('token peer without mesh plugin and without assignment entries exposes native sessions as cwd groups', async () => {
+  const peer = fakePeer({
+    workspacesHttpStatus: 404,
+    sessions: [{ sessionId: 's9', cwd: '/data/plain', updatedAt: 11 }],
+  })
+  const transport = createTypertTransport({ peers, fetchImpl: peer.fetchImpl })
+  const nodes = await transport.listNodes()
+  assert.equal(nodes[0]?.online, true)
+  assert.deepEqual(nodes[0]?.workspaces.map(w => [w.workspaceId, w.path]), [['cwd:/data/plain', '/data/plain']])
+  const listed = await transport.listWorkspaces('peer-a')
+  assert.deepEqual(listed.map(w => w.workspaceId), ['cwd:/data/plain'])
+})
+
+test('a peer missing the workspaces route is only offline when native session/list also fails', async () => {
+  const peer = fakePeer({ workspacesHttpStatus: 404, listBadGateway: 50 })
+  const transport = createTypertTransport({
+    peers,
+    fetchImpl: peer.fetchImpl,
+    listAssigned: () => [{ workspaceId: 'ws-a', cwd: '/data/ws-a' }],
+  })
+  const nodes = await transport.listNodes()
+  assert.equal(nodes[0]?.online, false, 'no native receipt exists, so status must not be online')
+  assert.deepEqual(nodes[0]?.workspaces.map(w => w.workspaceId), ['ws-a'])
+})
+
+test('cwd: pseudo groups from a native registry listing create sessions by cwd, not workspaceId', async () => {
+  const peer = fakePeer({
+    sessions: [{ sessionId: 's1', cwd: '/srv/unregistered', updatedAt: 5 }],
+    nativeWorkspaces: [{ workspaceId: 'native-ws', title: 'Native', path: '/srv/native', sessionIds: [] }],
+  })
+  const transport = createTypertTransport({ peers, fetchImpl: peer.fetchImpl })
+  const nodes = await transport.listNodes()
+  assert.ok(nodes[0]?.workspaces.some(w => w.workspaceId === 'cwd:/srv/unregistered'))
+  assert.equal(await transport.createSession('peer-a', 'cwd:/srv/unregistered'), 'session-new')
+  assert.equal(await transport.createSession('peer-a', 'native-ws'), 'session-new')
+  const creates = peer.calls.filter(c => c.method === 'session/create').map(c => c.args)
+  assert.deepEqual(creates[0], { request: { cwd: '/srv/unregistered' } })
+  assert.deepEqual(creates[1], { request: { workspaceId: 'native-ws' } })
+})
+
+test('relay peer rejecting the workspaces op as unsupported falls back to relay list and stays online', async () => {
+  const peer = fakePeer({
+    meshSecret: 'shared',
+    relayUnsupportedOps: ['workspaces'],
+    sessions: [{ sessionId: 's1', cwd: '/data/ws-a', updatedAt: 9 }],
+  })
+  const transport = createTypertTransport({ peers, fetchImpl: peer.fetchImpl, meshSecret: 'shared' })
+  const first = await transport.listNodes()
+  const second = await transport.listNodes()
+  assert.equal(first[0]?.online, true)
+  assert.equal(second[0]?.online, true)
+  assert.equal(peer.relayOps.filter(op => op === 'workspaces').length, 1, 'unsupported relay op is probed once')
+  assert.ok(peer.relayOps.filter(op => op === 'list').length >= 2, 'native session/list runs per refresh')
+  assert.equal(await transport.createSession('peer-a', 'cwd:/data/ws-a'), 'session-relay')
 })

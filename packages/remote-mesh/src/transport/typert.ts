@@ -100,11 +100,14 @@ export class TypertRpcError extends Error {
    * read may be replayed once; a create or a prompt may not.
    */
   readonly transient: boolean
-  constructor(code: string, message: string, transient = false) {
+  /** HTTP status when the failure came from a non-2xx HTTP answer; undefined otherwise. */
+  readonly status: number | undefined
+  constructor(code: string, message: string, transient = false, status?: number) {
     super(message)
     this.name = 'TypertRpcError'
     this.code = code
     this.transient = transient
+    this.status = status
   }
 }
 
@@ -482,7 +485,12 @@ class TypertClient {
     try {
       return await this.getOnce<T>(path)
     } catch (err) {
-      this.onFailure()
+      // 404/405 on an optional plugin route means the peer does not mount that route,
+      // not that the peer is unreachable. Counting it towards failure cooldown would
+      // park a healthy peer's native session/* RPC after two roster refreshes.
+      if (!(err instanceof TypertRpcError && (err.status === 404 || err.status === 405))) {
+        this.onFailure()
+      }
       throw err
     }
   }
@@ -495,7 +503,7 @@ class TypertClient {
       throw new TypertRpcError('forbidden', `peer ${this.peer.nodeId}: ${path} was rejected (HTTP ${res.status}); refresh the peer token`)
     }
     if (!res.ok) {
-      throw new TypertRpcError('remote-failure', `peer ${this.peer.nodeId}: ${path} returned HTTP ${res.status}`)
+      throw new TypertRpcError('remote-failure', `peer ${this.peer.nodeId}: ${path} returned HTTP ${res.status}`, false, res.status)
     }
     return (await res.json()) as T
   }
@@ -679,90 +687,146 @@ export function createTypertTransport(input: TypertTransportOptions): TypertTran
     }))
 
   const workspacesPath = options.workspacesPath ?? '/api/mesh/workspaces'
-  /** Native workspace ids seen per node: the only ids the peer's session/create accepts. */
+  /** Native workspace ids the peer's session/create accepts (never assignment aliases or cwd: groups). */
   const nativeIds = new Map<string, Set<string>>()
+  /** Peers whose workspaces registry surface is unsupported; transport rebuild clears this. */
+  const unsupportedWorkspaces = new Set<string>()
 
-  const fetchNativeWorkspaces = async (client: TypertClient, nodeId: string): Promise<WorkspaceSummary[] | undefined> => {
-    try {
-      const payload = client.relayMode
-        ? await client.relayOp<{
-            workspaces?: Array<{ workspaceId?: string; title?: string; path?: string; sessionIds?: string[] }>
-          }>('workspaces', {})
-        : await client.get<{
-            workspaces?: Array<{ workspaceId?: string; title?: string; path?: string; sessionIds?: string[] }>
-          }>(workspacesPath)
-      const items = payload.workspaces
-      if (!Array.isArray(items)) return undefined
-      // Titles and busy flags live on the session log, not on the registry entry.
-      let rows: SessionListRow[] = []
-      try {
-        rows = await listSessions(client)
-      } catch {
-        rows = []
+  interface RegistryItem {
+    workspaceId: string
+    title?: string
+    path?: string
+    sessionIds?: string[]
+  }
+
+  type RegistryRead =
+    | { kind: 'listed', workspaces: WorkspaceSummary[] }
+    | { kind: 'unsupported' }
+    | { kind: 'unreachable' }
+
+  /** Shared grouping: base items first, ungrouped sessions attached by cwd or under a cwd: pseudo group. */
+  const summarizeWorkspaces = (items: readonly RegistryItem[], rows: readonly SessionListRow[]): WorkspaceSummary[] => {
+    const byId = new Map<string, SessionListRow>()
+    for (const row of rows) if (typeof row.sessionId === 'string') byId.set(row.sessionId, row)
+    const accounted = new Set<string>()
+    const toSession = (sessionId: string) => {
+      const row = byId.get(sessionId)
+      return {
+        sessionId,
+        title: row?.projections?.values?.title ?? '',
+        updatedAt: typeof row?.updatedAt === 'number' ? row.updatedAt : 0,
+        busy: row?.running === true,
       }
-      const byId = new Map<string, SessionListRow>()
-      for (const row of rows) if (typeof row.sessionId === 'string') byId.set(row.sessionId, row)
-      const ids = new Set<string>()
-      const accounted = new Set<string>()
-      const toSession = (sessionId: string) => {
-        const row = byId.get(sessionId)
+    }
+    const workspaces: WorkspaceSummary[] = items
+      .filter((item) => typeof item.workspaceId === 'string' && item.workspaceId !== '')
+      .map((item) => {
+        const workspaceId = String(item.workspaceId)
+        const sessionIds = Array.isArray(item.sessionIds) ? item.sessionIds.map(String) : []
+        for (const sessionId of sessionIds) accounted.add(sessionId)
         return {
-          sessionId,
-          title: row?.projections?.values?.title ?? '',
-          updatedAt: typeof row?.updatedAt === 'number' ? row.updatedAt : 0,
-          busy: row?.running === true,
-        }
-      }
-      const workspaces: WorkspaceSummary[] = items
-        .filter((item) => typeof item.workspaceId === 'string' && item.workspaceId !== '')
-        .map((item) => {
-          const workspaceId = String(item.workspaceId)
-          ids.add(workspaceId)
-          const sessionIds = Array.isArray(item.sessionIds) ? item.sessionIds.map(String) : []
-          for (const sessionId of sessionIds) accounted.add(sessionId)
-          return {
-            workspaceId,
-            name: item.title !== undefined && item.title !== '' ? item.title : workspaceId,
-            path: item.path ?? '',
-            sessions: sessionIds.map(toSession),
-          }
-        })
-
-      // A DSH registry only accounts Sessions created *into* a Workspace; anything
-      // created by path (or before the Workspace existed) stays ungrouped. Those
-      // are the user's old conversations — they must not disappear, so they are
-      // grouped by their cwd, and a cwd that matches a Workspace joins it.
-      const byCwd = new Map<string, string[]>()
-      for (const row of rows) {
-        const sessionId = row.sessionId
-        if (typeof sessionId !== 'string' || accounted.has(sessionId)) continue
-        const cwd = typeof row.cwd === 'string' && row.cwd !== '' ? row.cwd : ''
-        const list = byCwd.get(cwd)
-        if (list === undefined) byCwd.set(cwd, [sessionId])
-        else list.push(sessionId)
-      }
-      for (const [cwd, sessionIds] of byCwd) {
-        const owner = workspaces.find((workspace) => cwd !== '' && workspace.path === cwd)
-        if (owner !== undefined) {
-          const seen = new Set(owner.sessions.map((session) => session.sessionId))
-          for (const sessionId of sessionIds) if (!seen.has(sessionId)) owner.sessions.push(toSession(sessionId))
-          continue
-        }
-        // No registered Workspace backs this directory: expose it as its own group
-        // so every conversation on the peer is reachable, newest first.
-        const pseudoId = cwd === '' ? 'cwd:' : `cwd:${cwd}`
-        ids.add(pseudoId)
-        workspaces.push({
-          workspaceId: pseudoId,
-          name: cwd === '' ? '(no workspace)' : cwd.split('/').filter(Boolean).pop() ?? cwd,
-          path: cwd,
+          workspaceId,
+          name: item.title !== undefined && item.title !== '' ? item.title : workspaceId,
+          path: item.path ?? '',
           sessions: sessionIds.map(toSession),
-        })
+        }
+      })
+
+    // A DSH registry only accounts Sessions created *into* a Workspace; anything
+    // created by path (or before the Workspace existed) stays ungrouped. Those
+    // conversations are grouped by cwd and join a base item with the same directory.
+    const byCwd = new Map<string, string[]>()
+    for (const row of rows) {
+      const sessionId = row.sessionId
+      if (typeof sessionId !== 'string' || accounted.has(sessionId)) continue
+      const cwd = typeof row.cwd === 'string' && row.cwd !== '' ? row.cwd : ''
+      const list = byCwd.get(cwd)
+      if (list === undefined) byCwd.set(cwd, [sessionId])
+      else list.push(sessionId)
+    }
+    for (const [cwd, sessionIds] of byCwd) {
+      const owner = workspaces.find((workspace) => cwd !== '' && workspace.path === cwd)
+      if (owner !== undefined) {
+        const seen = new Set(owner.sessions.map((session) => session.sessionId))
+        for (const sessionId of sessionIds) if (!seen.has(sessionId)) owner.sessions.push(toSession(sessionId))
+        continue
       }
-      for (const workspace of workspaces) {
-        workspace.sessions.sort((a, b) => b.updatedAt - a.updatedAt)
+      const pseudoId = cwd === '' ? 'cwd:' : `cwd:${cwd}`
+      workspaces.push({
+        workspaceId: pseudoId,
+        name: cwd === '' ? '(no workspace)' : cwd.split('/').filter(Boolean).pop() ?? cwd,
+        path: cwd,
+        sessions: sessionIds.map(toSession),
+      })
+    }
+    for (const workspace of workspaces) {
+      workspace.sessions.sort((a, b) => b.updatedAt - a.updatedAt)
+    }
+    return workspaces
+  }
+
+  const readNativeRegistry = async (client: TypertClient, nodeId: string): Promise<RegistryRead> => {
+    if (unsupportedWorkspaces.has(nodeId)) return { kind: 'unsupported' }
+    let payload: { workspaces?: unknown } | undefined
+    try {
+      payload = client.relayMode
+        ? await client.relayOp<{ workspaces?: unknown }>('workspaces', {})
+        : await client.get<{ workspaces?: unknown }>(workspacesPath)
+    } catch (err) {
+      const unsupported = client.relayMode
+        ? err instanceof TypertRpcError && /op must be one of|unsupported op|unknown op|not supported/i.test(err.message)
+        : err instanceof TypertRpcError && (err.status === 404 || err.status === 405)
+      if (unsupported) {
+        unsupportedWorkspaces.add(nodeId)
+        nativeIds.set(nodeId, new Set())
+        return { kind: 'unsupported' }
       }
-      nativeIds.set(nodeId, ids)
+      return { kind: 'unreachable' }
+    }
+    const items = payload !== null && typeof payload === 'object' ? payload.workspaces : undefined
+    if (!Array.isArray(items)) {
+      unsupportedWorkspaces.add(nodeId)
+      nativeIds.set(nodeId, new Set())
+      return { kind: 'unsupported' }
+    }
+    // Titles and busy flags live on the session log, not on the registry entry.
+    let rows: SessionListRow[] = []
+    try {
+      rows = await listSessions(client)
+    } catch {
+      rows = []
+    }
+    const base: RegistryItem[] = items
+      .filter((item): item is Record<string, unknown> => item !== null && typeof item === 'object')
+      .filter(item => typeof item.workspaceId === 'string' && item.workspaceId !== '')
+      .map(item => ({
+        workspaceId: String(item.workspaceId),
+        ...(typeof item.title === 'string' ? { title: item.title } : {}),
+        ...(typeof item.path === 'string' ? { path: item.path } : {}),
+        ...(Array.isArray(item.sessionIds) ? { sessionIds: item.sessionIds.map(String) } : {}),
+      }))
+    const ids = new Set(base.map(item => item.workspaceId))
+    const workspaces = summarizeWorkspaces(base, rows)
+    nativeIds.set(nodeId, ids)
+    noteSuccess(nodeId)
+    return { kind: 'listed', workspaces }
+  }
+
+  /**
+   * When a peer does not serve the workspaces registry surface, prove liveness
+   * with native session/list and group by assignment routes + cwd directories.
+   * nativeIds stays an empty set: assignment aliases are not peer workspace ids.
+   */
+  const listFallbackWorkspaces = async (client: TypertClient, nodeId: string): Promise<WorkspaceSummary[] | undefined> => {
+    try {
+      const rows = await listSessions(client)
+      const base: RegistryItem[] = (options.listAssigned?.(nodeId) ?? []).map(route => ({
+        workspaceId: route.workspaceId,
+        title: route.workspaceId,
+        path: route.cwd,
+      }))
+      const workspaces = summarizeWorkspaces(base, rows)
+      nativeIds.set(nodeId, new Set())
       noteSuccess(nodeId)
       return workspaces
     } catch {
@@ -772,8 +836,10 @@ export function createTypertTransport(input: TypertTransportOptions): TypertTran
 
   const resolveWorkspaces = async (nodeId: string): Promise<WorkspaceSummary[]> => {
     const client = requireClient(nodeId)
-    const native = await fetchNativeWorkspaces(client, nodeId)
-    return native ?? workspacesOf(nodeId)
+    const read = await readNativeRegistry(client, nodeId)
+    if (read.kind === 'listed') return read.workspaces
+    if (read.kind === 'unsupported') return (await listFallbackWorkspaces(client, nodeId)) ?? workspacesOf(nodeId)
+    return workspacesOf(nodeId)
   }
 
   /** session/list tolerates the "_request" carrier; retry once if a peer rejects it. */
@@ -834,15 +900,18 @@ export function createTypertTransport(input: TypertTransportOptions): TypertTran
         // One fan-out per peer. The registry read already lists the session log,
         // so probing with a separate listSessions() first made every refresh cost
         // three round trips (two of them the full session list) instead of two.
-        // A peer that cannot answer returns undefined here and is reported offline.
-        const native = await fetchNativeWorkspaces(client, peer.nodeId)
+        // Genuine network/auth failure stays offline; missing registry capability falls back to session/list.
+        const read = await readNativeRegistry(client, peer.nodeId)
+        // Unsupported registry route is a capability difference, not offline: native
+        // session/list still proves liveness and supplies cwd-grouped conversations.
+        const fallback = read.kind === 'unsupported' ? await listFallbackWorkspaces(client, peer.nodeId) : undefined
         nodes.push({
           nodeId: peer.nodeId,
           label: peer.nodeId,
           endpoint: peer.baseUrl,
-          online: native !== undefined,
+          online: read.kind === 'listed' || fallback !== undefined,
           lastSeenAt: now(),
-          workspaces: native ?? workspacesOf(peer.nodeId),
+          workspaces: read.kind === 'listed' ? read.workspaces : (fallback ?? workspacesOf(peer.nodeId)),
         })
       }
       return nodes
@@ -858,15 +927,8 @@ export function createTypertTransport(input: TypertTransportOptions): TypertTran
       // directly so the session lands in the workspace the user picked.
       let native = nativeIds.get(nodeId)?.has(workspaceId) ?? false
       if (!native && nativeIds.get(nodeId) === undefined) {
-        const listed = await fetchNativeWorkspaces(client, nodeId)
-        native = listed?.some((item) => item.workspaceId === workspaceId) ?? false
-      }
-      if (native) {
-        const created = await client.call<{ sessionId?: string }>('session/create', { request: { workspaceId } })
-        if (typeof created.sessionId !== 'string' || created.sessionId === '') {
-          throw new TypertRpcError('remote-failure', `peer ${nodeId}: session/create returned no sessionId`)
-        }
-        return created.sessionId
+        const listed = await readNativeRegistry(client, nodeId)
+        native = listed.kind === 'listed' && listed.workspaces.some((item) => item.workspaceId === workspaceId)
       }
       if (workspaceId.startsWith('cwd:')) {
         // Grouped by directory rather than by a registered Workspace: create the
@@ -874,6 +936,13 @@ export function createTypertTransport(input: TypertTransportOptions): TypertTran
         // conversations.
         const cwd = workspaceId.slice('cwd:'.length)
         const created = await client.call<{ sessionId?: string }>('session/create', { request: cwd === '' ? {} : { cwd } })
+        if (typeof created.sessionId !== 'string' || created.sessionId === '') {
+          throw new TypertRpcError('remote-failure', `peer ${nodeId}: session/create returned no sessionId`)
+        }
+        return created.sessionId
+      }
+      if (native) {
+        const created = await client.call<{ sessionId?: string }>('session/create', { request: { workspaceId } })
         if (typeof created.sessionId !== 'string' || created.sessionId === '') {
           throw new TypertRpcError('remote-failure', `peer ${nodeId}: session/create returned no sessionId`)
         }

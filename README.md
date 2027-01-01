@@ -87,10 +87,13 @@ Two `insert` rows with the same id mount two copies. A profile that still hand-w
 
 ### 1. Install on every node you want to address
 
-The caller needs the plugin for the tools and the transport. A peer needs it to publish its native
-workspaces (`GET /api/mesh/workspaces`) and, in relay mode, to serve the handshake and relay routes.
-A peer without it still works when every assignment carries a `cwd`: the transport then creates the
-session in that directory.
+The caller needs the plugin for the tools and the transport. In plain token (login token) mode a peer
+works without it: a missing `/api/mesh/workspaces` never triggers failure cooldown or a false offline
+status — transport checks liveness with native `session/list` and lists workspaces by `cwd`. An assignment
+alias with a `cwd` creates sessions in that directory (`cwd:` groups create in their own directory). Peers
+with the plugin also serve the native workspace registry and live frame streams. In relay mode (`meshSecret`
+or pairing `secret`) handshake and relay routes come from this plugin, so the peer **must** install it with
+the same `meshSecret`.
 
 ### 2. Pair: exchange one link
 

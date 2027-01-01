@@ -72,14 +72,15 @@ relay 模式的握手（`POST /api/mesh/handshake`）与执行（`POST /api/mesh
 | `typert` | 配了 `peers` | 跨机真传输 |
 | `mock` | 测试构造 | 运行期不会选中 |
 
-对端会发布自己的原生工作区（`GET /api/mesh/workspaces`），投递时优先用那个原生 id，`cwd` 只是对端读不到注册表时的回退。要让某个 workspaceId 走回退路径，assignment 的每条路由要有 `cwd`：
+对端装了 mesh 时发布原生工作区（`GET /api/mesh/workspaces`），投递时优先用那个原生 id，`cwd` 是对端未提供原生工作区清单时的回退。要让 assignment 别名在回退路径投递，每条路由要有 `cwd`：
 
 ```yaml
 assignments:
   - { workspaceId: ws-blog, nodeId: tencent, cwd: /data/workspace }
 ```
 
-没有 `cwd` 的 workspace 只能本地使用；跨机 dispatch 会报 `invalid-target`。
+**对端没装 mesh 或老版本缺路由时的回退**：纯 token 模式下 `GET /api/mesh/workspaces` 返回 404/405（或 HTTP 200 但不是工作区列表响应）按「能力不支持」处理——不计入 `failureCooldownMs` 失败退避，并缓存为不支持而不再反复探测。传输改用原生 `session/list` 判活：拿到回执才报 `online`，原生 `session/list` 也失败才报 `offline`。工作区列表按 assignment 路由展示并把同 `cwd` 的会话归入对应路由，其余目录显示为 `cwd:<路径>` 伪分组（`cwd:` 为无目录会话）。投递时 assignment 别名按它的 `cwd` 调 `session/create`，`cwd:` 伪分组按自身目录调 `session/create`（`nativeIds` 只保存对端真实原生 id）。assignment 别名没有 `cwd` 且不是 `cwd:` 伪分组时，跨机 dispatch 报 `invalid-target`。
+relay 模式下对端 relay 白名单不支持 `workspaces` op 时也按同一回退走 `list` op；但握手与中继本身仍要求对端装有 mesh 插件并配置相同的 `meshSecret`。
 
 ## 4. 三个文件的归属
 

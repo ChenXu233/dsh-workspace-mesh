@@ -81,8 +81,7 @@ profile patch 里写**覆盖行**——不是 `insert`：
 
 ### 1. 装到每台要被投递的节点上
 
-调用方需要插件来提供工具和传输。对端需要它来发布自己的原生工作区（`GET /api/mesh/workspaces`），走 relay
-模式时还需要它来挂握手与中继路由。对端不装也能用：只要每条 assignment 都带 `cwd`，传输就在那个目录里建会话。
+调用方需要插件来提供工具和传输。纯 token（登录 token）模式下对端不装也能用：缺 `/api/mesh/workspaces` 不会触发失败冷却或误报离线，传输用对端原生 `session/list` 判活并按 `cwd` 列工作区；assignment 别名带上 `cwd` 时在那个目录里建会话（`cwd:` 伪分组按自身目录建）。装上插件的对端额外提供原生工作区清单与实时帧流。relay（`meshSecret` 或配对 `secret`）模式下握手与中继路由由本插件提供，**对端必须安装**并配置相同的 `meshSecret`。
 
 ### 2. 配对：交换一张链接
 

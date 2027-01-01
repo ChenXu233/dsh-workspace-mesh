@@ -5,12 +5,14 @@
  * target is bound to this seat's shell Session. Otherwise each seat renders
  * the shipped entry untouched, so local Sessions keep their exact official UI.
  */
-import { Component, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react'
+import { Component, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 import type { Context } from '@deepseek-ai/cordis'
 import {
   Button, IconGlobeOutlineRegular, IconWarningOutlineRegular, StateDot, Tag, Tooltip,
 } from '@deepseek-ai/dsh-client-ui-primitives'
+import { MarkdownDelegateProvider, useMarkdownDelegate } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { MarkdownDelegateProviderProps } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { clearDispatchTarget, useActiveRemoteTarget } from './dispatch-target'
 import type { DispatchTarget } from './dispatch-target'
 import { useRemoteChatView } from './remote-chat'
@@ -21,7 +23,12 @@ import {
 } from './remote-session'
 import type { RemotePageState } from './remote-session'
 import { restoreTextToComposer } from './composer-bridge'
-import { drawShippedEntry } from './remote-rules'
+import {
+  boundaryErrorMessage, boundaryStateForResetKey, boundaryStateRetry,
+  createRemoteImageLoader, createScopedRenderSlot, customContentBlockTypes, drawShippedEntry, formatRemoteFileTarget,
+  initialBoundaryState, remoteImagePlaceholderUrl,
+} from './remote-rules'
+import type { BoundaryState, ScopedSlotRenderer } from './remote-rules'
 import type { RemoteTranslate } from './locales'
 
 /** The slot registry slice this module reads. */
@@ -149,20 +156,49 @@ function sourcesFor(ctx: Context): Pick<KitSources, 'translate' | 'storeOf'> {
   }
 }
 
-class PageBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  constructor(props: { children: ReactNode }) {
+/**
+ * Keeps a failing remote renderer from blanking the whole transcript: shows the
+ * reason and a manual retry that remounts the body from the latest window. A view
+ * switch (resetKey change) resets the boundary automatically.
+ */
+class PageBoundary extends Component<
+  { children: ReactNode, resetKey?: string | undefined, nodeLabel: string, t: RemoteTranslate },
+  BoundaryState
+> {
+  constructor(props: { children: ReactNode, resetKey?: string | undefined, nodeLabel: string, t: RemoteTranslate }) {
     super(props)
-    this.state = { failed: false }
+    this.state = initialBoundaryState(props.resetKey)
   }
-  static getDerivedStateFromError(): { failed: boolean } {
-    return { failed: true }
+  static getDerivedStateFromError(error: unknown): { failed: true, message: string } {
+    return { failed: true, message: boundaryErrorMessage(error) }
+  }
+  static getDerivedStateFromProps(props: { resetKey?: string | undefined }, state: BoundaryState): BoundaryState | null {
+    const next = boundaryStateForResetKey(state, props.resetKey)
+    return next === state ? null : next
   }
   override componentDidCatch(error: unknown): void {
     console.error('[remote-mesh] remote page failed:', error)
   }
+  retry(): void {
+    this.setState(prev => boundaryStateRetry(prev))
+  }
   override render(): ReactNode {
-    if (this.state.failed) return null
-    return this.props.children
+    if (!this.state.failed) return this.props.children
+    return (
+      <div data-remote-render-error="" style={TRANSCRIPT}>
+        <div style={COLUMN}>
+          <div style={SYNC_BOX} role="alert">
+            <div style={SYNC_HEAD}>
+              <IconWarningOutlineRegular size={15} />
+              <span>{this.props.t('page.renderFailedTitle')}</span>
+            </div>
+            <div style={SYNC_TEXT}>{this.props.t('page.renderFailedHint', { node: this.props.nodeLabel })}</div>
+            {this.state.message !== '' ? <div style={SYNC_REASON}>{this.state.message}</div> : null}
+            <div><Button variant="outline" size="sm" onClick={() => { this.retry() }}>{this.props.t('page.renderRetry')}</Button></div>
+          </div>
+        </div>
+      </div>
+    )
   }
 }
 
@@ -280,6 +316,11 @@ export function RemoteSessionHeader({ ctx, owner, t, shipped }: RemotePageContex
         <span style={HEADER_PATH}>{target.nodeLabel} · {target.remotePath}</span>
       </span>
       <span style={HEADER_TAGS}>
+        <Tooltip label={t('header.localRenderHint', { node: target.nodeLabel })} side="bottom" delayMs={300}>
+          <span>
+            <Tag tone="outline">{t('header.localRender')}</Tag>
+          </span>
+        </Tooltip>
         {state.sessionId === undefined
           ? peerTag('neutral', t('page.newSession'))
           : state.phase === 'error'
@@ -301,9 +342,6 @@ export function RemoteSessionHeader({ ctx, owner, t, shipped }: RemotePageContex
   )
 }
 
-const EMPTY_EVENTS: readonly never[] = []
-const EMPTY_LIVE: readonly never[] = []
-
 /** The transcript: peer Session's events drawn by the shipped Chat flow. */
 export function RemoteTranscript({ ctx, owner, t, shipped }: RemotePageContext & { owner: SeatOwner, shipped: StoredEntryLike }): ReactNode {
   const activeTarget = useActiveRemoteTarget(typeof owner.sessionId === 'string' ? owner.sessionId : undefined)
@@ -321,28 +359,41 @@ export function RemoteTranscript({ ctx, owner, t, shipped }: RemotePageContext &
   useEffect(() => () => { setShellSession(undefined) }, [])
 
   const target = activeTarget
-  const sessionKey = target === undefined ? 'local' : `${target.nodeId}/${target.workspaceId}/${state.sessionId ?? 'draft'}/${String(target.viewNonce ?? 0)}`
-  const view = useRemoteChatView(
-    ctx,
-    active ? state.events : EMPTY_EVENTS,
-    active ? state.live : EMPTY_LIVE,
-    active ? state.hasMore : false,
-    sessionKey,
+  if (!active || target === undefined) return <ShippedSlot ctx={ctx} entry={shipped} owner={owner} />
+  const sessionKey = `${target.nodeId}/${target.workspaceId}/${state.sessionId ?? 'draft'}/${String(target.viewNonce ?? 0)}`
+  return (
+    <PageBoundary resetKey={sessionKey} nodeLabel={target.nodeLabel} t={t}>
+      <RemoteTranscriptBody ctx={ctx} owner={owner} t={t} flow={flow} target={target} state={state} sessionKey={sessionKey} />
+    </PageBoundary>
   )
+}
 
+/** Active remote body inside PageBoundary: event assembly, scroll follow and local notices live here. */
+function RemoteTranscriptBody({ ctx, owner, t, flow, target, state, sessionKey }: {
+  ctx: Context
+  owner: SeatOwner
+  t: RemoteTranslate
+  flow: StoredEntryLike | undefined
+  target: DispatchTarget
+  state: RemotePageState
+  sessionKey: string
+}): ReactNode {
+  const view = useRemoteChatView(ctx, state.events, state.live, state.hasMore, sessionKey)
   const columnRef = useRef<HTMLDivElement | null>(null)
   const revision = state.revision
   useEffect(() => {
-    if (!active) return
     const node = columnRef.current
     if (node === null) return
     const scroller = node.closest('[data-conversation-scroll]') as HTMLElement | null
     if (scroller === null) return
     const distance = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight
     if (distance < 160 || revision === 0) scroller.scrollTop = scroller.scrollHeight
-  }, [revision, active])
+  }, [revision])
 
-  if (!active || target === undefined) return <ShippedSlot ctx={ctx} entry={shipped} owner={owner} />
+  const customTypes = useMemo(() => customContentBlockTypes(state.events), [state.events])
+  const customToken = sessionKey + '|' + customTypes.join(',')
+  const [dismissedCustomToken, setDismissedCustomToken] = useState<string | undefined>(undefined)
+  const showCustomNotice = customTypes.length > 0 && dismissedCustomToken !== customToken
 
   const snapshot = view.snapshot()
   const order = snapshot?.order ?? []
@@ -376,71 +427,103 @@ export function RemoteTranscript({ ctx, owner, t, shipped }: RemotePageContext &
   }
 
   return (
-    <PageBoundary>
-      <div data-remote-transcript="" style={TRANSCRIPT}>
-        <div ref={columnRef} style={COLUMN}>
-          {state.phase === 'error' ? (
-            <div style={SYNC_BOX} role="status" data-remote-sync-error="">
-              <div style={SYNC_HEAD}>
-                <IconWarningOutlineRegular size={15} />
-                <span>{t('page.syncInterrupted', { node: target.nodeLabel })}</span>
-              </div>
-              <div style={SYNC_TEXT}>
-                {(state.lastSyncedAt !== undefined ? t('page.syncLastAt', { time: clockLabel(state.lastSyncedAt) }) + ' · ' : '') + t('page.syncDetail')}
-              </div>
-              {state.error ? <div style={SYNC_REASON}>{state.error}</div> : null}
-              <div><Button variant="outline" size="sm" onClick={() => { refreshRemotePage() }}>{t('page.retryNow')}</Button></div>
+    <div data-remote-transcript="" style={TRANSCRIPT}>
+      <div ref={columnRef} style={COLUMN}>
+        {state.phase === 'error' ? (
+          <div style={SYNC_BOX} role="status" data-remote-sync-error="">
+            <div style={SYNC_HEAD}>
+              <IconWarningOutlineRegular size={15} />
+              <span>{t('page.syncInterrupted', { node: target.nodeLabel })}</span>
             </div>
-          ) : null}
-          {body}
-          {state.sendFailure !== undefined ? (
-            <div style={SEND_BOX} role="alert" data-remote-send-error="">
-              <div style={SEND_HEAD}>
-                <span style={{ display: 'inline-flex', flex: 'none', marginTop: 2 }}><IconWarningOutlineRegular size={15} /></span>
-                <span>{t('send.failedTitle')}</span>
-              </div>
-              <div style={SEND_DETAIL}>{state.sendFailure.message}</div>
-              <div style={SEND_PREVIEW}>{state.sendFailure.text}</div>
-              <div style={SEND_DETAIL}>{t('send.hint')}</div>
-              <div style={SEND_ACTIONS}>
-                <Button
-                  variant="primary"
-                  size="sm"
-                  disabled={state.sendFailure.retrying || state.sending}
-                  onClick={() => { void retryRemoteMessage() }}
-                  data-send-retry=""
-                >
-                  {state.sendFailure.retrying ? t('send.retrying') : t('send.retry')}
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    if (restoreTextToComposer(state.sendFailure?.text ?? '')) dismissSendFailure()
-                  }}
-                  data-send-restore=""
-                >
-                  {t('send.restore')}
-                </Button>
-                <Button variant="ghost" size="sm" onClick={() => { dismissSendFailure() }} data-send-dismiss="">
-                  {t('send.dismiss')}
-                </Button>
-              </div>
+            <div style={SYNC_TEXT}>
+              {(state.lastSyncedAt !== undefined ? t('page.syncLastAt', { time: clockLabel(state.lastSyncedAt) }) + ' · ' : '') + t('page.syncDetail')}
             </div>
-          ) : null}
-          {state.composerNotice !== undefined ? (
-            <div style={NOTICE_BOX} role="status" data-remote-composer-notice="">
-              <div style={NOTICE_TEXT}>{state.composerNotice}</div>
-              <Button variant="ghost" size="sm" onClick={() => { dismissComposerNotice() }}>{t('composer.dismissNotice')}</Button>
+            {state.error ? <div style={SYNC_REASON}>{state.error}</div> : null}
+            <div><Button variant="outline" size="sm" onClick={() => { refreshRemotePage() }}>{t('page.retryNow')}</Button></div>
+          </div>
+        ) : null}
+        {showCustomNotice ? (
+          <div style={NOTICE_BOX} role="status" data-remote-custom-block-notice="">
+            <div style={NOTICE_TEXT}>{t('page.customBlockNotice', { types: customTypes.join(', ') })}</div>
+            <Button variant="ghost" size="sm" onClick={() => { setDismissedCustomToken(customToken) }}>{t('composer.dismissNotice')}</Button>
+          </div>
+        ) : null}
+        {body}
+        {state.sendFailure !== undefined ? (
+          <div style={SEND_BOX} role="alert" data-remote-send-error="">
+            <div style={SEND_HEAD}>
+              <span style={{ display: 'inline-flex', flex: 'none', marginTop: 2 }}><IconWarningOutlineRegular size={15} /></span>
+              <span>{t('send.failedTitle')}</span>
             </div>
-          ) : null}
-        </div>
+            <div style={SEND_DETAIL}>{state.sendFailure.message}</div>
+            <div style={SEND_PREVIEW}>{state.sendFailure.text}</div>
+            <div style={SEND_DETAIL}>{t('send.hint')}</div>
+            <div style={SEND_ACTIONS}>
+              <Button
+                variant="primary"
+                size="sm"
+                disabled={state.sendFailure.retrying || state.sending}
+                onClick={() => { void retryRemoteMessage() }}
+                data-send-retry=""
+              >
+                {state.sendFailure.retrying ? t('send.retrying') : t('send.retry')}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  if (restoreTextToComposer(state.sendFailure?.text ?? '')) dismissSendFailure()
+                }}
+                data-send-restore=""
+              >
+                {t('send.restore')}
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => { dismissSendFailure() }} data-send-dismiss="">
+                {t('send.dismiss')}
+              </Button>
+            </div>
+          </div>
+        ) : null}
+        {state.composerNotice !== undefined ? (
+          <div style={NOTICE_BOX} role="status" data-remote-composer-notice="">
+            <div style={NOTICE_TEXT}>{state.composerNotice}</div>
+            <Button variant="ghost" size="sm" onClick={() => { dismissComposerNotice() }}>{t('composer.dismissNotice')}</Button>
+          </div>
+        ) : null}
       </div>
-    </PageBoundary>
+    </div>
   )
 }
 
-/** Draw the shipped Chat flow over the page's assembled snapshot. */
+type RemoteFileImages = NonNullable<MarkdownDelegateProviderProps['fileImages']>
+
+/** Placeholder images are never exported from this Host; preparation rejects quietly and drags are suppressed. */
+const REMOTE_PLACEHOLDER_DRAG: RemoteFileImages['fileDrag'] = {
+  prepare: async () => { throw new Error('peer image bytes are not loaded in the remote page') },
+  reportFailure: () => {},
+}
+
+function buildRemoteFileImages(t: RemoteTranslate): RemoteFileImages {
+  return {
+    fileDrag: REMOTE_PLACEHOLDER_DRAG,
+    resolve: path => remoteImagePlaceholderUrl(path, t('remoteImage.placeholderTitle')),
+    resourceAddress: path => 'remote-image:' + path,
+    labels: {
+      dialog: t('remoteImage.dialogLabel'),
+      close: t('remoteImage.closeLabel'),
+      open: t('remoteImage.openLabel'),
+      loading: t('remoteImage.loadingLabel'),
+      failed: t('remoteImage.failedLabel'),
+    },
+  }
+}
+
+/**
+ * Draw the shipped Chat flow over the page's assembled snapshot with a page-local
+ * MarkdownDelegate and image-slot dispatcher: remote paths never resolve through
+ * this Host's file API, remote attachment galleries never ask the local loader,
+ * and peer Markdown fences/external links keep their outer local delegates.
+ */
 function FlowSlot({ ctx, flow, view, owner, state, t }: {
   ctx: Context
   flow: StoredEntryLike
@@ -449,6 +532,15 @@ function FlowSlot({ ctx, flow, view, owner, state, t }: {
   state: RemotePageState
   t: RemoteTranslate
 }): ReactNode {
+  const outerDelegate = useMarkdownDelegate()
+  const nodeLabel = state.target?.nodeLabel ?? ''
+  const contextRef = useRef({ t, nodeLabel })
+  contextRef.current = { t, nodeLabel }
+  const fileImages = useMemo(() => buildRemoteFileImages(t), [t])
+  const loadImage = useMemo(
+    () => createRemoteImageLoader(t('remoteImage.placeholderTitle'), t('remoteImage.attachmentBody')),
+    [t],
+  )
   const proton = protonOf(ctx)
   const target = state.target
   if (proton === undefined) return null
@@ -464,15 +556,17 @@ function FlowSlot({ ctx, flow, view, owner, state, t }: {
       ...(localUseSession(value => value) as Record<string, unknown> | undefined),
       running,
     })
-  const nodeLabel = target?.nodeLabel ?? ''
   const openRemoteFile = (arg: unknown): Promise<void> => {
     let path = ''
     if (typeof arg === 'string') path = arg
     else if (arg !== null && typeof arg === 'object' && typeof (arg as { path?: unknown }).path === 'string') path = (arg as { path: string }).path
-    if (path !== '') setComposerNotice(t('page.remoteFileNotice', { node: nodeLabel, path }))
+    if (path !== '') setComposerNotice(t('page.remoteFileNotice', { node: contextRef.current.nodeLabel, path }))
     return Promise.resolve()
   }
-  return proton.entryFace(flow, {
+  const openMarkdownFile = (path: string, options?: { line?: number }): void => {
+    void openRemoteFile(formatRemoteFileTarget(path, options?.line))
+  }
+  const flowFace = proton.entryFace(flow, {
     ...sourcesFor(ctx),
     standard: { ...standardOf(owner), useSession },
     scope: { sessionId: typeof owner.sessionId === 'string' ? owner.sessionId : undefined },
@@ -488,11 +582,37 @@ function FlowSlot({ ctx, flow, view, owner, state, t }: {
       openFile: openRemoteFile,
       inspectCall: undefined,
       forkAt: noop,
-      loadImage: () => Promise.resolve(''),
+      loadImage,
       useGroupAction,
       useGroupHeaderAction,
     },
+    kitTap: (kit) => {
+      const base = typeof kit.renderSlot === 'function' ? kit.renderSlot as ScopedSlotRenderer : undefined
+      const wrapped = createScopedRenderSlot(base, (_key, slotOwner) => {
+        const images = slotOwner.images
+        const count = Array.isArray(images) ? images.length : 0
+        if (count === 0) return null
+        const latest = contextRef.current
+        const align = slotOwner.align === 'end' ? 'flex-end' : 'flex-start'
+        return (
+          <div style={{ ...REMOTE_IMAGE_PLACEHOLDER, alignSelf: align }} role="note" data-remote-image-placeholder="">
+            <span>{latest.t('page.imageAttachmentsNotice', { node: latest.nodeLabel, count })}</span>
+          </div>
+        )
+      })
+      return { ...kit, renderSlot: wrapped }
+    },
   })
+  return (
+    <MarkdownDelegateProvider
+      openFile={openMarkdownFile}
+      openExternalLink={outerDelegate.openExternalLink}
+      fileImages={fileImages}
+      renderCode={outerDelegate.renderCode}
+    >
+      {flowFace}
+    </MarkdownDelegateProvider>
+  )
 }
 
 const TRANSCRIPT: React.CSSProperties = { display: 'flex', flex: 1, minHeight: 0, flexDirection: 'column', paddingTop: 16 }
@@ -553,3 +673,9 @@ const NOTICE_BOX: React.CSSProperties = {
   background: 'var(--dsw-alias-bg-layer-1)',
 }
 const NOTICE_TEXT: React.CSSProperties = { fontSize: 12, lineHeight: '18px', color: 'var(--dsw-alias-label-secondary)', flex: 1, minWidth: 0 }
+const REMOTE_IMAGE_PLACEHOLDER: React.CSSProperties = {
+  display: 'flex', alignItems: 'center', gap: 8, maxWidth: '100%',
+  padding: '8px 12px', borderRadius: 'var(--dsw-radius-md)',
+  border: '0.5px dashed var(--dsw-alias-border-l2)', background: 'var(--dsw-alias-bg-layer-1)',
+  fontSize: 12, lineHeight: '18px', color: 'var(--dsw-alias-label-secondary)', overflowWrap: 'anywhere',
+}

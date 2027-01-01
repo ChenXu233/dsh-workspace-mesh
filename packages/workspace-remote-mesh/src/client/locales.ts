@@ -95,6 +95,20 @@ export const zh = {
   'send.promptFailed': '投递未完成：{reason}',
   'page.session': '会话 {id}',
   'page.remoteFileNotice': '{node} 上的文件：{path}',
+  'header.localRender': '本地渲染',
+  'header.localRenderHint': '对端消息在本机渲染：对端专属的 Markdown 扩展、自定义卡片与图片原图可能只显示源码或占位。执行与文件仍在 {node} 上。',
+  'page.customBlockNotice': '对端自定义内容块（{types}）在本机没有对应渲染器，以下以原始 JSON 显示。',
+  'page.renderFailedTitle': '这部分远端内容在本机渲染失败',
+  'page.renderFailedHint': '远端执行与历史记录不受影响（仍在 {node} 上）。可重试渲染，或通过页头「返回本机会话」离开本页。',
+  'page.renderRetry': '重试渲染',
+  'remoteImage.placeholderTitle': '远端图片 · 未在本机加载',
+  'remoteImage.attachmentBody': '附件位于对端，原图未在本机加载',
+  'remoteImage.openLabel': '查看远端图片路径（不加载原图）',
+  'remoteImage.dialogLabel': '远端图片路径',
+  'remoteImage.closeLabel': '关闭',
+  'remoteImage.loadingLabel': '加载中…',
+  'remoteImage.failedLabel': '图片未在本机加载',
+  'page.imageAttachmentsNotice': '{node} 上的图片附件（{count} 张）· 远程页不加载原图',
 } as const
 
 /** One key of this package's namespace. */
@@ -191,6 +205,20 @@ export const en: Record<RemoteKey, string> = {
   'send.promptFailed': 'Delivery not confirmed: {reason}',
   'page.session': 'Session {id}',
   'page.remoteFileNotice': 'File on {node}: {path}',
+  'header.localRender': 'Local rendering',
+  'header.localRenderHint': 'Peer messages are rendered on this machine: peer-specific Markdown extensions, custom cards, and image originals may appear as source text or placeholders. Execution and files stay on {node}.',
+  'page.customBlockNotice': 'Peer content blocks ({types}) have no local renderer on this machine and are shown as raw JSON.',
+  'page.renderFailedTitle': 'This part of the remote transcript failed to render locally',
+  'page.renderFailedHint': 'Peer execution and history are unaffected (still on {node}). Retry rendering, or leave via "Back to local session" in the header.',
+  'page.renderRetry': 'Retry rendering',
+  'remoteImage.placeholderTitle': 'Remote image · not loaded locally',
+  'remoteImage.attachmentBody': 'Attachment is on the peer; original is not loaded here',
+  'remoteImage.openLabel': 'View remote image path (original not loaded)',
+  'remoteImage.dialogLabel': 'Remote image path',
+  'remoteImage.closeLabel': 'Close',
+  'remoteImage.loadingLabel': 'Loading…',
+  'remoteImage.failedLabel': 'Image not loaded on this machine',
+  'page.imageAttachmentsNotice': 'Image attachments on {node} ({count}) · originals are not loaded in the remote page',
 }
 
 declare module '@deepseek-ai/dsh-client-ui-slots' {

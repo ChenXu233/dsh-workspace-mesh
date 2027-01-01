@@ -9,9 +9,9 @@
 
 | 口径名称 | 值 | 范围 | 测量日期 | 复现 |
 | --- | --- | --- | --- | --- |
-| 用例数 | 218 | `packages/remote-mesh/lib-test/test/*.test.js` 全部用例 | 2026-12-22 | `pnpm --filter dsh-workspace-mesh test` |
+| 用例数 | 223 | `packages/remote-mesh/lib-test/test/*.test.js` 全部用例 | 2027-01-01 | `pnpm --filter dsh-workspace-mesh test` |
 | 测试文件数 | 22 | `packages/remote-mesh/test/*.ts` | 2026-12-22 | `ls packages/remote-mesh/test/*.ts` |
-| host 半区 TS 行数 | 10520 | `packages/remote-mesh/src/**/*.ts`，含生成文件 `config-envelope.gen.ts` 与共用的 `src/graph/` | 2026-12-22 | `find src -name '*.ts' \\| xargs wc -l`（包目录下） |
+| host 半区 TS 行数 | 10589 | `packages/remote-mesh/src/**/*.ts`，含生成文件 `config-envelope.gen.ts` 与共用的 `src/graph/` | 2027-01-01 | `find src -name '*.ts' \\| xargs wc -l`（包目录下） |
 | client bundle 行数 | 11818 | `packages/remote-mesh/client/client.js`（esbuild 构建产物，含内联的画布库与随附许可证） | 2026-12-22 | `wc -l < client/client.js`（包目录下） |
 
 使用规则：
